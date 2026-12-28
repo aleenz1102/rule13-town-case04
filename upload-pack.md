@@ -1,8 +1,8 @@
 # Upload pack - The Rule Files — Case 02
 
 **Status:** READY (package valid) - owner go required before publishing  
-**Episode:** `case-02-new-year-carryout` · **Generated:** 2026-12-28T18:34:11  
-**Cover:** not built yet (concept below) · **Video:** `renders/case-02-new-year-carryout.mp4`
+**Episode:** `case-02-new-year-carryout` · **Generated:** 2026-12-28T21:19:43  
+**Cover:** `cover.png` · **Video:** `renders/case-02-new-year-carryout.mp4`
 
 ## Title
 
@@ -14,8 +14,8 @@ _45 characters._
 
 - **Cover text:** `DON'T CARRY HER`
 - **Concept:** One giant panic face + one prop: Tess (12, dark ponytail, mustard-yellow raincoat) turning back in a smoke-filled hallway, eyes wide, mouth open. Behind her, in the open front doorway, tiny Wren stands on her own two feet in a cream onesie with one red sock, warm sodium-amber porch light cutting through grey smoke; a phone glow reads 11:59 and a thin warning-red rim traces the door frame. Heavy bone-white ALL-CAPS 'DON'T CARRY HER' across the top third with DON'T in warning red; tiny RULE 13 TOWN lockup and a RULE 02 plaque in the bottom corner. No collage, readable at 120 px.
-- **Source frame:** Custom cover build (not a video frame): close-up Tess face + Wren in the smoky doorway prop; 1280x720 primary, 1080x1920 safe crop — build during shot production.
-- **Cover file:** _none yet - build it before the video gate_
+- **Source frame:** Built by tools/make_cover.py from review/_qa/cov/t132.30.jpg (S70, full-res frame: Tess crying and reaching, Wren on her own feet in the open doorway, warm amber smoke, '2' plaque; burned captions cropped out). Outputs cover.png 1280x720 and cover-vertical.png 1080x1920.
+- **Cover file:** `cover.png`
 - Check at 120 px wide; badge `RULE 13 TOWN` + case plaque (`RULE 02`).
 
 ## Pinned comment (post first, then pin)
@@ -56,7 +56,7 @@ _241 / 500 characters._
 - Script: `D:\animated-videos\projects\rule13itt\episodes\case-02-new-year-carryout\script.json`
 - Package: `D:\animated-videos\projects\rule13itt\episodes\case-02-new-year-carryout\package.json`
 - Video: `D:\animated-videos\projects\rule13itt\episodes\case-02-new-year-carryout\renders\case-02-new-year-carryout.mp4`
-- Cover: _not built_
+- Cover: `D:\animated-videos\projects\rule13itt\episodes\case-02-new-year-carryout\cover.png`
 
 ## Checks
 

@@ -1,0 +1,80 @@
+{
+  "stage": "video",
+  "episode": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-02-new-year-carryout",
+  "episode_name": "case-02-new-year-carryout",
+  "overall": "PASS",
+  "generated_at": "2026-12-28T21:19:44",
+  "video": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-02-new-year-carryout\\renders\\case-02-new-year-carryout.mp4",
+  "checks": [
+    {
+      "level": "PASS",
+      "code": "novelty",
+      "message": "novelty verdict CLEAR (2026-12-28, 0 day(s) old)."
+    },
+    {
+      "level": "PASS",
+      "code": "novelty_queries",
+      "message": "4 queries recorded."
+    },
+    {
+      "level": "PASS",
+      "code": "lint",
+      "message": "yt_lint: 19 pass, 0 warn, 0 fail."
+    },
+    {
+      "level": "PASS",
+      "code": "package_title",
+      "message": "Title ok (45 chars): In This Town, New Year's Day Takes Your Trash"
+    },
+    {
+      "level": "PASS",
+      "code": "package_cover_text",
+      "message": "Cover text ok: DON'T CARRY HER"
+    },
+    {
+      "level": "PASS",
+      "code": "package_cover_file",
+      "message": "cover_file set: cover.png (confirm it exists in the episode folder)."
+    },
+    {
+      "level": "PASS",
+      "code": "package_rule",
+      "message": "rule line present."
+    },
+    {
+      "level": "PASS",
+      "code": "package_pinned_comment",
+      "message": "Pinned comment ok (asks a question)."
+    },
+    {
+      "level": "PASS",
+      "code": "package_description",
+      "message": "Description ok (628 chars + hashtags)."
+    },
+    {
+      "level": "PASS",
+      "code": "package_hashtags",
+      "message": "Hashtags ok: #InThisTown #Rule13Town #robloxstory #storytime #animation #creepystory"
+    },
+    {
+      "level": "PASS",
+      "code": "package_tags",
+      "message": "15 tags, 241 chars."
+    },
+    {
+      "level": "PASS",
+      "code": "video_probe",
+      "message": "1080x1920 @ 24/1 fps, 152.12s, first-frame luma 98.4."
+    },
+    {
+      "level": "PASS",
+      "code": "contact_sheet",
+      "message": "review images present: final-sheet.jpg, mid-00-47-1.jpg, mid-00-47-2.jpg, mid-00-47-3.jpg."
+    },
+    {
+      "level": "PASS",
+      "code": "cover_file",
+      "message": "cover file cover.png present (1280x720); confirm it reads at 120 px."
+    }
+  ]
+}
