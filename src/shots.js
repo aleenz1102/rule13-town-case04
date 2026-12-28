@@ -92,7 +92,7 @@ export function buildShots(E) {
   const LOOKS = {
     night: { bloom: 0.10, bloomThreshold: 0.93, exposure: 1.0, aperture: 0.0009, maxblur: 0.007, vignette: 0.3, grain: 0.012 },
     home: { bloom: 0.10, bloomThreshold: 0.93, exposure: 1.02, aperture: 0.0010, maxblur: 0.008, vignette: 0.26, grain: 0.010 },
-    fire: { bloom: 0.12, bloomThreshold: 0.92, exposure: 1.0, aperture: 0.0010, maxblur: 0.008, vignette: 0.34, grain: 0.016, sat: 1.05 },
+    fire: { bloom: 0.12, bloomThreshold: 0.92, exposure: 1.0, aperture: 0.0010, maxblur: 0.008, vignette: 0.34, grain: 0.016, sat: 1.0 },
     day: { bloom: 0.08, bloomThreshold: 0.94, exposure: 1.0, aperture: 0.0010, maxblur: 0.008, vignette: 0.2, grain: 0.008 },
     over: { bloom: 0.10, bloomThreshold: 0.93, exposure: 1.0, aperture: 0.0010, maxblur: 0.008, vignette: 0.26, grain: 0.010 },
   };
@@ -137,7 +137,7 @@ export function buildShots(E) {
   const stTaxi = P.makeTaxi(); stTaxi.position.set(-2.4, 0, -9.5); stTaxi.rotation.y = 0.12; stTaxi.visible = false; ST.scene.add(stTaxi);
   const stDad = pg(ST.scene, 'dad', -3.5, -8.2, 20); stDad.group.visible = false;
   const stPay = P.textPanel('paySign', ['DOUBLE', 'PAY'], { w: 0.7, h: 0.42, bg: '#E8B21C', fg: '#1A1410', font: '900 104px Inter', border: '#1A1410' }); stPay.visible = false; ST.scene.add(stPay);
-  const torch = new THREE.PointLight('#FFB060', 18, 9, 1.8); torch.position.set(-5.4, 2.2, -6.4); ST.scene.add(torch);
+  const torch = new THREE.PointLight('#FFDDB8', 18, 9, 1.8); torch.position.set(-5.4, 2.2, -6.4); ST.scene.add(torch);
 
   // ── FAC: Tess's house from the street (door, one step, ramp, porch lamp) ──
   function mkFacade(E2, { key, wall = '#22386A', door = '#2E5A52', plate = '2', day = false, lx = 0 } = {}) {
@@ -156,13 +156,13 @@ export function buildShots(E) {
     // lit windows either side
     [-2.85, 2.85].forEach((wx) => {
       box(1.7, 1.5, 0.1, '#E6DCC6', wx, 2.1, 0.2, sc, 0.04);
-      const gm = day ? new THREE.MeshStandardMaterial({ color: '#5C7A98', roughness: 0.2, metalness: 0.2 }) : P.glow('#FFD489', 0.85);
+      const gm = day ? new THREE.MeshStandardMaterial({ color: '#5C7A98', roughness: 0.2, metalness: 0.2 }) : P.glow('#FFE6C4', 0.8);
       box(1.44, 1.24, 0.08, gm, wx, 2.1, 0.26, sc, 0.03);
       box(0.06, 1.24, 0.1, '#E6DCC6', wx, 2.1, 0.28, sc, 0.02); box(1.44, 0.06, 0.1, '#E6DCC6', wx, 2.1, 0.28, sc, 0.02);
-      if (!day) { const wl = new THREE.PointLight('#FFC27A', 3.2, 5, 2); wl.position.set(wx, 2.1, 0.9); sc.add(wl); }
+      if (!day) { const wl = new THREE.PointLight('#FFE4CC', 3.2, 5, 2); wl.position.set(wx, 2.1, 0.9); sc.add(wl); }
     });
     // upper windows
-    [-2.4, 0, 2.4].forEach((wx) => { box(1.2, 1.05, 0.08, '#E6DCC6', wx, 4.15, 0.2, sc, 0.04); box(0.98, 0.84, 0.07, day ? '#5C7A98' : P.glow('#FFCE7A', 0.45), wx, 4.15, 0.26, sc, 0.03); });
+    [-2.4, 0, 2.4].forEach((wx) => { box(1.2, 1.05, 0.08, '#E6DCC6', wx, 4.15, 0.2, sc, 0.04); box(0.98, 0.84, 0.07, day ? '#5C7A98' : P.glow('#FFE4C2', 0.45), wx, 4.15, 0.26, sc, 0.03); });
     // door + frame
     const dr = P.makeFrontDoor({ w: 1.26, h: 2.32, color: door, plate, handle: true, pane: true, openTo: -1 });
     dr.position.set(0, 0.2, 0.19); sc.add(dr);
@@ -173,7 +173,7 @@ export function buildShots(E) {
     const pn = P.textPanel('facPlaque' + key + plate, [plate], { w: 0.34, h: 0.2, bg: '#D8A93C', fg: '#241708', font: '900 150px Inter', border: '#6E5118', emissive: day ? 0 : 0.25 }); pn.position.set(1.05, 1.9, 0.2); sc.add(pn);
     // porch lamp
     box(0.26, 0.34, 0.2, P.glow(day ? '#F3EAD8' : '#FFE2A0', day ? 0.2 : 1.25), 1.15, 2.75, 0.26, sc, 0.05);
-    const pl = new THREE.PointLight(day ? '#FFE8D0' : '#FFB85C', day ? 8 : 38, 15, 1.7); pl.position.set(0.95, 2.6, 1.25); sc.add(pl);
+    const pl = new THREE.PointLight(day ? '#FFE8D0' : '#FFDDB8', day ? 8 : 26, 15, 1.7); pl.position.set(0.95, 2.6, 1.25); sc.add(pl);
     // hedge + low wall
     [-3.9, 3.9].forEach((hx) => { box(2.4, 0.7, 0.9, day ? '#3E6E48' : '#14283A', hx, 0.4, 1.9, sc, 0.3); });
     // night fill
@@ -194,7 +194,7 @@ export function buildShots(E) {
   const faDad = pg(FA.sc, 'dad', -1.6, 2.2, 12);
   const faBolts = [0, 1].map((i) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), P.plateMat()); b.position.set((i ? 0.4 : -0.4), 0.25, 1.49); b.visible = false; FA.sc.add(b); return b; });
   // paper lanterns / string of New Year bulbs across the porch
-  for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), P.glow(['#FFB547', '#FF6A3D', '#FFE2A0'][i % 3], 1.25)); b.position.set(-2.6 + i * 0.65, 3.05 - Math.sin(i / 8 * Math.PI) * 0.32, 1.55); FA.sc.add(b); }
+  for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), P.glow(['#FFD9A6', '#FFB98A', '#FFF0DC'][i % 3], 1.25)); b.position.set(-2.6 + i * 0.65, 3.05 - Math.sin(i / 8 * Math.PI) * 0.32, 1.55); FA.sc.add(b); }
 
   // ── FB: Bolton's porch (same builder, different house), night + day ──
   const FBN = mkFacade(E, { key: 'fbn', wall: '#4A3A5A', door: '#3A5A8A', plate: '14' });
@@ -215,7 +215,7 @@ export function buildShots(E) {
     box(5.2, 2.9, 0.18, '#3A2A1E', 0, 1.85, 0.02, TH, 0.04); box(5.5, 0.3, 0.3, '#D8A93C', 0, 3.42, 0.1, TH, 0.05);
     box(0.1, 2.7, 0.22, '#D8A93C', 0, 1.8, 0.12, TH, 0.03);
     const sg = P.textPanel('thSign', ['TOWN HALL'], { w: 5.2, h: 0.72, bg: '#1D2A4A', fg: '#E8C76A', font: '900 150px Inter', border: '#D8A93C', emissive: 0.35 }); sg.position.set(0, 4.1, 0.28); TH.add(sg);
-    [[-2.2, 5.6], [2.2, 5.6]].forEach(([x, z]) => { const fl = new THREE.PointLight('#FFB85C', 22, 14, 1.7); fl.position.set(x, 3.2, z); TH.add(fl); });
+    [[-2.2, 5.6], [2.2, 5.6]].forEach(([x, z]) => { const fl = new THREE.PointLight('#FFDDB8', 16, 14, 1.7); fl.position.set(x, 3.2, z); TH.add(fl); });
     [[-4.4, 2.6], [4.4, 2.6], [0, 2.6]].forEach(([x, z]) => box(2.6, 0.2, 1.5, '#8E8574', x, 0.1, z, TH, 0.05));
     box(9.6, 0.2, 2.2, '#9A907E', 0, 0.3, 2.2, TH, 0.05); box(6.4, 0.2, 1.4, '#A69C8A', 0, 0.1, 3.5, TH, 0.05);
     TH.add(new THREE.HemisphereLight('#44569A', '#1A1822', 0.7));
@@ -228,7 +228,7 @@ export function buildShots(E) {
   const thPages = P.makeSpeechPages(8); thPages.position.set(0, 1.05, 3.62); thPages.scale.setScalar(1.1); TH.add(thPages);
 
   // ── RAY's kitchen ──────────────────────────────────────────────────────
-  const RK = P.makeHall(E, { wall: '#4E6A58', key: 'rk', wallKind: 'tile', floor: '#6A5238', ceil: '#16201E', trim: '#E6DCC6', w: 6.6, depth: 5.4, h: 3.0, holes: [{ x: 1.9, w: 1.2, h: 2.3 }], lampCol: '#FFD08A', lampI: 22, hemiSky: '#6E86B8', hemiGround: '#2A2018', hemiI: 0.62, dirCol: '#FFE2BC', dirI: 1.1, dirPos: [-2, 3.6, 2], dirTgt: [0.6, 1.0, -4], runner: null, shadowBox: 6, amb: 0.18, lampX: -0.8, lampZ: -2.2 });
+  const RK = P.makeHall(E, { wall: '#4E6A58', key: 'rk', wallKind: 'tile', floor: '#6A5238', ceil: '#16201E', trim: '#E6DCC6', w: 6.6, depth: 5.4, h: 3.0, holes: [{ x: 1.9, w: 1.2, h: 2.3 }], lampCol: '#FFE8D2', lampI: 20, hemiSky: '#6E86B8', hemiGround: '#2A2018', hemiI: 0.62, dirCol: '#FFF4E8', dirI: 1.1, dirPos: [-2, 3.6, 2], dirTgt: [0.6, 1.0, -4], runner: null, shadowBox: 6, amb: 0.18, lampX: -0.8, lampZ: -2.2 });
   RK.scene.fog = new THREE.Fog('#0A0E1C', 20, 44);
   const rkB = RK.BACK;
   { const sc = RK.scene;
@@ -274,7 +274,7 @@ export function buildShots(E) {
 
   // ── HOME: Tess's hallway / kitchen / living corner (rebuilt per act) ──
   function mkHome(key, { doorOpen = 0 } = {}) {
-    const H = P.makeHall(E, { wall: '#22386A', key, wallKind: 'paper', floor: '#5A3A26', ceil: '#101827', trim: '#E6DCC6', w: 8, depth: 8.6, h: 3.05, holes: [{ x: 0.35, w: 1.3, h: 2.44 }], lampCol: '#FFC27A', lampI: 26, hemiSky: '#5E6EB8', hemiGround: '#221818', hemiI: 0.6, dirCol: '#FFE0BC', dirI: 1.15, dirPos: [2.2, 3.9, 1.6], dirTgt: [0.2, 1.1, -5], runner: '#7A1E24', shadowBox: 6.5, amb: 0.18, lampX: -0.4, lampZ: -3.4 });
+    const H = P.makeHall(E, { wall: '#22386A', key, wallKind: 'paper', floor: '#5A3A26', ceil: '#101827', trim: '#E6DCC6', w: 8, depth: 8.6, h: 3.05, holes: [{ x: 0.35, w: 1.3, h: 2.44 }], lampCol: '#FFE8D0', lampI: 23, hemiSky: '#5E6EB8', hemiGround: '#221818', hemiI: 0.6, dirCol: '#FFF4E6', dirI: 1.15, dirPos: [2.2, 3.9, 1.6], dirTgt: [0.2, 1.1, -5], runner: '#7A1E24', shadowBox: 6.5, amb: 0.18, lampX: -0.4, lampZ: -3.4 });
     const sc = H.scene, B = H.BACK;
     H.scene.fog = new THREE.Fog('#080D1E', 24, 56);
     // front door
@@ -288,7 +288,7 @@ export function buildShots(E) {
     box(1.7, 0.05, 6, '#3A4458', 0.35, 0.03, B - 4.2, sc, 0.02);
     const yardL = new THREE.PointLight('#8FB0F0', 14, 11, 1.8); yardL.position.set(0.35, 2.5, B - 1.9); sc.add(yardL);
     box(0.24, 0.3, 0.18, P.glow('#FFE2A0', 1.15), 1.25, 2.62, B - 0.15, sc, 0.05);
-    const porchL = new THREE.PointLight('#FFB85C', 14, 8, 1.8); porchL.position.set(1.15, 2.5, B - 0.6); sc.add(porchL);
+    const porchL = new THREE.PointLight('#FFDDB8', 10, 8, 1.8); porchL.position.set(1.15, 2.5, B - 0.6); sc.add(porchL);
     // wall decor: clock, charter (clue), family photo, calendar
     const clock = P.makeWallClock(); clock.position.set(1.9, 2.38, B + 0.05); clock.scale.setScalar(0.8); sc.add(clock);
     box(1.32, 1.78, 0.06, '#3A2A12', -1.82, 1.86, B + 0.03, sc, 0.02);
@@ -414,7 +414,7 @@ export function buildShots(E) {
       shoot(ST.scene, V3(-4.0, 1.42, -2.6), V3(-4.55, 1.3, -3.6), V3(-5.42, 1.05, -6.2), V3(-5.36, 1.05, -6.3), k, { ...LOOKS.night, fov: 31 }, t);
       blit();
       embers2D(t, { x: 0.5, y: 0.72, spread: 0.1, rise: 0.22, n: 16, a: 0.55, seed: 4 });
-      torch.color.set('#FFB060');
+      torch.color.set('#FFDDB8');
     } });
     cue(st + 0.2, 'pop', { gain: 0.35 }); }
 
@@ -494,7 +494,7 @@ export function buildShots(E) {
       shoot(ST.scene, V3(-1.8, 3.0, -0.8), V3(-2.6, 1.5, -2.0), V3(-5.5, 0.95, -6.2), V3(-5.7, 0.95, -6.6), k, { ...LOOKS.night, fov: 36 }, t);
       blit();
       if (t > tc) glowRing2D(lt, tc - st, { x: 0.34, y: 0.72, dur: 0.6 });
-      torch.color.set('#FFB060');
+      torch.color.set('#FFDDB8');
     } });
     cue(st + 0.1, 'slide', { gain: 0.4, dur: 0.8 }); cue(tc, 'pop', { gain: 0.5 }); }
 
@@ -700,7 +700,7 @@ export function buildShots(E) {
     box(0.96, 0.06, 1.9, P.alumMat(), 0, 0.52, -3.35, van, 0.03).rotation.x = 0.29;             // folded-out tail ramp
     box(0.96, 0.05, 1.92, mat({ color: '#D8A21E' }), 0, 0.56, -3.35, van, 0.02).rotation.x = 0.29;
     box(1.0, 0.72, 0.07, P.alumMat(), 0, 1.55, -2.36, van, 0.04).rotation.x = -0.2;              // lifted tailgate
-    const vl = new THREE.PointLight('#FFE0A8', 8, 7, 1.8); vl.position.set(-0.4, 1.5, -2.9); van.add(vl);
+    const vl = new THREE.PointLight('#FFF1DE', 6, 7, 1.8); vl.position.set(-0.4, 1.5, -2.9); van.add(vl);
   }
   van.visible = false; ST.scene.add(van);
   const stChairIn = P.makeWheelchair(); stChairIn.position.set(-2.6, 0.32, -11.2); stChairIn.visible = false; ST.scene.add(stChairIn);
@@ -782,7 +782,7 @@ export function buildShots(E) {
       const k = eo(clamp(lt / d));
       stNed.group.visible = false; stLady.group.visible = false; cart.visible = false; stJog.group.visible = false; stH.group.visible = false; stRay.group.visible = false; stTaxi.visible = false; stDad.group.visible = false; stPay.visible = false; stBags.forEach((b) => (b.visible = false)); stBin.visible = false; stPiano.visible = false; stWait.group.visible = true; stWait.at(-5.3, 0, -13.2).turn(10).set({ legs: 'stand', mood: 'happy', armL: POSE.forward, armR: POSE.down, look: [0.3, 0], blink: blink(t, 0.2), talk: 0 });
       van.visible = true; van.position.set(-3.1, 0, -8.2); van.rotation.y = -0.1; stChairIn.visible = true; stChairIn.position.set(-2.35, 0.86, -11.55); stChairIn.rotation.y = 0.35;
-      torch.position.set(-3.4, 2.4, -6.8); torch.intensity = 30;
+      torch.position.set(-3.4, 2.4, -6.8); torch.intensity = 20;
       shoot(ST.scene, V3(4.3, 2.45, -19.2), V3(3.5, 2.15, -17.8), V3(-3.0, 1.1, -8.95), V3(-2.9, 1.05, -9.2), k, { ...LOOKS.night, fov: 36 }, t);
       blit();
     } });
@@ -891,7 +891,7 @@ export function buildShots(E) {
       stTaxi.visible = true; stTaxi.position.set(-2.6, 0, -9.2); stTaxi.rotation.y = 0.16;
       stDad.group.visible = true; stDad.at(-3.95, 0, -8.35).turn(22).set({ legs: 'stand', mood: t > tp ? 'grin' : 'happy', armL: POSE.hips, armR: mix2(POSE.down, POSE.up, 1), talk: 0, blink: blink(t, 0.2), bob: Math.abs(Math.sin(t * 5)) * 0.03 });
       stPay.visible = true; stPay.position.set(-3.52, 1.78 + Math.sin(lt * 4) * 0.03, -8.05); stPay.rotation.y = 0.24; stPay.scale.setScalar(t > tp ? 1 + 0.1 * Math.sin(clamp((t - tp) / 0.25) * Math.PI) : 1);
-      torch.position.set(-2.6, 1.6, -6.2); torch.intensity = 34;
+      torch.position.set(-2.6, 1.6, -6.2); torch.intensity = 16;
       shoot(ST.scene, V3(1.4, 1.35, -3.4), V3(-0.4, 1.2, -4.6), V3(-2.9, 1.15, -8.7), V3(-3.3, 1.2, -8.4), k, { ...LOOKS.night, fov: 36 }, t);
       blit();
       if (t > tp) glowRing2D(lt, tp - st, { x: 0.42, y: 0.32, dur: 0.5, col: '255,215,110' });
@@ -920,7 +920,7 @@ export function buildShots(E) {
   const fireHide = (boil = 1.2, dk = '11:50') => {
     H2.door.userData.setOpen(1); H2.dclock.userData.setText(dk); H2.clock.userData.set(11, parseInt(dk.split(':')[1], 10));
     H2.boiler.position.x = 3.52; H2.boiler.rotation.z = 0;
-    H2.boiler.userData.flame.emissiveIntensity = boil; H2.bLight.intensity = 5 + boil * 6; H2.bLight.color.set('#FF7A2A');
+    H2.boiler.userData.flame.emissiveIntensity = boil; H2.bLight.intensity = 3 + boil * 4; H2.bLight.color.set('#FF7A2A');
     h2Tess.group.visible = false; h2Wren.group.visible = false; h2Mum.group.visible = false; h2Chair.visible = false; h2Pete.group.visible = false; h2Jo.group.visible = false; h2Phone.visible = false; h2Ramp.visible = false; h2RampWall.visible = true;
     h2Mum.group.rotation.x = 0; h2Mum.group.position.y = 0;
   };
@@ -950,7 +950,7 @@ export function buildShots(E) {
       const bt = Math.max(0, t - tb), hit = t >= tb ? Math.exp(-bt * 7) : 0, k = clamp(lt / d);
       fireHide(0.9, '11:50'); h2BoilerJig(hit * 2.2);
       H2.boiler.userData.flame.emissiveIntensity = 0.45 + 1.1 * hit + 0.5 * flick(t, 3.2);
-      H2.bLight.intensity = 0.7 + 4.5 * hit; H2.bLight.color.set('#FFB05A').lerp(C3('#FF6A2A'), 0.5 + 0.5 * hit);
+      H2.bLight.intensity = 0.7 + 3.0 * hit; H2.bLight.color.set('#FFB05A').lerp(C3('#FF6A2A'), 0.5 + 0.5 * hit);
       H2.boiler.userData.needle.rotation.z = 0.7 + hit * 1.5;
       const sh = hit * Math.sin(lt * 70) * 0.07;
       shoot(H2.sc, V3(1.45, 1.25, -4.6), V3(2.1, 1.2, -5.3), V3(3.3, 1.05, -6.55), V3(3.3, 1.05, -6.55), eo(k), { ...LOOKS.fire, fov: 36 }, t, sh);
@@ -966,7 +966,7 @@ export function buildShots(E) {
     add({ id: 'S43', at: st, note: 'wide hallway: grey smoke pours from the kitchen side and fills the upper hall; Tess, Wren and Mum freeze', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
       fireHide(2.4, '11:52');
-      H2.boiler.userData.flame.emissiveIntensity = 2.2 + 1.8 * flick(t, 2.6); H2.bLight.intensity = 26 * flick(t, 2.4);
+      H2.boiler.userData.flame.emissiveIntensity = 1.8 + 1.4 * flick(t, 2.6); H2.bLight.intensity = 16.1 * flick(t, 2.4);
       seatMum(h2Chair, h2Mum, 0.95, -5.7, -18, { mood: 'scared', look: [0.5, 0.2], blink: 0, talk: 0, head: [16, -18, 0], armL: [42, -6], armR: [42, -6] });
       h2Tess.group.visible = true; h2Tess.at(-0.35, 0, -5.0).turn(10).set({ legs: 'stand', mood: 'scared', armL: [150, -28], armR: [40, 30], look: [0.3, 0.4], blink: 0, talk: 0, lean: -4, head: [0, 12, 0] });
       h2Wren.group.visible = true; h2Wren.at(-2.25, 0, -3.62).turn(86).set({ legs: 'stand', mood: 'scared', look: [0.4, 0.3], armL: POSE.forward, armR: POSE.forward, blink: 0, tears: 0 });
@@ -982,7 +982,7 @@ export function buildShots(E) {
   { const st = cut(44), ts = Wd('stay', 44), tc = Wd('coming', 44);
     add({ id: 'S44', at: st, note: 'Tess clamps her phone to her ear, eyes on the smoke, talking fast; the screen lights her cheek cyan', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
-      fireHide(2.0, '11:53'); H2.boiler.userData.flame.emissiveIntensity = 2.0 + 1.6 * flick(t, 2.4); H2.bLight.intensity = 22 * flick(t, 2.2); H2.lamp.intensity = 14;
+      fireHide(2.0, '11:53'); H2.boiler.userData.flame.emissiveIntensity = 1.6 + 1.2 * flick(t, 2.4); H2.bLight.intensity = 13.6 * flick(t, 2.2); H2.lamp.intensity = 14;
       h2Tess.group.visible = true; h2Tess.at(-0.55, 0, -4.9).turn(12).set({ legs: 'stand', mood: 'worried', armL: POSE.down, armR: POSE.phone, look: [0.25, 0.15], blink: blink(t, 0.3), talk: talk(t), head: [0, 8, -6], lean: 3, bob: Math.sin(t * 9) * 0.008 });
       h2Phone.visible = true; const hr = h2Tess.arms[1].userData.hand; if (h2Phone.parent !== hr) { hr.add(h2Phone); h2Phone.position.set(0, -0.04, 0.05); h2Phone.scale.setScalar(3.3); h2Phone.rotation.set(0, 0, 0.3); }
       shoot(H2.sc, V3(1.3, 1.3, -2.2), V3(0.55, 1.28, -3.2), V3(-0.55, 1.18, -4.9), V3(-0.55, 1.22, -4.9), k, { ...LOOKS.fire, fov: 31 }, t);
@@ -996,7 +996,7 @@ export function buildShots(E) {
   { const st = cut(45);
     add({ id: 'S45', at: st, note: 'Mum heaves herself up out of her chair, both hands on the armrests, jaw set', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), up = 0.5 + 0.5 * Math.sin(lt * 3.2);
-      fireHide(2.0, '11:53'); H2.bLight.intensity = 20 * flick(t, 2.2); H2.lamp.intensity = 13;
+      fireHide(2.0, '11:53'); H2.bLight.intensity = 12.4 * flick(t, 2.2); H2.lamp.intensity = 13;
       h2Chair.visible = true; h2Chair.position.set(1.05, 0, -5.1); h2Chair.rotation.set(0, -0.25, 0.05); h2Chair.userData.setRoll(0);
       h2Mum.group.visible = true; h2Mum.group.rotation.set(0, -0.18, 0); h2Mum.at(0.62, 0, -4.72 + up * 0.04).turn(-10).set({ legs: 'stand', mood: 'determined', lean: 22 + up * 8, armL: [70, -16], armR: [70, 16], look: [0.2, 0.1], blink: bio(t), talk: 0, head: [0, 8, 0] });
       shoot(H2.sc, V3(-0.75, 1.25, -0.75), V3(-0.35, 1.15, -1.35), V3(0.62, 0.92, -4.9), V3(0.62, 0.92, -4.9), k, { ...LOOKS.fire, fov: 36 }, t);
@@ -1009,7 +1009,7 @@ export function buildShots(E) {
   { const st = cut(46), tf = Wd('folded', 46);
     add({ id: 'S46', at: st, note: 'two staggering steps from the chair — then Mum\'s knees give and she drops to the hallway floor', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), fall = eo(clamp(seg(t, tf - 0.15, tf + 0.35)));
-      fireHide(2.0, '11:54'); H2.bLight.intensity = 20 * flick(t, 2.2); H2.lamp.intensity = 13;
+      fireHide(2.0, '11:54'); H2.bLight.intensity = 12.4 * flick(t, 2.2); H2.lamp.intensity = 13;
       h2Chair.visible = true; h2Chair.position.set(1.3, 0, -5.5); h2Chair.rotation.set(0, -0.3, 0.08); h2Chair.userData.setRoll(0);
       h2Mum.group.visible = true;
       const wz = lerp(-4.6, -4.1, eo(clamp(lt / 1.2)));
@@ -1027,7 +1027,7 @@ export function buildShots(E) {
   { const st = cut(47), tl = Wd('lift', 47);
     add({ id: 'S47', at: st, note: 'Tess crouches and hauls at Mum under the arms — Mum does not move; Tess\'s arms shake with effort', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), strain = Math.sin(lt * 11);
-      fireHide(2.0, '11:54'); H2.bLight.intensity = 20 * flick(t, 2.2); H2.lamp.intensity = 13;
+      fireHide(2.0, '11:54'); H2.bLight.intensity = 12.4 * flick(t, 2.2); H2.lamp.intensity = 13;
       h2Chair.visible = true; h2Chair.position.set(1.4, 0, -5.4); h2Chair.rotation.set(0, -0.3, 0.08);
       layMum(0.25, -4.55, 14, { mood: 'worried', armL: [95, -34], armR: [95, 34], look: [0, 0.2] });
       h2Tess.group.visible = true; h2Tess.at(0.2, 0, -3.85).turn(10).set({ legs: 'stand', mood: 'cry', lean: 34 + strain * 3, armL: [96, -12], armR: [96, 12], look: [0, 0.3], blink: 0, talk: 0, tears: 1, tearPh: lt * 1.3, head: [0, 0, 0] });
@@ -1041,7 +1041,7 @@ export function buildShots(E) {
   { const st = cut(48);
     add({ id: 'S48', at: st, note: 'floor-level tracking shot along the red runner: grey smoke rolls over the rug towards the lens', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
-      fireHide(1.8, '11:55'); H2.bLight.intensity = 16 * flick(t, 2.0); H2.lamp.intensity = 10;
+      fireHide(1.8, '11:55'); H2.bLight.intensity = 9.9 * flick(t, 2.0); H2.lamp.intensity = 10;
       h2Chair.visible = true; h2Chair.position.set(1.5, 0, -5.4); h2Chair.rotation.set(0, -0.3, 0.08);
       layMum(0.25, -4.75, 14, { mood: 'worried', armL: [95, -34], armR: [95, 34] });
       h2Tess.group.visible = true; h2Tess.at(0.0, 0, -3.9).turn(14).set({ legs: 'stand', mood: 'cry', lean: 30, armL: [92, -10], armR: [92, 10], look: [0, 0.4], blink: 0, talk: 0, tears: 1, tearPh: lt * 1.2 });
@@ -1055,7 +1055,7 @@ export function buildShots(E) {
   { const st = cut(49), tw = Wd('wren', 49);
     add({ id: 'S49', at: st, note: 'Wren at the sofa edge, gripping the cushion, looking up as the smoke rolls down over her head', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
-      fireHide(1.7, '11:55'); H2.bLight.intensity = 14 * flick(t, 2.0); H2.lamp.intensity = 10;
+      fireHide(1.7, '11:55'); H2.bLight.intensity = 8.7 * flick(t, 2.0); H2.lamp.intensity = 10;
       h2Wren.group.visible = true; h2Wren.at(-2.4, 0.02, -3.38).turn(88).set({ legs: 'stand', mood: 'scared', look: [0.3, 0.8], armL: POSE.forward, armR: POSE.forward, blink: 0, talk: 0, tears: 1, tearPh: lt * 1.1, head: [16, -4, 0], bob: 0.015 });
       shoot(H2.sc, V3(-1.25, 0.98, -1.5), V3(-1.65, 0.9, -2.1), V3(-2.38, 0.58, -3.38), V3(-2.38, 0.62, -3.38), k, { ...LOOKS.fire, fov: 31, minD: 2.05 }, t);
       blit();
@@ -1085,7 +1085,7 @@ export function buildShots(E) {
   { const st = cut(51), tm = Wd('move', 51);
     add({ id: 'S51', at: st, note: 'the door swings in: Paramedic Pete fills the doorway, one hand out — behind him Jo; smoke and orange glow come from the kitchen', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
-      fireHide(2.4, '11:56'); H2.bLight.intensity = 26 * flick(t, 2.3); H2.lamp.intensity = 12; H2.door.userData.setOpen(lerp(0.55, 0.95, eo(clamp(lt / 0.5))));
+      fireHide(2.4, '11:56'); H2.bLight.intensity = 16.1 * flick(t, 2.3); H2.lamp.intensity = 12; H2.door.userData.setOpen(lerp(0.55, 0.95, eo(clamp(lt / 0.5))));
       standPete(0.1, -7.95, 4, { legs: 'walk', phase: 2, mood: 'determined', armL: POSE.down, armR: [70 + Math.sin(t * 4) * 12, 8], look: [0, 0.1], blink: blink(t, 0.2), talk: talk(t) });
       standJo(1.45, -8.15, -8, { legs: 'stand', mood: 'determined', armL: [20, 10], armR: [30, 12], look: [-0.2, 0.1], blink: blink(t, 0.6), talk: 0 });
       h2Tess.group.visible = true; h2Tess.at(-1.15, 0, -5.1).turn(36).set({ legs: 'stand', mood: 'worried', armL: POSE.down, armR: POSE.point, look: [0.5, 0], blink: 0, talk: 0 });
@@ -1101,7 +1101,7 @@ export function buildShots(E) {
   { const st = cut(52), tr = Wd('reached', 52);
     add({ id: 'S52', at: st, note: 'by the sofa Pete drops to one knee and holds both hands out to Wren; Tess whips round in the foreground', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), reach = eo(clamp(seg(t, st + 0.1, tr + 0.2)));
-      fireHide(1.8, '11:56'); H2.bLight.intensity = 16 * flick(t, 2.0); H2.lamp.intensity = 12;
+      fireHide(1.8, '11:56'); H2.bLight.intensity = 9.9 * flick(t, 2.0); H2.lamp.intensity = 12;
       h2Wren.group.visible = true; h2Wren.at(-2.42, 0.02, -3.38).turn(86).set({ legs: 'stand', mood: 'scared', look: [0.3, 0.7], armL: POSE.forward, armR: POSE.forward, blink: 0, tears: 1, tearPh: lt, head: [10, -4, 0] });
       standPete(-1.55, -3.55, 70, { legs: 'stand', mood: 'worried', lean: 26, armL: mix2(POSE.down, POSE.forward, reach), armR: mix2(POSE.down, POSE.forward, reach), look: [0.2, 0.1], blink: 0, talk: 0, head: [0, 6, 0], bob: 0.03 * (1 - reach) });
       h2Tess.group.visible = true; h2Tess.at(-0.75, 0, -4.2).turn(-30).set({ legs: 'stand', mood: 'shock', armL: [40, 30], armR: [60, 20], look: [-0.6, -0.1], blink: 0, talk: 0, lean: 6 });
@@ -1115,7 +1115,7 @@ export function buildShots(E) {
   { const st = cut(53), td = Wd("don't", 53);
     add({ id: 'S53', at: st, note: 'Tess fills the frame, one arm thrown out, eyes blazing — her shout lands like a slap', draw(lt, d, t, blit) {
       const k = eio(clamp(lt / d)), sh = t > td && t < td + 0.3 ? Math.sin((t - td) * 60) * 0.03 * (1 - (t - td) / 0.3) : 0;
-      fireHide(1.8, '11:57'); H2.bLight.intensity = 16 * flick(t, 2.0); H2.lamp.intensity = 12;
+      fireHide(1.8, '11:57'); H2.bLight.intensity = 9.9 * flick(t, 2.0); H2.lamp.intensity = 12;
       h2Wren.group.visible = true; h2Wren.at(-2.42, 0, -3.45).turn(86).set({ legs: 'stand', mood: 'scared', armL: POSE.forward, armR: POSE.forward, look: [0.5, 0.2], blink: 0 });
       h2Tess.group.visible = true; h2Tess.at(-0.75, 0, -4.2).turn(-12).set({ legs: 'stand', mood: 'angry', talk: talk(t), armL: [40, 36], armR: mix2([60, 20], POSE.forward, pop(t, td - 0.05, 0.2)), look: [-0.1, 0.1], blink: 0, lean: 10, head: [0, 0, 0], bob: 0 });
       shoot(H2.sc, V3(0.35, 1.28, -2.35), V3(-0.15, 1.3, -3.05), V3(-0.75, 1.17, -4.2), V3(-0.75, 1.18, -4.2), k, { ...LOOKS.fire, fov: 29 }, t, sh);
@@ -1128,7 +1128,7 @@ export function buildShots(E) {
   { const st = cut(54), tb = Wd('baby', 54);
     add({ id: 'S54', at: st, note: 'Pete, half-kneeling, hands open — baffled, a little defensive, glancing back at Tess', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
-      fireHide(1.8, '11:57'); H2.bLight.intensity = 16 * flick(t, 2.0); H2.lamp.intensity = 12;
+      fireHide(1.8, '11:57'); H2.bLight.intensity = 9.9 * flick(t, 2.0); H2.lamp.intensity = 12;
       h2Wren.group.visible = true; h2Wren.at(-2.42, 0, -3.6).turn(86).set({ legs: 'stand', mood: 'scared', armL: POSE.forward, armR: POSE.forward, blink: 0 });
       standPete(-1.5, -3.5, 62, { legs: 'stand', mood: 'worried', lean: 22, armL: [58, 24], armR: [58, 24], look: [0.4, 0.1], blink: blink(t, 0.2), talk: talk(t), head: [0, 16, 0], bob: 0.02 });
       shoot(H2.sc, V3(-0.2, 1.16, -1.55), V3(-0.5, 1.1, -1.95), V3(-1.5, 0.94, -3.55), V3(-1.5, 0.94, -3.55), k, { ...LOOKS.fire, fov: 34, minD: 3.5 }, t);
@@ -1142,7 +1142,7 @@ export function buildShots(E) {
   { const st = cut(55), tc = Wd('carried', 55), tb = Wd('back', 55);
     add({ id: 'S55', at: st, note: 'two-shot by the sofa: Tess, chin up, explains the rule to Pete — Wren between them; the ember glow breathes on "carried out"', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), ember = 0.5 + 0.5 * Math.sin(clamp((t - tc) / (tb - tc)) * Math.PI);
-      fireHide(1.8, '11:58'); H2.bLight.intensity = 14 * flick(t, 2.0) + 20 * ember; H2.bLight.color.set('#FF7A2A').lerp(C3('#FF9A4A'), ember); H2.lamp.intensity = 10 + 6 * ember;
+      fireHide(1.8, '11:58'); H2.bLight.intensity = 8.7 * flick(t, 2.0) + 12 * ember; H2.bLight.color.set('#FF7A2A').lerp(C3('#FF9A4A'), ember); H2.lamp.intensity = 10 + 6 * ember;
       h2Wren.group.visible = true; h2Wren.at(-2.3, 0, -3.5).turn(80).set({ legs: 'stand', mood: 'scared', look: [0.2, 0.3], armL: POSE.forward, armR: POSE.forward, blink: blink(t, 0.4), tears: 1, tearPh: lt });
       h2Tess.group.visible = true; h2Tess.at(-1.25, 0, -4.55).turn(30).set({ legs: 'stand', mood: 'determined', talk: talk(t), armL: POSE.down, armR: [78 + Math.sin(t * 3) * 6, 14], look: [0.3, 0.1], blink: blink(t, 0.2), lean: 5, head: [0, 14, 0] });
       standPete(-0.15, -5.05, -30, { legs: 'stand', mood: 'worried', armL: [30, 20], armR: [30, 20], look: [-0.5, 0.1], blink: blink(t, 0.5), talk: 0, lean: 4, head: [0, -14, 0] });
@@ -1157,7 +1157,7 @@ export function buildShots(E) {
   { const st = cut(56), tr = Wd('right', 56);
     add({ id: 'S56', at: st, note: 'low angle on Mum flat on the hallway floor, propped on one elbow, calm as a judge', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
-      fireHide(1.8, '11:58'); H2.bLight.intensity = 14 * flick(t, 2.0); H2.lamp.intensity = 11;
+      fireHide(1.8, '11:58'); H2.bLight.intensity = 8.7 * flick(t, 2.0); H2.lamp.intensity = 11;
       layMum(0.15, -4.55, 16, { mood: 'determined', talk: talk(t), armL: [112, -36], armR: [62, 34], head: [10, -16, 0], look: [0, 0.3], blink: blink(t, 0.3), lean: 0 });
       shoot(H2.sc, V3(1.35, 1.45, 1.3), V3(0.8, 1.25, 0.65), V3(0.15, 0.58, -4.45), V3(0.15, 0.58, -4.45), k, { ...LOOKS.fire, fov: 36 }, t);
       blit();
@@ -1170,7 +1170,7 @@ export function buildShots(E) {
   { const st = cut(57), ts = Wd('smoke', 57);
     add({ id: 'S57', at: st, note: 'Pete on his feet between Tess and the sofa, gesturing at the smoke rolling low past his knees', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
-      fireHide(1.8, '11:58'); H2.bLight.intensity = 14 * flick(t, 2.1); H2.lamp.intensity = 10;
+      fireHide(1.8, '11:58'); H2.bLight.intensity = 8.7 * flick(t, 2.1); H2.lamp.intensity = 10;
       h2Wren.group.visible = true; h2Wren.at(-2.35, 0, -3.55).turn(82).set({ legs: 'stand', mood: 'scared', armL: POSE.forward, armR: POSE.forward, look: [0.4, 0.2], blink: 0 });
       standPete(-0.55, -4.55, -18, { legs: 'stand', mood: 'determined', talk: talk(t), armL: [40, 24], armR: [62 + Math.sin(t * 5) * 10, 18], look: [-0.3, 0], blink: blink(t, 0.2), head: [8, -8, 0], lean: 6 });
       h2Tess.group.visible = true; h2Tess.at(-1.45, 0, -4.7).turn(28).set({ legs: 'stand', mood: 'worried', armL: POSE.down, armR: POSE.down, look: [0.3, 0.1], blink: 0, talk: 0 });
@@ -1184,7 +1184,7 @@ export function buildShots(E) {
   { const st = cut(58), tw = Wd('walks', 58);
     add({ id: 'S58', at: st, note: 'Tess close-up, absolutely certain: a small nod on "walks"', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), nod = t > tw - 0.08 ? Math.sin(clamp((t - tw + 0.08) / 0.45) * Math.PI) * 8 : 0;
-      fireHide(1.8, '11:59'); H2.bLight.intensity = 14 * flick(t, 2.0); H2.lamp.intensity = 12;
+      fireHide(1.8, '11:59'); H2.bLight.intensity = 8.7 * flick(t, 2.0); H2.lamp.intensity = 12;
       h2Tess.group.visible = true; h2Tess.at(-1.25, 0, -4.55).turn(26).set({ legs: 'stand', mood: 'determined', talk: talk(t), armL: POSE.down, armR: [40, 22], look: [0.35, 0.1], blink: 0, head: [0, 14 - nod, 0], lean: 6 });
       shoot(H2.sc, V3(0.1, 1.27, -2.65), V3(-0.35, 1.29, -3.3), V3(-1.2, 1.17, -4.55), V3(-1.2, 1.18, -4.55), k, { ...LOOKS.fire, fov: 28, minD: 2.0 }, t);
       blit();
@@ -1197,7 +1197,7 @@ export function buildShots(E) {
   { const st = cut(59), tt = Wd('ten', 59);
     add({ id: 'S59', at: st, note: 'Pete stares at Tess, then points down at tiny Wren, then back — dead serious, completely lost', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
-      fireHide(1.8, '11:59'); H2.bLight.intensity = 14 * flick(t, 2.0); H2.lamp.intensity = 11;
+      fireHide(1.8, '11:59'); H2.bLight.intensity = 8.7 * flick(t, 2.0); H2.lamp.intensity = 11;
       h2Wren.group.visible = true; h2Wren.at(-2.35, 0, -3.55).turn(82).set({ legs: 'stand', mood: 'sad', armL: POSE.forward, armR: POSE.forward, look: [0.4, 0.3], blink: 0, tears: 1, tearPh: lt });
       standPete(-0.55, -4.55, -24, { legs: 'stand', mood: 'worried', talk: talk(t), armL: [40, 24], armR: [52, 26], look: [-0.2, -0.1], blink: blink(t, 0.2), head: [0, -10, 4], lean: 6, bob: 0.01 });
       shoot(H2.sc, V3(0.85, 1.24, -2.25), V3(0.35, 1.2, -2.95), V3(-0.55, 1.14, -4.55), V3(-0.55, 1.14, -4.55), k, { ...LOOKS.fire, fov: 29 }, t);
@@ -1211,7 +1211,7 @@ export function buildShots(E) {
   { const st = cut(60), tr = Wd('ramp', 60);
     add({ id: 'S60', at: st, note: 'Tess spins from Mum to the wall — the camera whips with her to the folded aluminium ramp leaning under the kitchen clock', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), p = eo(clamp(seg(t, tr - 0.45, tr + 0.35)));
-      fireHide(1.8, '11:47'); H2.dclock.userData.setText('11:59'); H2.bLight.intensity = 16 * flick(t, 2.0); H2.lamp.intensity = 12;
+      fireHide(1.8, '11:47'); H2.dclock.userData.setText('11:59'); H2.bLight.intensity = 9.9 * flick(t, 2.0); H2.lamp.intensity = 12;
       layMum(0.15, -4.55, 16, { mood: 'worried', armL: [100, -34], armR: [70, 34] });
       h2Tess.group.visible = true; h2Tess.at(-1.0, 0, -4.65).turn(lerp(34, 62, p)).set({ legs: 'stand', mood: 'determined', talk: talk(t), armL: POSE.down, armR: mix2([50, 20], [82, 6], pop(t, st + 0.1, 0.25)), look: [0.5 * p, 0.1], blink: 0, head: [0, 18 * p, 0], lean: 6 });
       h2RampWall.visible = true; h2RampWall.position.set(2.52, 0.02, H2.B + 0.2 + Math.sin(t * 2) * 0.002);
@@ -1236,7 +1236,7 @@ export function buildShots(E) {
   { const st = cut(61), tw = Wd('wall', 61), tm = Wd('mum', 61);
     add({ id: 'S61', at: st, note: 'Pete\'s head turns from the folded ramp on the wall down to Mum on the floor — the idea lands', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), p = eo(clamp(seg(t, st + 0.15, tw + 0.25))), q = eo(clamp(seg(t, tm - 0.2, tm + 0.25)));
-      fireHide(1.7, '11:59'); H2.bLight.intensity = 14 * flick(t, 2.0); H2.lamp.intensity = 11;
+      fireHide(1.7, '11:59'); H2.bLight.intensity = 8.7 * flick(t, 2.0); H2.lamp.intensity = 11;
       layMum(0.15, -4.45, 16, { mood: 'determined', armL: [100, -34], armR: [70, 34], look: [0, 0.2] });
       standPete(-1.05, -3.85, 16, { legs: 'stand', mood: 'worried', head: [10 * p * (1 - q), 46 * p * (1 - q) - 36 * q, 0], look: [p * (1 - q) * 0.7 - q * 0.2, -0.3], armL: [26, 22], armR: [26, 22], blink: blink(t, 0.3), talk: 0, lean: 4 });
       h2Tess.group.visible = true; h2Tess.at(0.82, 0, -4.5).turn(-22).set({ legs: 'stand', mood: 'worried', armL: POSE.down, armR: POSE.down, look: [-0.4, 0.1], blink: 0, talk: 0 });
@@ -1251,7 +1251,7 @@ export function buildShots(E) {
   { const st = cut(62), th = Wd('hook', 62), tr = Wd('roll', 62);
     add({ id: 'S62', at: st, note: 'reverse low angle from the hallway floor: Mum props herself up, points at the step, then taps her wheels', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), hp = eo(clamp(seg(t, th - 0.05, th + 0.28))), rp = eo(clamp(seg(t, tr - 0.05, tr + 0.3)));
-      fireHide(1.7, '11:59'); H2.bLight.intensity = 14 * flick(t, 2.0); H2.lamp.intensity = 11;
+      fireHide(1.7, '11:59'); H2.bLight.intensity = 8.7 * flick(t, 2.0); H2.lamp.intensity = 11;
       layMum(0.15, -4.45, 10, { mood: 'determined', talk: talk(t), head: [0, -26, 0], look: [0, 0.28], armL: mix2([100, -34], [112, -8], hp), armR: mix2([70, 34], [34 + 26 * rp, 18], hp), blink: bio(t) });
       shoot(H2.sc, V3(0.62, 1.5, 1.3), V3(0.28, 1.25, 0.55), V3(0.14, 0.58, -4.45), V3(0.14, 0.58, -4.45), k, { ...LOOKS.fire, fov: 35 }, t);
       blit();
@@ -1278,7 +1278,7 @@ export function buildShots(E) {
   { const st = cut(64), td = Wd('door', 64);
     add({ id: 'S64', at: st, note: 'tracking alongside Mum as she pushes her own wheels down the smoky hall to the open front door', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), roll = eo(clamp(seg(t, st + 0.12, td + 0.35)));
-      fireHide(1.6, '11:59'); H2.bLight.intensity = 13 * flick(t, 2.0); H2.lamp.intensity = 12; h2Ramp.visible = true;
+      fireHide(1.6, '11:59'); H2.bLight.intensity = 8.1 * flick(t, 2.0); H2.lamp.intensity = 12; h2Ramp.visible = true;
       const z = lerp(-5.45, -8.02, roll);
       putMum(h2Mum, h2Chair, 0.35, 0, z, 0, { mood: 'determined', look: [0, -0.1], armL: [56 + 26 * Math.sin(roll * 16), -14], armR: [56 - 26 * Math.sin(roll * 16), 14], talk: 0, blink: bio(t), head: [0, 0, 0] }, roll * 5.2);
       h2Tess.group.visible = true; h2Tess.at(-0.75, 0, lerp(-4.9, -7.4, roll)).turn(18).set({ legs: 'walk', phase: lt * 8, mood: 'worried', armL: POSE.down, armR: [50, 16], look: [0.3, -0.1], blink: blink(t, 0.2), talk: 0 });
@@ -1324,7 +1324,7 @@ export function buildShots(E) {
   { const st = cut(67), tf = Wd('feet', 67);
     add({ id: 'S67', at: st, note: 'from inside the smoky hallway: Tess kneels behind Wren in the open doorway, steadying her, and lets her stand on her own red-socked feet', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), set = eo(clamp(seg(t, tf - 0.25, tf + 0.35)));
-      fireHide(1.7, '11:59'); H2.bLight.intensity = 13 * flick(t, 2.0); H2.lamp.intensity = 10; h2Ramp.visible = true;
+      fireHide(1.7, '11:59'); H2.bLight.intensity = 8.1 * flick(t, 2.0); H2.lamp.intensity = 10; h2Ramp.visible = true;
       h2Wren.group.visible = true; h2Wren.at(0.35, lerp(0.03, 0, set), -8.18).turn(0).set({ legs: 'stand', mood: 'scared', armL: mix2([110, -10], [78, -8], set), armR: mix2([110, 10], [78, 8], set), look: [0.1, 0.2], blink: 0, tears: 1, tearPh: lt, lean: 4 * (1 - set), bob: 0 }); h2Wren.legs[1].children[1].material.color.set('#C8302E');
       h2Tess.group.visible = true; h2Tess.at(0.35, -0.14, -7.62).turn(0).set({ legs: 'stand', mood: 'worried', lean: 22, armL: mix2([70, -8], [60, -6], set), armR: mix2([70, 8], [60, 6], set), look: [0, 0.2], blink: 0, talk: 0, head: [-8, 0, 0] });
       shoot(H2.sc, V3(0.2, 1.1, -5.05), V3(0.42, 0.9, -6.15), V3(0.35, 0.7, -8.2), V3(0.35, 0.62, -8.2), k, { ...LOOKS.fire, fov: 33 }, t);
@@ -1338,7 +1338,7 @@ export function buildShots(E) {
   { const st = cut(68), th = Wd('hold', 68);
     add({ id: 'S68', at: st, note: 'tight low angle at the threshold: Wren\'s small hands clamp around Tess\'s fingers; orange smoke glows behind them, cool night air ahead', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), grip = eo(clamp(seg(t, st + 0.1, th + 0.3)));
-      fireHide(1.6, '11:59'); H2.bLight.intensity = 12 * flick(t, 2.0); H2.lamp.intensity = 9; h2Ramp.visible = true;
+      fireHide(1.6, '11:59'); H2.bLight.intensity = 7.4 * flick(t, 2.0); H2.lamp.intensity = 9; h2Ramp.visible = true;
       h2Wren.group.visible = true; h2Wren.at(0.35, 0, -8.16).turn(0).set({ legs: 'stand', mood: 'worried', armL: mix2([96, -16], [112, -8], grip), armR: mix2([96, 16], [112, 8], grip), look: [0, 0.15], blink: 0, tears: 0, head: [4, 0, 0] });
       h2Tess.group.visible = true; h2Tess.at(0.35, -0.12, -7.68).turn(0).set({ legs: 'stand', mood: 'worried', lean: 18, armL: [72, -8], armR: [72, 8], look: [0, 0.2], blink: 0, talk: talk(t), head: [-6, 0, 0] });
       shoot(H2.sc, V3(0.98, 0.92, -6.3), V3(0.74, 0.85, -6.72), V3(0.35, 0.66, -8.0), V3(0.35, 0.64, -8.0), k, { ...LOOKS.fire, fov: 27 }, t);
@@ -1421,7 +1421,7 @@ export function buildShots(E) {
   { const st = cut(74), ts = Wd('11:59', 74);
     add({ id: 'S74', at: st, note: 'push in on the glowing kitchen clock: 11:59; smoke drifts past the wall and the edges of the frame glow ember orange', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
-      fireHide(1.2, '11:59'); H2.bLight.intensity = 10 * flick(t, 1.8); H2.lamp.intensity = 9;
+      fireHide(1.2, '11:59'); H2.bLight.intensity = 6.2 * flick(t, 1.8); H2.lamp.intensity = 9;
       H2.dclock.userData.setText('11:59'); H2.clock.userData.set(11, 59);
       shoot(H2.sc, V3(1.75, 1.7, -4.3), V3(2.45, 1.86, -6.75), V3(2.72, 1.86, -8.48), V3(2.72, 1.86, -8.48), k, { ...LOOKS.fire, fov: 31 }, t);
       blit();
@@ -1446,7 +1446,7 @@ export function buildShots(E) {
     add({ id: 'S75', at: st, note: 'first half: a firefighter hoses the boiler down in the kitchen, flame and smoke dying; second half: hard cut to Uncle Ray\'s bathroom, where another firefighter has just found the family wheelie bin beside the bath', draw(lt, d, t, blit) {
       if (t < ts) {
         const k = eo(clamp(lt / 1.4)), out = eo(clamp(seg(t, st + 0.15, ts - 0.15)));
-        fireHide(2.4 * (1 - out) + 0.05, '11:59'); H2.bLight.intensity = (5 + 34 * (1 - out)) * flick(t, 2.2) + 3; H2.lamp.intensity = 12; H2.door.userData.setOpen(0.7);
+        fireHide(2.4 * (1 - out) + 0.05, '11:59'); H2.bLight.intensity = (3 + 20 * (1 - out)) * flick(t, 2.2) + 2; H2.lamp.intensity = 12; H2.door.userData.setOpen(0.7);
         H2.boiler.userData.flame.emissiveIntensity = 0.1 + 2.6 * (1 - out) * flick(t, 2.6);
         if (h2Fire.group.parent !== H2.sc) H2.sc.add(h2Fire.group);
         h2Fire.group.visible = true; h2Fire.at(2.22, 0, -6.55).turn(100).set({ legs: 'stand', mood: 'determined', lean: 8, armL: [72, 10], armR: [82 + Math.sin(t * 9) * 2, -2], look: [0.2, 0], blink: 0, talk: 0, bob: 0 });

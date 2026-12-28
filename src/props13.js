@@ -373,7 +373,7 @@ export function makeFrontDoor({ w = 1.12, h = 2.28, color = '#2E5A52', plate = n
   });
   blk(w, h - 0.04, 0.09, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }), 0, (h - 0.04) / 2 + 0.02, 0, inner, 0.03);
   if (pane) {
-    blk(w * 0.6, h * 0.26, 0.02, new THREE.MeshStandardMaterial({ color: '#FFD489', emissive: '#FFB547', emissiveIntensity: 0.55, roughness: 0.2 }), 0, h * 0.7, 0.058, inner, 0.02);
+    blk(w * 0.6, h * 0.26, 0.02, new THREE.MeshStandardMaterial({ color: '#FFE6C6', emissive: '#FFD49A', emissiveIntensity: 0.45, roughness: 0.2 }), 0, h * 0.7, 0.058, inner, 0.02);
     blk(0.04, h * 0.26, 0.04, shade(color, 0.7), 0, h * 0.7, 0.066, inner, 0.01); blk(w * 0.6, 0.04, 0.04, shade(color, 0.7), 0, h * 0.7, 0.066, inner, 0.01);
   }
   if (handle) { const kn = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), plateMat()); kn.position.set(w * 0.34, 1.04, 0.09); inner.add(kn); blk(0.08, 0.18, 0.025, plateMat(), w * 0.34, 1.04, 0.055, inner, 0.02); }
@@ -395,7 +395,7 @@ export function wallWithHole(scene, { w, h, hole, matM, z, thick = 0.24 }) {
  * One interior room shell (floor, back wall with holes, side walls, ceiling, trim, runner, lights).
  * Back wall inner face is at z = -depth.
  */
-export function makeHall(E, { wall = '#1C2E57', key = 'a', wallKind = 'paper', floor = '#5A3A26', ceil = '#101827', trim = '#E6DCC6', w = 8, depth = 9, h = 3.3, holes = [], lampCol = '#FFC27A', lampI = 28, hemiSky = '#5A6AB0', hemiGround = '#221818', hemiI = 0.6, dirCol = '#FFE0BC', dirI = 1.2, dirPos = [2.2, 4.0, 1.8], dirTgt = [0, 1.2, -4], runner = '#7A1E24', shadowBox = 7, amb = 0.18, lampX = 0, lampZ = null } = {}) {
+export function makeHall(E, { wall = '#1C2E57', key = 'a', wallKind = 'paper', floor = '#5A3A26', ceil = '#101827', trim = '#E6DCC6', w = 8, depth = 9, h = 3.3, holes = [], lampCol = '#FFE8D0', lampI = 25, hemiSky = '#5A6AB0', hemiGround = '#221818', hemiI = 0.6, dirCol = '#FFF4E6', dirI = 1.2, dirPos = [2.2, 4.0, 1.8], dirTgt = [0, 1.2, -4], runner = '#7A1E24', shadowBox = 7, amb = 0.18, lampX = 0, lampZ = null } = {}) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#070B18'); scene.environment = E.envMap; scene.environmentIntensity = amb;
   scene.fog = new THREE.Fog('#080D1E', 20, 48);
   const BACK = -depth;
