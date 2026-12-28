@@ -1,7 +1,7 @@
 # Upload pack - The Rule Files — Case 02
 
 **Status:** READY (package valid) - owner go required before publishing  
-**Episode:** `case-02-new-year-carryout` · **Generated:** 2026-12-28T21:19:43  
+**Episode:** `case-02-new-year-carryout` · **Generated:** 2026-12-29T01:07:09  
 **Cover:** `cover.png` · **Video:** `renders/case-02-new-year-carryout.mp4`
 
 ## Title

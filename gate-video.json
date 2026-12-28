@@ -3,13 +3,13 @@
   "episode": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-02-new-year-carryout",
   "episode_name": "case-02-new-year-carryout",
   "overall": "PASS",
-  "generated_at": "2026-12-28T21:19:44",
+  "generated_at": "2026-12-29T01:07:10",
   "video": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-02-new-year-carryout\\renders\\case-02-new-year-carryout.mp4",
   "checks": [
     {
       "level": "PASS",
       "code": "novelty",
-      "message": "novelty verdict CLEAR (2026-12-28, 0 day(s) old)."
+      "message": "novelty verdict CLEAR (2026-12-28, 1 day(s) old)."
     },
     {
       "level": "PASS",
@@ -64,12 +64,12 @@
     {
       "level": "PASS",
       "code": "video_probe",
-      "message": "1080x1920 @ 24/1 fps, 152.12s, first-frame luma 98.4."
+      "message": "1080x1920 @ 24/1 fps, 152.12s, first-frame luma 94.0."
     },
     {
       "level": "PASS",
       "code": "contact_sheet",
-      "message": "review images present: final-sheet.jpg, mid-00-47-1.jpg, mid-00-47-2.jpg, mid-00-47-3.jpg."
+      "message": "review images present: final-sheet.jpg, final3-sheet.jpg, glow-sheet.jpg, glowfix-final-6.jpg."
     },
     {
       "level": "PASS",

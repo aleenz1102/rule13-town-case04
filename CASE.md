@@ -6,7 +6,7 @@
 - **Script:** written (81 lines, 648 spoken words; voice `am_liam` ×1.335 = 152.13 s / 2:32 at 255.6 WPM) · **Shots:** `done` — `src\shots.js` is the story-specific shot list S00–S80 (not the engine example)
 - **Lint / package:** 19 pass, 0 warn, 0 fail; package 0 errors, 0 warnings · **Script gate:** PASS (0 fail, 0 warn, 2026-12-28)
 - **Title:** `In This Town, New Year's Day Takes Your Trash` (45 chars) · alt: `In This Town, New Year's Day Takes What You Carry Out`
-- **Status:** video-gated. FINAL rendered on GitHub Actions run 52323210477 (branch `case-02-new-year-carryout`, commit `e54227c`): 13/13 chunks + join success, `renders\case-02-new-year-carryout.mp4` 1080x1920, 24 fps, 152.125 s, H.264 + AAC 48 kHz stereo, 129.5 MB, first-frame luma 98.4; loudness −14.8 LUFS, TP −0.9 dBTP; lint 22P/1W/0F (fps warn only); video gate PASS 0F/0W. Covers built (`cover.png`, `cover-vertical.png`). Awaiting owner GO + manual upload to `@Rule13Town`.
+- **Status:** video-gated. FINAL v3 (natural colour pass) rendered on GitHub Actions run 52364551785 (branch `case-02-new-year-carryout`, commit `7df2da8`): 13/13 chunks + join success, `renders\case-02-new-year-carryout.mp4` 1080x1920, 24 fps, 152.125 s, H.264 + AAC 48 kHz stereo, 126.5 MB, first-frame luma 94.0; loudness -14.8 LUFS, TP -0.9 dBTP; lint 22P/1W/0F (fps warn only); video gate PASS 0F/0W. Look: no glow rings, Case 01 v2 flat bloom (0.08-0.12 @ 0.92+), neutral lamps/key light + reduced boiler fire wash. Covers built (`cover.png`, `cover-vertical.png`). Awaiting owner GO + manual upload to `@Rule13Town`.
 
 ## 0. Case file
 
@@ -68,7 +68,7 @@
 1. [x] Novelty `CLEAR` recorded in `novelty.json` (2026-12-28; re-check before publishing if after 2027-01-11).
 2. [x] `rule13.py gate <episode> --stage script` → PASS (0F/0W, 2026-12-28; `gate-script.json`).
 3. [x] Production: `src\shots.js` rewritten for this story (S00–S80), `status.json` `shots: done`.
-4. [x] Video gate `gate --stage video --video <mp4>` → PASS (0F/0W, 2026-12-28; `gate-video.json`); video lint 22P/1W/0F (`lint-video.json`, warn = 24 fps CPU profile only).
+4. [x] Video gate `gate --stage video --video <mp4>` → PASS (0F/0W, re-run 2026-12-29 on the natural-colour v3; `gate-video.json`); video lint 22P/1W/0F (`lint-video.json`, warn = 24 fps CPU profile only).
 5. [ ] Owner GO → upload with `upload-pack.md` → log in `SEASON-01.md` and `analytics\videos.csv`.
 
 ## Rule 13 check

@@ -107,7 +107,7 @@
     {
       "level": "PASS",
       "code": "first_frame",
-      "message": "First frame is visible (luma 98.4)."
+      "message": "First frame is visible (luma 94.0)."
     },
     {
       "level": "PASS",
@@ -130,7 +130,7 @@
     "height": 1920,
     "fps": "24/1",
     "duration_s": 152.12,
-    "first_frame_luma": 98.4
+    "first_frame_luma": 94.0
   },
   "summary": {
     "pass": 22,
