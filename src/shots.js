@@ -77,16 +77,7 @@ function embers2D(t, { n = 36, x = 0.5, y = 0.8, spread = 0.28, rise = 0.5, col 
   }
   ctx.restore();
 }
-function glowRing2D(t, at, { x = 0.5, y = 0.62, dur = 0.7, col = '255,140,50' } = {}) {
-  const k = p01(t, at, dur); if (k <= 0 || k >= 1) return;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let j = 0; j < 2; j++) {
-    const kk = clamp(k - j * 0.18); if (kk <= 0) continue;
-    ctx.strokeStyle = `rgba(${col},${(1 - kk) * 0.7})`; ctx.lineWidth = 10 * (1 - kk) + 2;
-    ctx.beginPath(); ctx.ellipse(x * W, y * H, (0.12 + kk * 0.34) * W, (0.05 + kk * 0.14) * W, 0, 0, 7); ctx.stroke();
-  }
-  ctx.restore();
-}
+function glowRing2D() { /* disabled: the Rule Files look (Case 01 v2) has no glow rings */ }
 function vignette2D(a = 0.35, col = '0,0,0') {
   const g = ctx.createRadialGradient(W / 2, H * 0.46, W * 0.28, W / 2, H * 0.46, W * 0.82);
   g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${a})`);
@@ -99,11 +90,11 @@ export function buildShots(E) {
   const cut = (i) => (i === 0 ? 0 : L(i) - 0.08);
   const cam = camera(36);
   const LOOKS = {
-    night: { bloom: 0.34, bloomThreshold: 0.8, exposure: 1.02, aperture: 0.0009, maxblur: 0.007, vignette: 0.3, grain: 0.012 },
-    home: { bloom: 0.24, bloomThreshold: 0.84, exposure: 1.05, aperture: 0.0010, maxblur: 0.008, vignette: 0.26, grain: 0.010 },
-    fire: { bloom: 0.42, bloomThreshold: 0.74, exposure: 1.06, aperture: 0.0010, maxblur: 0.008, vignette: 0.34, grain: 0.016, sat: 1.05 },
-    day: { bloom: 0.2, bloomThreshold: 0.86, exposure: 1.03, aperture: 0.0010, maxblur: 0.008, vignette: 0.2, grain: 0.008 },
-    over: { bloom: 0.26, bloomThreshold: 0.82, exposure: 1.02, aperture: 0.0010, maxblur: 0.008, vignette: 0.26, grain: 0.010 },
+    night: { bloom: 0.10, bloomThreshold: 0.93, exposure: 1.0, aperture: 0.0009, maxblur: 0.007, vignette: 0.3, grain: 0.012 },
+    home: { bloom: 0.10, bloomThreshold: 0.93, exposure: 1.02, aperture: 0.0010, maxblur: 0.008, vignette: 0.26, grain: 0.010 },
+    fire: { bloom: 0.12, bloomThreshold: 0.92, exposure: 1.0, aperture: 0.0010, maxblur: 0.008, vignette: 0.34, grain: 0.016, sat: 1.05 },
+    day: { bloom: 0.08, bloomThreshold: 0.94, exposure: 1.0, aperture: 0.0010, maxblur: 0.008, vignette: 0.2, grain: 0.008 },
+    over: { bloom: 0.10, bloomThreshold: 0.93, exposure: 1.0, aperture: 0.0010, maxblur: 0.008, vignette: 0.26, grain: 0.010 },
   };
   const shoot = (scene, from, to, at, at2, k, look, t = 0, sh = 0) => {
     const fov = look.fov || 36;
@@ -181,7 +172,7 @@ export function buildShots(E) {
     // brass house number on the wall
     const pn = P.textPanel('facPlaque' + key + plate, [plate], { w: 0.34, h: 0.2, bg: '#D8A93C', fg: '#241708', font: '900 150px Inter', border: '#6E5118', emissive: day ? 0 : 0.25 }); pn.position.set(1.05, 1.9, 0.2); sc.add(pn);
     // porch lamp
-    box(0.26, 0.34, 0.2, P.glow(day ? '#F3EAD8' : '#FFE2A0', day ? 0.2 : 2.0), 1.15, 2.75, 0.26, sc, 0.05);
+    box(0.26, 0.34, 0.2, P.glow(day ? '#F3EAD8' : '#FFE2A0', day ? 0.2 : 1.25), 1.15, 2.75, 0.26, sc, 0.05);
     const pl = new THREE.PointLight(day ? '#FFE8D0' : '#FFB85C', day ? 8 : 38, 15, 1.7); pl.position.set(0.95, 2.6, 1.25); sc.add(pl);
     // hedge + low wall
     [-3.9, 3.9].forEach((hx) => { box(2.4, 0.7, 0.9, day ? '#3E6E48' : '#14283A', hx, 0.4, 1.9, sc, 0.3); });
@@ -203,7 +194,7 @@ export function buildShots(E) {
   const faDad = pg(FA.sc, 'dad', -1.6, 2.2, 12);
   const faBolts = [0, 1].map((i) => { const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), P.plateMat()); b.position.set((i ? 0.4 : -0.4), 0.25, 1.49); b.visible = false; FA.sc.add(b); return b; });
   // paper lanterns / string of New Year bulbs across the porch
-  for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), P.glow(['#FFB547', '#FF6A3D', '#FFE2A0'][i % 3], 2.2)); b.position.set(-2.6 + i * 0.65, 3.05 - Math.sin(i / 8 * Math.PI) * 0.32, 1.55); FA.sc.add(b); }
+  for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), P.glow(['#FFB547', '#FF6A3D', '#FFE2A0'][i % 3], 1.25)); b.position.set(-2.6 + i * 0.65, 3.05 - Math.sin(i / 8 * Math.PI) * 0.32, 1.55); FA.sc.add(b); }
 
   // ── FB: Bolton's porch (same builder, different house), night + day ──
   const FBN = mkFacade(E, { key: 'fbn', wall: '#4A3A5A', door: '#3A5A8A', plate: '14' });
@@ -296,7 +287,7 @@ export function buildShots(E) {
     box(1.95, 0.2, 0.95, '#6C778C', 0.35, 0.1, B - 0.5, sc, 0.04); box(1.8, 0.02, 0.8, '#7E8AA2', 0.35, 0.21, B - 0.5, sc, 0.01);
     box(1.7, 0.05, 6, '#3A4458', 0.35, 0.03, B - 4.2, sc, 0.02);
     const yardL = new THREE.PointLight('#8FB0F0', 14, 11, 1.8); yardL.position.set(0.35, 2.5, B - 1.9); sc.add(yardL);
-    box(0.24, 0.3, 0.18, P.glow('#FFE2A0', 1.8), 1.25, 2.62, B - 0.15, sc, 0.05);
+    box(0.24, 0.3, 0.18, P.glow('#FFE2A0', 1.15), 1.25, 2.62, B - 0.15, sc, 0.05);
     const porchL = new THREE.PointLight('#FFB85C', 14, 8, 1.8); porchL.position.set(1.15, 2.5, B - 0.6); sc.add(porchL);
     // wall decor: clock, charter (clue), family photo, calendar
     const clock = P.makeWallClock(); clock.position.set(1.9, 2.38, B + 0.05); clock.scale.setScalar(0.8); sc.add(clock);
@@ -341,7 +332,7 @@ export function buildShots(E) {
   const h2Wren = pg(H2.sc, 'wren', -2.2, -3.72, 92);
   const h2Pete = pg(H2.sc, 'pete', 0.35, -8.05, 0); h2Pete.group.visible = false;
   const h2Jo = pg(H2.sc, 'jo', 1.55, -8.3, -10); h2Jo.group.visible = false;
-  const h2Phone = new THREE.Group(); box(0.11, 0.2, 0.03, P.glow('#9FD8FF', 1.9), 0, 0.05, 0, h2Phone, 0.015); H2.sc.add(h2Phone); h2Phone.visible = false;
+  const h2Phone = new THREE.Group(); box(0.11, 0.2, 0.03, P.glow('#9FD8FF', 1.2), 0, 0.05, 0, h2Phone, 0.015); H2.sc.add(h2Phone); h2Phone.visible = false;
   const h2Ramp = P.makeRamp({ len: 1.3, w: 0.94, slope: 0.2 }); h2Ramp.position.set(0.35, 0.205, H2.B - 0.95); h2Ramp.rotation.y = Math.PI; H2.sc.add(h2Ramp); h2Ramp.visible = false;
 
   // people in HF (finale, ramp bolted)
@@ -705,7 +696,7 @@ export function buildShots(E) {
     box(2.05, 1.25, 4.7, body, 0, 1.2, 0, van, 0.12); box(2.02, 0.86, 2.9, body, 0, 2.1, -0.55, van, 0.16); box(2.06, 0.22, 4.72, stripe, 0, 1.42, 0, van, 0.05);
     box(1.8, 0.6, 0.06, mat({ color: '#7FA6C8', roughness: 0.15 }), 0, 2.15, 0.95, van, 0.04); box(1.84, 0.5, 0.06, mat({ color: '#1E2A3A' }), 0, 2.15, -2.02, van, 0.04);
     [[-0.95, 1.5], [0.95, 1.5], [-0.95, -1.45], [0.95, -1.45]].forEach(([x, z]) => { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.26, 18), dk); w.rotation.z = Math.PI / 2; w.position.set(x, 0.36, z); w.castShadow = true; van.add(w); });
-    [-0.62, 0.62].forEach((x) => box(0.34, 0.2, 0.06, P.glow('#FFF2C0', 2.0), x, 0.95, 2.37, van, 0.05));
+    [-0.62, 0.62].forEach((x) => box(0.34, 0.2, 0.06, P.glow('#FFF2C0', 1.15), x, 0.95, 2.37, van, 0.05));
     box(0.96, 0.06, 1.9, P.alumMat(), 0, 0.52, -3.35, van, 0.03).rotation.x = 0.29;             // folded-out tail ramp
     box(0.96, 0.05, 1.92, mat({ color: '#D8A21E' }), 0, 0.56, -3.35, van, 0.02).rotation.x = 0.29;
     box(1.0, 0.72, 0.07, P.alumMat(), 0, 1.55, -2.36, van, 0.04).rotation.x = -0.2;              // lifted tailgate
@@ -1083,7 +1074,7 @@ export function buildShots(E) {
       standPete(0.12, 1.55, 6, { legs: 'stand', mood: 'determined', lean: 8, armL: mix2(POSE.down, POSE.down, 1), armR: [150 - kn * 40, 4], look: [0, 0.1], blink: 0, talk: 0 }, 'FA');
       standJo(1.08, 1.72, -10, { legs: 'stand', mood: 'determined', armL: POSE.down, armR: [20, 8], look: [-0.2, 0], blink: 0, talk: 0 }, 'FA');
       medKit.position.set(1.95, 0.0, 1.95); medKit.rotation.y = -0.35;
-      shoot(FA.sc, V3(-3.4, 1.62, 2.45), V3(-2.75, 1.48, 2.15), V3(0.55, 1.12, 1.5), V3(0.55, 1.12, 1.5), k, { ...LOOKS.fire, fov: 40, exposure: 1.26, bloom: 0.26 }, t, hit * 0.05);
+      shoot(FA.sc, V3(-3.4, 1.62, 2.45), V3(-2.75, 1.48, 2.15), V3(0.55, 1.12, 1.5), V3(0.55, 1.12, 1.5), k, { ...LOOKS.fire, fov: 40, exposure: 1.12, bloom: 0.12 }, t, hit * 0.05);
       blit();
       smoke2D(t, { low: 0.25, dens: 0.22, tint: '120,126,140', seed: 14 });
       if (hit > 0.05) glowRing2D(lt, tb - st, { x: 0.42, y: 0.56, dur: 0.4, col: '255,200,120' });
