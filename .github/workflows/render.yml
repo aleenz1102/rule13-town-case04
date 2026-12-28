@@ -12,6 +12,9 @@ on:
       last:
         description: last chunk index (inclusive, 0..12)
         default: '12'
+  push:
+    branches:
+      - case-02-new-year-carryout
 
 jobs:
   plan:
@@ -21,8 +24,8 @@ jobs:
     steps:
       - id: m
         env:
-          F: ${{ inputs.first }}
-          L: ${{ inputs.last }}
+          F: ${{ github.event.inputs.first || '0' }}
+          L: ${{ github.event.inputs.last || '12' }}
         run: |
           node -e 'const f=+process.env.F,l=+process.env.L,a=[];for(let i=f;i<=l;i++)a.push(i);console.log("chunks="+JSON.stringify(a))' >> "$GITHUB_OUTPUT"
 

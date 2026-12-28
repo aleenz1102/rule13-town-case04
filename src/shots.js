@@ -556,7 +556,7 @@ export function buildShots(E) {
       baRay.group.visible = true; baRay.at(1.62, 0, -2.3).turn(-32).set({ legs: 'stand', mood: 'grin', armL: POSE.forward, armR: POSE.up, look: [-0.2, 0.1], blink: blink(t, 0.5), talk: 0, bob: Math.abs(Math.sin(t * 5)) * 0.05 });
       jan2.visible = true; const hj = baRay.arms[1].userData.hand; if (jan2.parent !== hj) { hj.add(jan2); jan2.scale.setScalar(3.2); jan2.position.set(0, -0.1, 0.06); jan2.rotation.set(0, 0, 0); }
       baFire.group.visible = false; baBin.position.set(0.62, 0, -3.38);
-      shoot(BA.scene, V3(0.3, 1.15, -0.1), V3(0.75, 1.3, 0.6), V3(1.3, 1.35, -2.6), V3(1.25, 1.45, -2.7), k, { ...LOOKS.home, fov: 34 }, t);
+      shoot(BA.scene, V3(0.3, 1.15, -0.1), V3(0.75, 1.3, 0.6), V3(1.3, 1.35, -2.6), V3(1.25, 1.45, -2.7), k, { ...LOOKS.home, fov: 34, minD: 2.2 }, t);
       blit();
       if (t > ts) glowRing2D(lt, ts - st, { x: 0.62, y: 0.36, dur: 0.5, col: '255,210,120' });
     } });
@@ -734,7 +734,7 @@ export function buildShots(E) {
     add({ id: 'S25', at: st, note: 'Tess close-up: a quick wave, a grin, twelve fingers-up? just a confident grin', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), wv = p01(t, tt - 0.1, 0.18) * (1 - p01(t, tt + 0.45, 0.35)); hideH1();
       h1Tess.at(-0.85, 0, -5.35).turn(0).set({ legs: 'stand', mood: wv > 0.05 ? 'grin' : 'happy', armL: POSE.hips, armR: mix2(POSE.hips, POSE.wave, wv), talk: talk(t), blink: blink(t, 0.6), look: [0, 0.1], head: [0, 4, -3 + wv * 4], bob: Math.abs(Math.sin(t * 5)) * 0.02 });
-      shoot(H1.sc, V3(-0.35, 1.28, -3.2), V3(-0.62, 1.32, -3.95), V3(-0.85, 1.14, -5.35), V3(-0.85, 1.15, -5.35), k, { ...LOOKS.home, fov: 28, minD: 1.5 }, t);
+      shoot(H1.sc, V3(-0.35, 1.28, -3.2), V3(-0.62, 1.32, -3.95), V3(-0.85, 1.14, -5.35), V3(-0.85, 1.15, -5.35), k, { ...LOOKS.home, fov: 28, minD: 2.0 }, t);
       blit();
     } });
     cue(st + 0.02, 'pop', { gain: 0.5 }); }
@@ -756,7 +756,7 @@ export function buildShots(E) {
       const k = eo(clamp(lt / d)); hideH1(); h1Wren.group.visible = true;
       const up = 0.5 + 0.5 * Math.sin(lt * 4.2);
       h1Wren.at(-2.42, 0.02 + up * 0.035, -3.36).turn(96).set({ legs: 'stand', mood: up > 0.6 ? 'grin' : 'happy', look: [0.5, 0.1 + up * 0.1], armL: POSE.forward, armR: POSE.forward, blink: blink(t, 0.2), talk: 0, bob: 0.02 * up, head: [0, -4, 4 * up] });
-      shoot(H1.sc, V3(-0.9, 0.95, -1.7), V3(-1.55, 0.82, -2.35), V3(-2.38, 0.68, -3.36), V3(-2.38, 0.72, -3.36), k, { ...LOOKS.home, fov: 30, focus: 1.6 }, t);
+      shoot(H1.sc, V3(-0.9, 0.95, -1.7), V3(-1.55, 0.82, -2.35), V3(-2.38, 0.68, -3.36), V3(-2.38, 0.72, -3.36), k, { ...LOOKS.home, fov: 30, focus: 1.6, minD: 2.3 }, t);
       blit();
       if (t > tl + 0.2) glowRing2D(lt, tl + 0.2 - st, { x: 0.52, y: 0.6, dur: 0.5, col: '255,210,130' });
     } });
@@ -865,7 +865,7 @@ export function buildShots(E) {
       const k = eo(clamp(lt / d)), tap = t > tn + 0.3 ? Math.abs(Math.sin((t - tn) * 7)) * 0.25 : 0; hideH1();
       H1.door.position.x = 0.35; H1.door.rotation.z = 0;
       seatMum(h1MumChair, h1Mum, 0.35, -4.6, 2, { mood: 'determined', look: [0, 0.05], armL: [62, -18], armR: [62, 18 + tap * 10], talk: talk(t), blink: blink(t, 0.3), head: [0, 2, 0], lean: 3 });
-      shoot(H1.sc, V3(1.25, 1.28, -1.6), V3(0.72, 1.3, -2.7), V3(0.35, 1.1, -4.6), V3(0.35, 1.12, -4.6), k, { ...LOOKS.home, fov: 28, minD: 1.5 }, t);
+      shoot(H1.sc, V3(1.25, 1.28, -1.6), V3(0.72, 1.3, -2.7), V3(0.35, 1.1, -4.6), V3(0.35, 1.12, -4.6), k, { ...LOOKS.home, fov: 28, minD: 2.0 }, t);
       blit();
     } });
     cue(st + 0.05, 'pop', { gain: 0.4 }); cue(tn + 0.4, 'tock', { gain: 0.45 }); }
@@ -887,7 +887,7 @@ export function buildShots(E) {
       h1Dad.at(1.75, 0, -4.7).turn(-22).set({ legs: 'stand', mood: sh > 0.3 ? 'worried' : 'grin', armL: mix2(POSE.forward, POSE.shrug, sh), armR: mix2(POSE.forward, POSE.shrug, sh), look: [-0.3, 0], blink: blink(t, 0.3), talk: 0, head: [0, 0, sh * -8], lean: sh * -3 });
       h1RampFlat.visible = true; h1RampFlat.position.set(1.35 - sh * 0.1, 1.12 - sh * 0.62, -4.15 + sh * 0.25); h1RampFlat.rotation.set(0, -0.35, sh * 1.36); h1RampFlat.scale.setScalar(0.92);
       h1Mum.group.visible = false; h1MumChair.visible = false; h1Tess.group.visible = false;
-      shoot(H1.sc, V3(3.1, 1.35, -1.4), V3(2.6, 1.25, -2.4), V3(1.7, 1.0, -4.4), V3(1.7, 0.95, -4.5), k, { ...LOOKS.home, fov: 34 }, t);
+      shoot(H1.sc, V3(3.1, 1.35, -1.4), V3(2.6, 1.25, -2.4), V3(1.7, 1.0, -4.4), V3(1.7, 0.95, -4.5), k, { ...LOOKS.home, fov: 34, minD: 2.2 }, t);
       blit();
     } });
     cue(st + 0.05, 'slide', { gain: 0.4, dur: 0.6 }); cue(tn + 0.2, 'plop', { gain: 0.5 }); }
@@ -936,15 +936,15 @@ export function buildShots(E) {
   const h2BoilerJig = (k) => { H2.boiler.position.x = 3.52 + Math.sin(k * 46) * 0.018 * k; H2.boiler.rotation.z = Math.sin(k * 38) * 0.03 * k; };
   const standPete = (x, z, deg, st, inScene = 'H2') => { if (inScene === 'H2' && h2Pete.group.parent !== H2.sc) H2.sc.add(h2Pete.group); if (inScene === 'FA' && h2Pete.group.parent !== FA.sc) FA.sc.add(h2Pete.group); h2Pete.group.visible = true; h2Pete.at(x, 0, z).turn(deg).set(st); };
   const standJo = (x, z, deg, st, inScene = 'H2') => { if (inScene === 'H2' && h2Jo.group.parent !== H2.sc) H2.sc.add(h2Jo.group); if (inScene === 'FA' && h2Jo.group.parent !== FA.sc) FA.sc.add(h2Jo.group); h2Jo.group.visible = true; h2Jo.at(x, 0, z).turn(deg).set(st); };
-  const layMum = (x, z, deg, extra = {}) => { h2Mum.group.visible = true; h2Mum.group.rotation.set(-1.32, deg * D2R, 0); h2Mum.group.position.set(x, 0.16, z); h2Mum.set({ legs: 'sit', mood: 'determined', talk: 0, blink: 0, look: [0, 0.2], armL: [60, -30], armR: [60, 30], head: [0, -22, 0], ...extra }); };
+  const layMum = (x, z, deg, extra = {}) => { h2Mum.group.visible = true; h2Mum.group.rotation.set(-0.52, deg * D2R, 0); h2Mum.group.position.set(x, 0.04, z); h2Mum.set({ legs: 'sit', mood: 'determined', talk: 0, blink: 0, look: [0, 0.2], armL: [60, -30], armR: [60, 30], head: [0, -22, 0], ...extra }); };
 
   // ── S41 · "Ten to midnight, the boiler made a sound. Like a cough." ──
   { const st = cut(41), tc = Wd('cough', 41);
     add({ id: 'S41', at: st, note: 'the kitchen boiler at 11:50: the flame window stutters, the pressure needle jumps, a thin wisp of smoke escapes', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d)), cough = t > tc - 0.12 && t < tc + 0.5 ? Math.exp(-(t - tc + 0.12) * 4) : 0;
       fireHide(0.8 + 0.4 * cough, '11:50'); h2BoilerJig(cough);
-      H2.boiler.userData.flame.emissiveIntensity = 0.5 + 1.3 * flick(t, 2.2) * (0.55 + cough);
-      H2.bLight.intensity = 3.2 + 6.5 * cough * flick(t, 3);
+      H2.boiler.userData.flame.emissiveIntensity = 0.35 + 0.8 * flick(t, 2.2) * (0.55 + cough);
+      H2.bLight.intensity = 0.5 + 1.3 * cough * flick(t, 3);
       H2.boiler.userData.needle.rotation.z = 0.6 + Math.sin(t * 9) * 0.25 * (0.3 + cough);
       shoot(H2.sc, V3(-0.9, 1.4, -3.2), V3(1.25, 1.3, -5.3), V3(3.15, 1.12, -6.55), V3(3.15, 1.12, -6.55), k, { ...LOOKS.fire, fov: 33 }, t);
       blit();
@@ -958,8 +958,8 @@ export function buildShots(E) {
     add({ id: 'S42', at: st, note: 'BANG: the boiler housing kicks, white-orange light flashes across the kitchen tiles, the gauge needle slams over', draw(lt, d, t, blit) {
       const bt = Math.max(0, t - tb), hit = t >= tb ? Math.exp(-bt * 7) : 0, k = clamp(lt / d);
       fireHide(0.9, '11:50'); h2BoilerJig(hit * 2.2);
-      H2.boiler.userData.flame.emissiveIntensity = 0.7 + 2.4 * hit + 0.9 * flick(t, 3.2);
-      H2.bLight.intensity = 4.2 + 30 * hit; H2.bLight.color.set('#FFB05A').lerp(C3('#FF6A2A'), 0.5 + 0.5 * hit);
+      H2.boiler.userData.flame.emissiveIntensity = 0.45 + 1.1 * hit + 0.5 * flick(t, 3.2);
+      H2.bLight.intensity = 0.7 + 4.5 * hit; H2.bLight.color.set('#FFB05A').lerp(C3('#FF6A2A'), 0.5 + 0.5 * hit);
       H2.boiler.userData.needle.rotation.z = 0.7 + hit * 1.5;
       const sh = hit * Math.sin(lt * 70) * 0.07;
       shoot(H2.sc, V3(1.45, 1.25, -4.6), V3(2.1, 1.2, -5.3), V3(3.3, 1.05, -6.55), V3(3.3, 1.05, -6.55), eo(k), { ...LOOKS.fire, fov: 36 }, t, sh);
@@ -1008,7 +1008,7 @@ export function buildShots(E) {
       fireHide(2.0, '11:53'); H2.bLight.intensity = 20 * flick(t, 2.2); H2.lamp.intensity = 13;
       h2Chair.visible = true; h2Chair.position.set(1.05, 0, -5.1); h2Chair.rotation.set(0, -0.25, 0.05); h2Chair.userData.setRoll(0);
       h2Mum.group.visible = true; h2Mum.group.rotation.set(0, -0.18, 0); h2Mum.at(0.62, 0, -4.72 + up * 0.04).turn(-10).set({ legs: 'stand', mood: 'determined', lean: 22 + up * 8, armL: [70, -16], armR: [70, 16], look: [0.2, 0.1], blink: bio(t), talk: 0, head: [0, 8, 0] });
-      shoot(H2.sc, V3(-1.6, 0.95, -2.9), V3(-1.0, 1.05, -3.4), V3(0.7, 0.95, -5.0), V3(0.7, 1.05, -5.0), k, { ...LOOKS.fire, fov: 34 }, t);
+      shoot(H2.sc, V3(-0.75, 1.25, -0.75), V3(-0.35, 1.15, -1.35), V3(0.62, 0.92, -4.9), V3(0.62, 0.92, -4.9), k, { ...LOOKS.fire, fov: 36 }, t);
       blit();
       smoke2D(t, { low: 0.44, dens: 0.36, tint: '162,168,180', seed: 8 });
     } });
@@ -1022,11 +1022,11 @@ export function buildShots(E) {
       h2Chair.visible = true; h2Chair.position.set(1.3, 0, -5.5); h2Chair.rotation.set(0, -0.3, 0.08); h2Chair.userData.setRoll(0);
       h2Mum.group.visible = true;
       const wz = lerp(-4.6, -4.1, eo(clamp(lt / 1.2)));
-      h2Mum.at(lerp(0.78, 0.35, clamp(lt / 1.2)), 0.16 * fall, wz).turn(-6 + 12 * fall);
-      h2Mum.group.rotation.set(-1.32 * fall, (-6 + 12 * fall) * D2R, fall * 0.08);
+      h2Mum.at(lerp(0.78, 0.35, clamp(lt / 1.2)), 0.04 * fall, wz).turn(-6 + 12 * fall);
+      h2Mum.group.rotation.set(-0.52 * fall, (-6 + 12 * fall) * D2R, fall * 0.08);
       h2Mum.set({ legs: fall > 0.6 ? 'sit' : 'walk', phase: lt * 7, mood: fall > 0.2 ? 'scared' : 'determined', lean: 16 * (1 - fall), armL: fall > 0.3 ? [60, -40] : [30, 30], armR: fall > 0.3 ? [60, 40] : [30, -30], look: [0, 0.2], blink: 0, talk: 0 });
       const sh = fall > 0 && fall < 1 ? 0.02 : 0;
-      shoot(H2.sc, V3(-1.5, 1.15, -2.6), V3(-1.2, 0.55, -2.7), V3(0.7, 1.0, -5.2), V3(0.25, 0.32, -4.1), k, { ...LOOKS.fire, fov: 36 }, t, sh);
+      shoot(H2.sc, V3(-0.5, 1.3, -0.5), V3(-0.2, 1.05, -1.1), V3(0.62, 0.95, -4.7), V3(0.3, 0.5, -4.15), k, { ...LOOKS.fire, fov: 36 }, t, sh);
       blit();
       smoke2D(t, { low: 0.46, dens: 0.4, tint: '158,164,176', seed: 9 });
     } });
@@ -1040,7 +1040,7 @@ export function buildShots(E) {
       h2Chair.visible = true; h2Chair.position.set(1.4, 0, -5.4); h2Chair.rotation.set(0, -0.3, 0.08);
       layMum(0.25, -4.55, 14, { mood: 'worried', armL: [95, -34], armR: [95, 34], look: [0, 0.2] });
       h2Tess.group.visible = true; h2Tess.at(0.2, 0, -3.85).turn(10).set({ legs: 'stand', mood: 'cry', lean: 34 + strain * 3, armL: [96, -12], armR: [96, 12], look: [0, 0.3], blink: 0, talk: 0, tears: 1, tearPh: lt * 1.3, head: [0, 0, 0] });
-      shoot(H2.sc, V3(-1.7, 0.95, -2.0), V3(-1.15, 0.85, -2.3), V3(0.22, 0.62, -4.25), V3(0.22, 0.6, -4.2), k, { ...LOOKS.fire, fov: 34 }, t);
+      shoot(H2.sc, V3(0.35, 1.25, -0.7), V3(0.3, 1.05, -1.3), V3(0.23, 0.62, -4.15), V3(0.23, 0.6, -4.1), k, { ...LOOKS.fire, fov: 34 }, t);
       blit();
       smoke2D(t, { low: 0.42, dens: 0.5, tint: '152,158,170', seed: 10 });
     } });
@@ -1054,7 +1054,7 @@ export function buildShots(E) {
       h2Chair.visible = true; h2Chair.position.set(1.5, 0, -5.4); h2Chair.rotation.set(0, -0.3, 0.08);
       layMum(0.25, -4.75, 14, { mood: 'worried', armL: [95, -34], armR: [95, 34] });
       h2Tess.group.visible = true; h2Tess.at(0.0, 0, -3.9).turn(14).set({ legs: 'stand', mood: 'cry', lean: 30, armL: [92, -10], armR: [92, 10], look: [0, 0.4], blink: 0, talk: 0, tears: 1, tearPh: lt * 1.2 });
-      shoot(H2.sc, V3(-0.4, 0.42, -1.3), V3(0.0, 0.34, -2.2), V3(0.3, 0.38, -5.0), V3(0.28, 0.4, -5.0), k, { ...LOOKS.fire, fov: 36 }, t);
+      shoot(H2.sc, V3(-0.5, 0.72, -0.7), V3(0.05, 0.66, -1.4), V3(0.25, 0.62, -4.55), V3(0.25, 0.62, -4.55), k, { ...LOOKS.fire, fov: 36, minD: 4.0 }, t);
       blit();
       smoke2D(t, { low: 0.38, dens: 0.72 + 0.12 * k, tint: '148,154,166', seed: 11 });
     } });
@@ -1066,7 +1066,7 @@ export function buildShots(E) {
       const k = eo(clamp(lt / d));
       fireHide(1.7, '11:55'); H2.bLight.intensity = 14 * flick(t, 2.0); H2.lamp.intensity = 10;
       h2Wren.group.visible = true; h2Wren.at(-2.4, 0.02, -3.38).turn(88).set({ legs: 'stand', mood: 'scared', look: [0.3, 0.8], armL: POSE.forward, armR: POSE.forward, blink: 0, talk: 0, tears: 1, tearPh: lt * 1.1, head: [16, -4, 0], bob: 0.015 });
-      shoot(H2.sc, V3(-1.25, 0.98, -1.5), V3(-1.65, 0.9, -2.1), V3(-2.38, 0.66, -3.38), V3(-2.38, 0.7, -3.38), k, { ...LOOKS.fire, fov: 31 }, t);
+      shoot(H2.sc, V3(-1.25, 0.98, -1.5), V3(-1.65, 0.9, -2.1), V3(-2.38, 0.58, -3.38), V3(-2.38, 0.62, -3.38), k, { ...LOOKS.fire, fov: 31, minD: 2.05 }, t);
       blit();
       smoke2D(t, { low: 0.36 + 0.1 * k, dens: 0.66, tint: '150,156,168', seed: 12 });
       embers2D(t, { x: 0.3, y: 0.5, spread: 0.2, rise: 0.3, n: 12, a: 0.5 });
@@ -1083,7 +1083,7 @@ export function buildShots(E) {
       standPete(0.12, 1.55, 6, { legs: 'stand', mood: 'determined', lean: 8, armL: mix2(POSE.down, POSE.down, 1), armR: [150 - kn * 40, 4], look: [0, 0.1], blink: 0, talk: 0 }, 'FA');
       standJo(1.08, 1.72, -10, { legs: 'stand', mood: 'determined', armL: POSE.down, armR: [20, 8], look: [-0.2, 0], blink: 0, talk: 0 }, 'FA');
       medKit.position.set(1.95, 0.0, 1.95); medKit.rotation.y = -0.35;
-      shoot(FA.sc, V3(-3.4, 1.62, 2.45), V3(-2.75, 1.48, 2.15), V3(0.55, 1.12, 1.5), V3(0.55, 1.12, 1.5), k, { ...LOOKS.fire, fov: 40 }, t, hit * 0.05);
+      shoot(FA.sc, V3(-3.4, 1.62, 2.45), V3(-2.75, 1.48, 2.15), V3(0.55, 1.12, 1.5), V3(0.55, 1.12, 1.5), k, { ...LOOKS.fire, fov: 40, exposure: 1.26, bloom: 0.26 }, t, hit * 0.05);
       blit();
       smoke2D(t, { low: 0.25, dens: 0.22, tint: '120,126,140', seed: 14 });
       if (hit > 0.05) glowRing2D(lt, tb - st, { x: 0.42, y: 0.56, dur: 0.4, col: '255,200,120' });
@@ -1140,7 +1140,7 @@ export function buildShots(E) {
       fireHide(1.8, '11:57'); H2.bLight.intensity = 16 * flick(t, 2.0); H2.lamp.intensity = 12;
       h2Wren.group.visible = true; h2Wren.at(-2.42, 0, -3.6).turn(86).set({ legs: 'stand', mood: 'scared', armL: POSE.forward, armR: POSE.forward, blink: 0 });
       standPete(-1.5, -3.5, 62, { legs: 'stand', mood: 'worried', lean: 22, armL: [58, 24], armR: [58, 24], look: [0.4, 0.1], blink: blink(t, 0.2), talk: talk(t), head: [0, 16, 0], bob: 0.02 });
-      shoot(H2.sc, V3(-0.85, 1.15, -2.1), V3(-1.1, 1.08, -2.55), V3(-1.55, 0.98, -3.4), V3(-1.55, 0.98, -3.4), k, { ...LOOKS.fire, fov: 29 }, t);
+      shoot(H2.sc, V3(-0.2, 1.16, -1.55), V3(-0.5, 1.1, -1.95), V3(-1.5, 0.94, -3.55), V3(-1.5, 0.94, -3.55), k, { ...LOOKS.fire, fov: 34, minD: 3.5 }, t);
       blit();
       smoke2D(t, { low: 0.34, dens: 0.36, tint: '156,162,174', seed: 18 });
       if (t > tb) glowRing2D(lt, tb - st, { x: 0.5, y: 0.42, dur: 0.45, col: '255,200,120' });
@@ -1167,9 +1167,8 @@ export function buildShots(E) {
     add({ id: 'S56', at: st, note: 'low angle on Mum flat on the hallway floor, propped on one elbow, calm as a judge', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
       fireHide(1.8, '11:58'); H2.bLight.intensity = 14 * flick(t, 2.0); H2.lamp.intensity = 11;
-      layMum(0.15, -4.55, 16, { mood: 'determined', talk: talk(t), armL: [112, -36], armR: [62, 34], head: [0, -30, 0], look: [0, 0.3], blink: blink(t, 0.3), lean: 0 });
-      h2Mum.group.position.y = 0.3;
-      shoot(H2.sc, V3(1.55, 1.72, 1.7), V3(0.95, 1.5, 0.8), V3(0.15, 0.45, -3.8), V3(0.15, 0.45, -3.8), k, { ...LOOKS.fire, fov: 38 }, t);
+      layMum(0.15, -4.55, 16, { mood: 'determined', talk: talk(t), armL: [112, -36], armR: [62, 34], head: [10, -16, 0], look: [0, 0.3], blink: blink(t, 0.3), lean: 0 });
+      shoot(H2.sc, V3(1.35, 1.45, 1.3), V3(0.8, 1.25, 0.65), V3(0.15, 0.58, -4.45), V3(0.15, 0.58, -4.45), k, { ...LOOKS.fire, fov: 36 }, t);
       blit();
       smoke2D(t, { low: 0.42, dens: 0.46, tint: '150,156,168', seed: 20 });
       if (t > tr) glowRing2D(lt, tr - st, { x: 0.42, y: 0.56, dur: 0.5, col: '140,230,190' });
@@ -1196,7 +1195,7 @@ export function buildShots(E) {
       const k = eo(clamp(lt / d)), nod = t > tw - 0.08 ? Math.sin(clamp((t - tw + 0.08) / 0.45) * Math.PI) * 8 : 0;
       fireHide(1.8, '11:59'); H2.bLight.intensity = 14 * flick(t, 2.0); H2.lamp.intensity = 12;
       h2Tess.group.visible = true; h2Tess.at(-1.25, 0, -4.55).turn(26).set({ legs: 'stand', mood: 'determined', talk: talk(t), armL: POSE.down, armR: [40, 22], look: [0.35, 0.1], blink: 0, head: [0, 14 - nod, 0], lean: 6 });
-      shoot(H2.sc, V3(0.1, 1.27, -2.65), V3(-0.35, 1.29, -3.3), V3(-1.2, 1.17, -4.55), V3(-1.2, 1.18, -4.55), k, { ...LOOKS.fire, fov: 28, minD: 1.5 }, t);
+      shoot(H2.sc, V3(0.1, 1.27, -2.65), V3(-0.35, 1.29, -3.3), V3(-1.2, 1.17, -4.55), V3(-1.2, 1.18, -4.55), k, { ...LOOKS.fire, fov: 28, minD: 2.0 }, t);
       blit();
       smoke2D(t, { low: 0.16, dens: 0.22, tint: '160,166,178', seed: 22 });
       if (t > tw) glowRing2D(lt, tw - st, { x: 0.46, y: 0.36, dur: 0.5, col: '255,215,120' });
@@ -1263,8 +1262,7 @@ export function buildShots(E) {
       const k = eo(clamp(lt / d)), hp = eo(clamp(seg(t, th - 0.05, th + 0.28))), rp = eo(clamp(seg(t, tr - 0.05, tr + 0.3)));
       fireHide(1.7, '11:59'); H2.bLight.intensity = 14 * flick(t, 2.0); H2.lamp.intensity = 11;
       layMum(0.15, -4.45, 10, { mood: 'determined', talk: talk(t), head: [0, -26, 0], look: [0, 0.28], armL: mix2([100, -34], [112, -8], hp), armR: mix2([70, 34], [34 + 26 * rp, 18], hp), blink: bio(t) });
-      h2Mum.group.position.y = 0.3;
-      shoot(H2.sc, V3(0.65, 1.62, 1.45), V3(0.28, 1.34, 0.62), V3(0.12, 0.42, -4.3), V3(0.12, 0.42, -4.3), k, { ...LOOKS.fire, fov: 38 }, t);
+      shoot(H2.sc, V3(0.62, 1.5, 1.3), V3(0.28, 1.25, 0.55), V3(0.14, 0.58, -4.45), V3(0.14, 0.58, -4.45), k, { ...LOOKS.fire, fov: 35 }, t);
       blit();
       smoke2D(t, { low: 0.4, dens: 0.42, tint: '150,156,168', seed: 26 });
       if (t > tr) glowRing2D(lt, tr - st, { x: 0.54, y: 0.72, dur: 0.5, col: '255,200,110' });
