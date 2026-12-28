@@ -1,0 +1,65 @@
+{
+  "stage": "script",
+  "episode": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-02-new-year-carryout",
+  "episode_name": "case-02-new-year-carryout",
+  "overall": "PASS",
+  "generated_at": "2026-12-28T18:34:11",
+  "video": null,
+  "checks": [
+    {
+      "level": "PASS",
+      "code": "novelty",
+      "message": "novelty verdict CLEAR (2026-12-28, 0 day(s) old)."
+    },
+    {
+      "level": "PASS",
+      "code": "novelty_queries",
+      "message": "4 queries recorded."
+    },
+    {
+      "level": "PASS",
+      "code": "lint",
+      "message": "yt_lint: 19 pass, 0 warn, 0 fail."
+    },
+    {
+      "level": "PASS",
+      "code": "package_title",
+      "message": "Title ok (45 chars): In This Town, New Year's Day Takes Your Trash"
+    },
+    {
+      "level": "PASS",
+      "code": "package_cover_text",
+      "message": "Cover text ok: DON'T CARRY HER"
+    },
+    {
+      "level": "PASS",
+      "code": "package_rule",
+      "message": "rule line present."
+    },
+    {
+      "level": "PASS",
+      "code": "package_pinned_comment",
+      "message": "Pinned comment ok (asks a question)."
+    },
+    {
+      "level": "PASS",
+      "code": "package_description",
+      "message": "Description ok (628 chars + hashtags)."
+    },
+    {
+      "level": "PASS",
+      "code": "package_hashtags",
+      "message": "Hashtags ok: #InThisTown #Rule13Town #robloxstory #storytime #animation #creepystory"
+    },
+    {
+      "level": "PASS",
+      "code": "package_tags",
+      "message": "15 tags, 241 chars."
+    },
+    {
+      "level": "PASS",
+      "code": "note_shots_pending",
+      "message": "shots are still pending (engine example copied): fine for script stage, blocks video stage."
+    }
+  ]
+}

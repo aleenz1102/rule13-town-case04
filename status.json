@@ -1,0 +1,12 @@
+{
+  "slug": "case-02-new-year-carryout",
+  "case": "02",
+  "title": "In This Town, New Year's Day Takes Your Trash",
+  "stage": "scripted",
+  "script": "written",
+  "shots": "pending",
+  "novelty": "CLEAR",
+  "created": "2026-12-28",
+  "updated": "2026-12-28",
+  "notes": "Script stage: 81 lines / 641 words, voice am_liam x1.335 (to measure). src/shots.js is still the engine example until production rewrites it. Do not render while shots is 'pending'."
+}

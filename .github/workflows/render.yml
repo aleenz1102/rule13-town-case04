@@ -1,0 +1,93 @@
+name: render-case02
+
+# Renders the 13 silent 1080x1920 / 24 fps chunks of Case 02 in parallel on GitHub-hosted
+# runners (same capture.mjs profile as the local CPU render), then joins them with
+# data/mix.wav into renders/case-02-new-year-carryout.mp4 and uploads it as artifact `final-mp4`.
+on:
+  workflow_dispatch:
+    inputs:
+      first:
+        description: first chunk index (0..12)
+        default: '0'
+      last:
+        description: last chunk index (inclusive, 0..12)
+        default: '12'
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.m.outputs.chunks }}
+    steps:
+      - id: m
+        env:
+          F: ${{ inputs.first }}
+          L: ${{ inputs.last }}
+        run: |
+          node -e 'const f=+process.env.F,l=+process.env.L,a=[];for(let i=f;i<=l;i++)a.push(i);console.log("chunks="+JSON.stringify(a))' >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 13
+      matrix:
+        chunk: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install ffmpeg
+        run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          ffmpeg -version | head -1
+      - name: Render chunk ${{ matrix.chunk }}
+        env:
+          SOFTWARE_GL: '1'
+          QS: '&res=0.6&aa=0&shadow=1024'
+          FPS: '24'
+        run: |
+          set -euo pipefail
+          i=${{ matrix.chunk }}
+          dur=152.20
+          a0=$(awk "BEGIN{printf \"%.2f\", $i*12}")
+          a1=$(awk -v i=$i -v d=$dur 'BEGIN{x=(i+1)*12; if(x>d)x=d; printf "%.2f", x}')
+          name=$(printf 'p%03d.mp4' "$i")
+          mkdir -p renders/parts
+          echo "chunk $i: $a0 -> $a1  ($name)"
+          node tools/capture.mjs video "renders/parts/$name" "$a0" "$a1" --silent 2> "renders/parts/err$i.txt" || { tail -20 "renders/parts/err$i.txt" || true; exit 1; }
+          ls -la "renders/parts/$name"
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 "renders/parts/$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: renders/parts/p*.mp4
+          if-no-files-found: error
+          retention-days: 2
+
+  join:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: renders/parts
+          merge-multiple: true
+      - name: Join chunks with mix.wav
+        run: |
+          set -euo pipefail
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          for i in $(seq 0 12); do f=$(printf 'renders/parts/p%03d.mp4' "$i"); test -s "$f" || { echo "missing $f"; exit 1; }; done
+          ( for i in $(seq 0 12); do printf "file 'p%03d.mp4'\n" "$i"; done ) > renders/parts/list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i renders/parts/list.txt -i data/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart renders/case-02-new-year-carryout.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=nw=1 renders/case-02-new-year-carryout.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-mp4
+          path: renders/case-02-new-year-carryout.mp4
+          retention-days: 3

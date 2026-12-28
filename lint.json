@@ -1,0 +1,114 @@
+{
+  "path": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-02-new-year-carryout\\script.json",
+  "title": "In This Town, New Year's Day Takes Your Trash",
+  "words": 649,
+  "lines": 81,
+  "speech_s": 152.7,
+  "estimated_total_s": 153.2,
+  "wpm": 255.0,
+  "avg_sentence_words": 6.2,
+  "turn_line": 25,
+  "checks": [
+    {
+      "level": "PASS",
+      "code": "title_length",
+      "message": "Title is 45 chars (inside 60)."
+    },
+    {
+      "level": "PASS",
+      "code": "title_series",
+      "message": "Title carries the 'In This Town / World' series phrase."
+    },
+    {
+      "level": "PASS",
+      "code": "title_question",
+      "message": "Title is a statement, not a question."
+    },
+    {
+      "level": "PASS",
+      "code": "rule_open",
+      "message": "Line 1 opens with 'In this town/world...'."
+    },
+    {
+      "level": "PASS",
+      "code": "consequence_by_line3",
+      "message": "Consequence/stake appears in the first 3 lines."
+    },
+    {
+      "level": "PASS",
+      "code": "word_count",
+      "message": "649 spoken words (target 450-780)."
+    },
+    {
+      "level": "PASS",
+      "code": "runtime",
+      "message": "Estimated 153s at 255 WPM (speech 153s). Target 100-180s."
+    },
+    {
+      "level": "PASS",
+      "code": "wpm",
+      "message": "255 WPM is in the top-story range (213-281)."
+    },
+    {
+      "level": "PASS",
+      "code": "examples_before_turn",
+      "message": "Personal turn at line 25/81 (30% in): enough room for examples."
+    },
+    {
+      "level": "PASS",
+      "code": "examples_density",
+      "message": "~3 concrete example cues before the personal turn."
+    },
+    {
+      "level": "PASS",
+      "code": "relationship",
+      "message": "A specific relationship (mom/dad/sibling/best friend/teacher...) appears."
+    },
+    {
+      "level": "PASS",
+      "code": "direct_speech",
+      "message": "Direct speech is present (use it for the monster/buyer/parent beat)."
+    },
+    {
+      "level": "PASS",
+      "code": "named_cast",
+      "message": "Named characters/places found: All, Anything, Behind, Bolton, Carried, Cheapest."
+    },
+    {
+      "level": "PASS",
+      "code": "sentence_length",
+      "message": "Average 6.2 words/sentence (top 11: 6-10)."
+    },
+    {
+      "level": "PASS",
+      "code": "one_word_beats",
+      "message": "8 short beat lines (<=3 words) for pauses/punch."
+    },
+    {
+      "level": "PASS",
+      "code": "rule_echo",
+      "message": "Ending echoes the rule/opening."
+    },
+    {
+      "level": "PASS",
+      "code": "button",
+      "message": "Last line is a short button (6 words): 'So we don't carry anything anymore.'"
+    },
+    {
+      "level": "PASS",
+      "code": "self_insert",
+      "message": "'You/your' appears 6x; the rule can be applied to the viewer."
+    },
+    {
+      "level": "PASS",
+      "code": "question_in_story",
+      "message": "2 question(s) in the narration for rhetorical hooks / voiced lines."
+    }
+  ],
+  "summary": {
+    "pass": 19,
+    "warn": 0,
+    "fail": 0
+  },
+  "_rc": 0
+}

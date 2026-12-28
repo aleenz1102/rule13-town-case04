@@ -1,0 +1,29 @@
+{
+  "verdict": "CLEAR",
+  "date": "2026-12-28",
+  "queries_checked": [
+    "\"In This Town\" new year carry out of the house",
+    "new year day anything you carry out of the house never comes back",
+    "carry anything out of the house on new years day rule story",
+    "new years day carried out house gone roblox story rule"
+  ],
+  "flag_from_screen": "NONE",
+  "strongest_match": "No exact or close match in the recorded checks (YouTube: 4 of 4 queries returned, 0 flagged rows, 40 rows read). Nearest non-matching New Year results: Fabulorin, \"In This Town, You Have to Give Your Christmas Tree Back... Ours Burned\" (26,295 views, trees return to their stump on New Year's Day, a Warden comes for the tag); \"In This Town, You Swap Houses Every Year\"; \"New Year in a Box\" carried up the clock tower; the crowded midnight-holding / midnight-words / forgotten-year / resolution rules listed in NOVELTY-LOG.md.",
+  "web_check": "Google via the OpenCode desktop browser (2026-12-28), 5 queries (see research/novelty-batch-02-web.md). Only the real Pennsylvania Dutch / Scottish first-footing superstition (\"nothing goes out before something comes in\", don't take out the trash on January 1) and unrelated \"First Foot\" / countdown horror. Google AI overview could not find an \"In This Town\" story matching a New Year's Day carry-out rule. No story, reel, list or generator page with this rule. Direct/close match: none.",
+  "checked_with": [
+    "YouTube Data API search.list + videos.list via rule13.py novelty (research/novelty-batch-02.json; 4/4 queries returned, 0 errors, 0 flagged rows)",
+    "Google in the OpenCode desktop browser (research/novelty-batch-02-web.md; 5 queries)"
+  ],
+  "original_details": [
+    "on New Year's Day, anything carried over your own threshold is gone for good, whoever carries it",
+    "anything that leaves on its own wheels or its own two feet stays",
+    "Mum is a wheelchair user; her chair has to be carried over the one front step, so she never goes out on New Year's Day",
+    "boiler fire at ten to midnight while Dad is driving his taxi; a paramedic reaches for ten-month-old Wren",
+    "loophole/payoff: Dad's never-fitted ramp hooked on the step - Mum rolls out on her wheels, Wren takes her first steps over the threshold on her own two feet"
+  ],
+  "notes": "Case 02. Evidence: research/candidates-batch-02.json, research/novelty-batch-02.json, research/novelty-batch-02-web.md, NOVELTY-LOG.md. Re-run the bare-rule query before script lock if this record is more than 7 days old (after 2027-01-04), and before publishing if production runs beyond 14 days (after 2027-01-11).",
+  "batch": "batch-02",
+  "candidate_file": "research/candidates-batch-02.json",
+  "screen_file": "research/novelty-batch-02.json",
+  "web_check_file": "research/novelty-batch-02-web.md"
+}

@@ -1,0 +1,9 @@
+# local-only artefacts (never push to GitHub)
+renders/
+review/
+data/_vo_ampuck/
+data/narration.wav
+*.log
+*.tmp
+
+voice-samples/
