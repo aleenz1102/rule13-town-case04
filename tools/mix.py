@@ -5,8 +5,9 @@ No samples, no AI audio, no downloads.
 
 Reads data/cues.json (node tools/capture.mjs cues), data/narration.wav if it exists (voice.py or words.py --audio),
 and script.json "music": "bed" (the procedural score, default) · "none" · "audio/your-track.mp3" (your own royalty-free
-track, any format ffmpeg reads). Rule 13 mix v2 (Case 03 onward): the music plays at 100% in the gaps and
-at 35% under each spoken line (line-keyed duck from data/lines.json; see the BED_DB / DUCK_* constants below).
+track, any format ffmpeg reads). Rule 13 mix v3 (Case 03 onward): the music plays at 100% in the gaps and
+at 35% under each spoken line (line-keyed duck from data/lines.json; see the BED_DB / DUCK_* constants below);
+the tension bed and the sub-only effects carry harmonics so they are audible on phone speakers.
 
 Sound rules (STYLE.md): every effect is soft and rounded, nothing above ~5 kHz, no ticks / hats / glitches / beeps.
 Cue types: whoosh slide pop plop gulp boing bubbles sizzle sparkle thud slam tock zip alarm  (+ gain, dur)
@@ -196,16 +197,28 @@ def music_bounce():
     return x / (np.abs(x).max() + 1e-9) * fade
 
 def music_tension():
-    """low drone + slow minor pulse, for mysterious / tense explainers (script.json "music": "tension")"""
+    """low drone + slow minor pulse, for mysterious / tense explainers (script.json "music": "tension").
+    Rule 13 mix v3: the drone carries octave and third harmonics, plus a quiet A-minor pad in the 175-520 Hz
+    band, so the bed is heard on phone speakers (the old 55-131 Hz fundamentals held 92% of the energy and
+    were effectively silent there)."""
     t = np.arange(N) / SR; x = np.zeros(N)
-    for f, g in [(55, 0.5), (82.4, 0.3), (110, 0.2), (130.8, 0.12)]: x += np.sin(2 * np.pi * f * t + np.sin(t * 0.3) * 0.5) * g
-    x *= 0.55 + 0.45 * np.sin(2 * np.pi * t / 8) ** 2
+    for f, g in [(55, 0.28), (82.4, 0.17), (110, 0.13), (130.8, 0.08)]:
+        ph = 2 * np.pi * f * t + np.sin(t * 0.3) * 0.5
+        x += g * (np.sin(ph) + 0.55 * np.sin(2 * ph + 0.7) + 0.30 * np.sin(3 * ph + 1.4) + 0.18 * np.sin(4 * ph + 2.1))
+    pad = np.zeros(N)
+    for f, g in [(174.6, 0.35), (220.0, 0.75), (261.6, 0.55), (329.6, 0.60), (440.0, 0.40), (523.3, 0.20)]:
+        for dt in (-0.5, 0.5):
+            q = 2 * np.pi * (f + dt) * t
+            pad += g * (np.sin(q + 0.3 * dt) + 0.32 * np.sin(2 * q + 0.8) + 0.12 * np.sin(3 * q + 1.6))
+    pad *= 0.5 + 0.5 * np.sin(2 * np.pi * t / 11 + 1.0) ** 2
+    x += 0.85 * pad
+    x *= 0.72 + 0.28 * np.sin(2 * np.pi * t / 8) ** 2
     beat = 60 / 84; ping = lambda f: (np.sin(2 * np.pi * f * tt(1.2)) + 0.3 * np.sin(4 * np.pi * f * tt(1.2))) * env(int(1.2 * SR), 0.01, 5)
     seq = [220.0, 261.6, 196.0, 174.6]
     for k in range(int(DUR / (beat * 2))):
-        i = int(k * beat * 2 * SR); pg = ping(seq[(k // 2) % 4]) * 0.35
+        i = int(k * beat * 2 * SR); pg = ping(seq[(k // 2) % 4]) * 0.38
         if i + len(pg) < N: x[i:i + len(pg)] += pg
-    x = lp(x, 2200); fade = np.ones(N); fo = int(1.5 * SR); fade[-fo:] = np.linspace(1, 0, fo); fi = int(0.8 * SR); fade[:fi] *= np.linspace(0, 1, fi)
+    x = lp(x, 3000); fade = np.ones(N); fo = int(1.5 * SR); fade[-fo:] = np.linspace(1, 0, fo); fi = int(0.8 * SR); fade[:fi] *= np.linspace(0, 1, fi)
     return x / (np.abs(x).max() + 1e-9) * fade
 
 def music_town():
@@ -251,13 +264,14 @@ if mus and mus != 'none':
     # Owner spec: the bed plays at 100% in the gaps; while voice plays it sits at 35% of normal
     # (ducked -65% = -9.1 dB), keyed from data/lines.json: ramp down over the 30 ms before each line,
     # hold at 35% through the line, ramp back up over the 150 ms after it ends (100% is back inside the
-    # 0.24 s gaps). The single musicDips event multiplies on top. BED_DB is the 100% bed peak when voice
-    # is present; the old mix used -24 (Case 01/02 are locked). One-line revert of the +5 dB raise:
-    # set BED_DB = -24.0.
-    BED_DB = -19.0
+    # 0.24 s gaps). The single musicDips event multiplies on top. BED_DB is the 100% bed level in dBFS RMS
+    # (the voice is normalised to -19 dBFS RMS), so 100% sits 6 dB under the voice and 35% sits 15 dB under.
+    # v1/v2 normalised the bed by peak instead (v1 -24, v2 -19 dBFS peak); Case 01/02 are locked.
+    BED_DB = -25.0
     DUCK_GAIN = 0.35               # bed gain while a line is speaking (35% of normal)
     DUCK_PRE = 0.030               # ramp down starts 30 ms before each line start
     DUCK_RELEASE = 0.150           # ramp back up finishes 150 ms after each line end
+    m = m / (np.sqrt(np.mean(m ** 2)) + 1e-9)                                  # normalise the bed to RMS 1.0
     m = np.stack([m, m], 1) * db(BED_DB if voice is not None else BED_DB + 4)
     ln = json.loads((P / 'data/lines.json').read_text())['lines'] if (P / 'data/lines.json').exists() else []
     if voice is not None and ln:
@@ -283,7 +297,13 @@ for c in cj['cues']:
     fn = FX.get(c['type'])
     if not fn: print('unknown cue type, skipped:', c['type']); continue
     x = fn(**({'d': c['dur']} if c.get('dur') else {}))
-    x = lp(x, 5000) * db(LEVEL[c['type']]) * c.get('gain', 1.0) / (np.abs(x).max() + 1e-9) * 0.9
+    x = lp(x, 5000)
+    # Rule 13 mix v3: sub-only cues (fundamentals 50-150 Hz, where a phone speaker cannot play) get a soft
+    # harmonic layer, so heartbeat / thud / stamp / gulp / boing / alarm still land on a phone.
+    if c['type'] in ('heartbeat', 'thud', 'stamp', 'gulp', 'boing', 'alarm'):
+        k = np.abs(x).max() + 1e-9; h = np.tanh(8.0 * x / k); h = hp(h, 180)
+        x = x / k + h / (np.abs(h).max() + 1e-9)
+    x = x * db(LEVEL[c['type']]) * c.get('gain', 1.0) / (np.abs(x).max() + 1e-9) * 0.9
     i = int(c['t'] * SR); n = min(len(x), N - i)
     if n > 0 and i >= 0: pan = c.get('pan', 0.0); mix[i:i + n, 0] += x[:n] * (1 - max(0, pan)); mix[i:i + n, 1] += x[:n] * (1 + min(0, pan))
 # master: gentle soft-clip, peak -1 dBFS

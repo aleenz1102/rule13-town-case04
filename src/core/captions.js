@@ -1,13 +1,15 @@
-// In This Town captions: ONE word at a time, big white heavy sans with a thick black edge, just below the middle
-// (y 1230), popping in on the word. Plus the small "subtitle strip" at the top of the frame: the whole sentence being
-// said, white on a dark box (script.json "subs": false turns it off). "upper": true in script.json = CAPS words.
+// In This Town captions: ONE word at a time, big white heavy sans with a thick black edge, at the BOTTOM of the frame
+// (y 1530 = 80% down the 1920-tall frame), popping in on the word. Plus the small "subtitle strip" at the top of the
+// frame: the whole sentence being said, white on a dark box (script.json "subs": false turns it off).
+// "upper": true in script.json = CAPS words. The bottom position is the engine default since 2026-12-29 (it used to
+// be y 1230, just below the middle, which sat on chests, chins and props) - every scaffolded episode inherits it.
 // Original Tall Tale notes: ONE word at a time (short words ride along with the next: "a single", "the whole"), white heavy sans with
-// a black outline and a soft drop shadow, centre of the screen. No colour highlight. Words keep their punctuation.
+// a black outline and a soft drop shadow, bottom-centre of the frame. No colour highlight. Words keep their punctuation.
 // A script line may set "caps": "He bet | his life | savings" to choose the chunks; otherwise they're made automatically.
 import { ctx, clamp, lerp, seg, eob } from './lib.js';
 import { T, lineWords } from './timing.js';
 
-export const CAP = { y: 1230, size: 104, maxW: 940, upper: false, subs: true };
+export const CAP = { y: 1530, size: 104, maxW: 940, upper: false, subs: true };
 let subs = [];
 let caps = [];
 const SHORT = /^(a|an|the|to|of|in|on|at|by|and|but|or|so|is|it|he|she|we|i|his|her|my|no|up|for|was)$/i;
