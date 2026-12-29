@@ -5,7 +5,8 @@ No samples, no AI audio, no downloads.
 
 Reads data/cues.json (node tools/capture.mjs cues), data/narration.wav if it exists (voice.py or words.py --audio),
 and script.json "music": "bed" (the procedural score, default) · "none" · "audio/your-track.mp3" (your own royalty-free
-track, any format ffmpeg reads). The music ducks under the voice.
+track, any format ffmpeg reads). Rule 13 mix v2 (Case 03 onward): the music plays at 100% in the gaps and
+at 35% under each spoken line (line-keyed duck from data/lines.json; see the BED_DB / DUCK_* constants below).
 
 Sound rules (STYLE.md): every effect is soft and rounded, nothing above ~5 kHz, no ticks / hats / glitches / beeps.
 Cue types: whoosh slide pop plop gulp boing bubbles sizzle sparkle thud slam tock zip alarm  (+ gain, dur)
@@ -246,12 +247,32 @@ if mus and mus != 'none':
     m = music_town() if mus == 'town' else music_bed() if mus == 'bed' else music_tension() if mus == 'tension' else music_bounce() if mus == 'bounce' else None
     if m is None:
         a = load_audio(P / mus)[:N]; m = np.zeros(N); m[:len(a)] = a.mean(1); m /= np.abs(m).max() + 1e-9
-    m = np.stack([m, m], 1) * db(-24 if voice is not None else -20)
-    if voice is not None:                                                        # duck under the voice
-        lev = np.abs(voice.mean(1)); lev = signal.lfilter([1 - 0.9995], [1, -0.9995], lev); lev /= lev.max() + 1e-9
-        m *= (1 - 0.55 * np.clip(lev * 3, 0, 1))[:, None]
+    # --- Rule 13 Town mix v2 (Case 03 onward; Case 01/02 keep their own copies of the old mix) ----------
+    # Owner spec: the bed plays at 100% in the gaps; while voice plays it sits at 35% of normal
+    # (ducked -65% = -9.1 dB), keyed from data/lines.json: ramp down over the 30 ms before each line,
+    # hold at 35% through the line, ramp back up over the 150 ms after it ends (100% is back inside the
+    # 0.24 s gaps). The single musicDips event multiplies on top. BED_DB is the 100% bed peak when voice
+    # is present; the old mix used -24 (Case 01/02 are locked). One-line revert of the +5 dB raise:
+    # set BED_DB = -24.0.
+    BED_DB = -19.0
+    DUCK_GAIN = 0.35               # bed gain while a line is speaking (35% of normal)
+    DUCK_PRE = 0.030               # ramp down starts 30 ms before each line start
+    DUCK_RELEASE = 0.150           # ramp back up finishes 150 ms after each line end
+    m = np.stack([m, m], 1) * db(BED_DB if voice is not None else BED_DB + 4)
+    ln = json.loads((P / 'data/lines.json').read_text())['lines'] if (P / 'data/lines.json').exists() else []
+    if voice is not None and ln:
+        g = np.ones(N)                                                           # music gain: 1.0 = 100% bed (unchanged in gaps)
+        def _ramp(n):                                                            # raised-cosine 0 -> 1 over n samples
+            return 0.5 - 0.5 * np.cos(np.pi * np.arange(n) / max(n - 1, 1))
+        pre = int(round(DUCK_PRE * SR)); rel = int(round(DUCK_RELEASE * SR)); depth = 1.0 - DUCK_GAIN
+        for L in ln:
+            a = min(N, max(0, int(round(float(L['start']) * SR)))); b = min(N, max(a, int(round(float(L['end']) * SR))))
+            a0 = max(0, a - pre); b1 = min(N, b + rel)
+            if a > a0: g[a0:a] = np.minimum(g[a0:a], 1.0 - depth * _ramp(a - a0))
+            g[a:b] = np.minimum(g[a:b], 1.0 - depth)
+            if b1 > b: g[b:b1] = np.minimum(g[b:b1], 1.0 - depth * (1.0 - _ramp(b1 - b)))
+        m *= g[:, None]
     for dp in script.get('musicDips') or []:                                   # script.json musicDips: dip the bed at a line (e.g. the shift to the main character)
-        ln = json.loads((P / 'data/lines.json').read_text())['lines']
         t0 = float(ln[int(dp['line'])]['start']) + float(dp.get('lead', 0.0)); dl = float(dp.get('dur', 2.0)); dd = float(dp.get('depth', 0.5))
         e = np.ones(N); a = int(max(0.0, t0) * SR); b = min(N, a + int(dl * SR))
         if b - a > 8: e[a:b] = 1 - dd * np.hanning(b - a)

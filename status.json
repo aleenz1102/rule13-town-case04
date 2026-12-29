@@ -1,12 +1,12 @@
 {
-  "slug": "case-02-new-year-carryout",
-  "case": "02",
-  "title": "In This Town, New Year's Day Takes Your Trash",
-  "stage": "video-gated",
+  "slug": "case-03-home-note-true",
+  "case": "03",
+  "title": "In This Town, Every Note From Home Comes True",
+  "stage": "script-gated",
   "script": "written",
-  "shots": "done",
+  "shots": "pending",
   "novelty": "CLEAR",
-  "created": "2026-12-28",
-  "updated": "2026-12-28",
-  "notes": "Shots S00-S80 written and QA'd (mid-frames for all 81 shots in review/mid, contact sheets review/mid-*.jpg). Voice am_liam x1.335, 152.13 s, 81 lines, 648 words. FINAL v3 natural colour rendered on GitHub Actions run 52364551785 (branch case-02-new-year-carryout, commit 7df2da8): 13/13 chunks + join success; renders/case-02-new-year-carryout.mp4 1080x1920, 24 fps CPU profile, 152.125 s, H.264 + AAC 48 kHz stereo, 126.5 MB, first-frame luma 94.0; loudness -14.8 LUFS, TP -0.9 dBTP. Look: glow rings removed, Case 01 v2 flat bloom, neutral lamps/key light, reduced boiler fire wash (natural colour pass). Cover built from S70 frame (cover.png 1280x720, cover-vertical.png 1080x1920). Video lint 22P/1W/0F; video gate PASS 0F/0W (gate-video.json). Candidate slot Thu 31 Dec 04:30 IST. Awaiting owner GO + manual @Rule13Town upload. Novelty CLEAR 2026-12-28: publish-safe through 2027-01-11."
+  "created": "2026-12-29",
+  "updated": "2026-12-29",
+  "notes": "School lane (owner direction: school first). Script 87 lines / 707 words, lint 19P/0W/0F, pack 0E/0W, script gate PASS 0F/0W (2026-12-29). Voice am_liam x1.335 via local bridge 2026-12-29: data/narration.wav 167.22 s (2:47), 255.2 WPM, 87 lines, whisper.cpp turbo timings in data/words.json. musicDips: line 22 'But me?' (depth 0.6, dur 2.4, lead -0.05). tools/mix.py is Rule 13 mix v2 (voice-keyed duck 0.35, bed BED_DB -19.0 dBFS, musicDips kept) - identical to projects/rule13itt/tools/mix_v2.py; verified 2026-12-29 on this narration. src/shots.js is still the engine example: DO NOT RENDER while shots is pending. Next: write src/shots.js for this story, QA mid-shots, build shots + cues, render on GitHub Actions, cover, video gate. Novelty CLEAR 2026-12-29: publish-safe through 2027-01-12. Rule 13 clue: yellowed note 'Please excuse ______ for Rule 13.' (lines 30-32, ~59.8-63.0 s), logged in research/rule13-clues.md."
 }

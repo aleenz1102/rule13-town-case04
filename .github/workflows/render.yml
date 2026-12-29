@@ -1,20 +1,20 @@
-name: render-case02
+name: render-case03
 
-# Renders the 13 silent 1080x1920 / 24 fps chunks of Case 02 in parallel on GitHub-hosted
+# Renders the 14 silent 1080x1920 / 24 fps chunks of Case 03 in parallel on GitHub-hosted
 # runners (same capture.mjs profile as the local CPU render), then joins them with
-# data/mix.wav into renders/case-02-new-year-carryout.mp4 and uploads it as artifact `final-mp4`.
+# data/mix.wav into renders/case-03-home-note-true.mp4 and uploads it as artifact `final-mp4`.
 on:
   workflow_dispatch:
     inputs:
       first:
-        description: first chunk index (0..12)
+        description: first chunk index (0..13)
         default: '0'
       last:
-        description: last chunk index (inclusive, 0..12)
-        default: '12'
+        description: last chunk index (inclusive, 0..13)
+        default: '13'
   push:
     branches:
-      - case-02-new-year-carryout
+      - case-03-home-note-true
 
 jobs:
   plan:
@@ -25,7 +25,7 @@ jobs:
       - id: m
         env:
           F: ${{ github.event.inputs.first || '0' }}
-          L: ${{ github.event.inputs.last || '12' }}
+          L: ${{ github.event.inputs.last || '13' }}
         run: |
           node -e 'const f=+process.env.F,l=+process.env.L,a=[];for(let i=f;i<=l;i++)a.push(i);console.log("chunks="+JSON.stringify(a))' >> "$GITHUB_OUTPUT"
 
@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 13
+      max-parallel: 14
       matrix:
         chunk: ${{ fromJSON(needs.plan.outputs.chunks) }}
     steps:
@@ -55,7 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           i=${{ matrix.chunk }}
-          dur=152.20
+          dur=167.22
           a0=$(awk "BEGIN{printf \"%.2f\", $i*12}")
           a1=$(awk -v i=$i -v d=$dur 'BEGIN{x=(i+1)*12; if(x>d)x=d; printf "%.2f", x}')
           name=$(printf 'p%03d.mp4' "$i")
@@ -85,12 +85,12 @@ jobs:
         run: |
           set -euo pipefail
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          for i in $(seq 0 12); do f=$(printf 'renders/parts/p%03d.mp4' "$i"); test -s "$f" || { echo "missing $f"; exit 1; }; done
-          ( for i in $(seq 0 12); do printf "file 'p%03d.mp4'\n" "$i"; done ) > renders/parts/list.txt
-          ffmpeg -v error -y -f concat -safe 0 -i renders/parts/list.txt -i data/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart renders/case-02-new-year-carryout.mp4
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=nw=1 renders/case-02-new-year-carryout.mp4
+          for i in $(seq 0 13); do f=$(printf 'renders/parts/p%03d.mp4' "$i"); test -s "$f" || { echo "missing $f"; exit 1; }; done
+          ( for i in $(seq 0 13); do printf "file 'p%03d.mp4'\n" "$i"; done ) > renders/parts/list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i renders/parts/list.txt -i data/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart renders/case-03-home-note-true.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of default=nw=1 renders/case-03-home-note-true.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: final-mp4
-          path: renders/case-02-new-year-carryout.mp4
+          path: renders/case-03-home-note-true.mp4
           retention-days: 3

@@ -1,15 +1,15 @@
 {
   "stage": "script",
-  "episode": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-02-new-year-carryout",
-  "episode_name": "case-02-new-year-carryout",
+  "episode": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-03-home-note-true",
+  "episode_name": "case-03-home-note-true",
   "overall": "PASS",
-  "generated_at": "2026-12-28T18:34:11",
+  "generated_at": "2026-12-29T15:45:17",
   "video": null,
   "checks": [
     {
       "level": "PASS",
       "code": "novelty",
-      "message": "novelty verdict CLEAR (2026-12-28, 0 day(s) old)."
+      "message": "novelty verdict CLEAR (2026-12-29, 0 day(s) old)."
     },
     {
       "level": "PASS",
@@ -24,12 +24,12 @@
     {
       "level": "PASS",
       "code": "package_title",
-      "message": "Title ok (45 chars): In This Town, New Year's Day Takes Your Trash"
+      "message": "Title ok (45 chars): In This Town, Every Note From Home Comes True"
     },
     {
       "level": "PASS",
       "code": "package_cover_text",
-      "message": "Cover text ok: DON'T CARRY HER"
+      "message": "Cover text ok: I WROTE HER COUGH"
     },
     {
       "level": "PASS",
@@ -44,17 +44,17 @@
     {
       "level": "PASS",
       "code": "package_description",
-      "message": "Description ok (628 chars + hashtags)."
+      "message": "Description ok (837 chars + hashtags)."
     },
     {
       "level": "PASS",
       "code": "package_hashtags",
-      "message": "Hashtags ok: #InThisTown #Rule13Town #robloxstory #storytime #animation #creepystory"
+      "message": "Hashtags ok: #InThisTown #Rule13Town #robloxstory #storytime #animation #schoolstory"
     },
     {
       "level": "PASS",
       "code": "package_tags",
-      "message": "15 tags, 241 chars."
+      "message": "15 tags, 229 chars."
     },
     {
       "level": "PASS",

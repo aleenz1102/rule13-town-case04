@@ -208,7 +208,7 @@ export class Blocky {
     if (L.hat === 'crown') { const gm = plastic('#F2C230', { metalness: 0.6, roughness: 0.3 }); for (let i = 0; i < 5; i++) mesh(new THREE.ConeGeometry(0.16, 0.42, 4), gm, head, -0.48 + i * 0.24, top + 0.36, 0.1); H(1.2, 0.2, 1.1, 0, top + 0.12, 0, 0.06, gm); }
   }
   /** feet at (x, y, z) */
-  at(x, y = 0, z = 0) { this.group.position.set(x, y, z); return this; }
+  at(x, y = 0, z = 0) { this.group.position.set(x, y, z); this.group.visible = true; return this; }
   /** face a direction: 0 = toward +z (the default camera side), 90 = toward +x */
   turn(deg) { this.group.rotation.y = deg * D2R; return this; }
   /** turn to face a point on the ground */

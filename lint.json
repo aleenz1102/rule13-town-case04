@@ -1,13 +1,13 @@
 {
-  "path": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-02-new-year-carryout\\script.json",
-  "title": "In This Town, New Year's Day Takes Your Trash",
-  "words": 649,
-  "lines": 81,
-  "speech_s": 152.7,
-  "estimated_total_s": 153.2,
+  "path": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-03-home-note-true\\script.json",
+  "title": "In This Town, Every Note From Home Comes True",
+  "words": 707,
+  "lines": 87,
+  "speech_s": 166.4,
+  "estimated_total_s": 166.9,
   "wpm": 255.0,
-  "avg_sentence_words": 6.2,
-  "turn_line": 25,
+  "avg_sentence_words": 6.7,
+  "turn_line": 23,
   "checks": [
     {
       "level": "PASS",
@@ -37,12 +37,12 @@
     {
       "level": "PASS",
       "code": "word_count",
-      "message": "649 spoken words (target 450-780)."
+      "message": "707 spoken words (target 450-780)."
     },
     {
       "level": "PASS",
       "code": "runtime",
-      "message": "Estimated 153s at 255 WPM (speech 153s). Target 100-180s."
+      "message": "Estimated 167s at 255 WPM (speech 166s). Target 100-180s."
     },
     {
       "level": "PASS",
@@ -52,7 +52,7 @@
     {
       "level": "PASS",
       "code": "examples_before_turn",
-      "message": "Personal turn at line 25/81 (30% in): enough room for examples."
+      "message": "Personal turn at line 23/87 (25% in): enough room for examples."
     },
     {
       "level": "PASS",
@@ -72,17 +72,17 @@
     {
       "level": "PASS",
       "code": "named_cast",
-      "message": "Named characters/places found: All, Anything, Behind, Bolton, Carried, Cheapest."
+      "message": "Named characters/places found: Behind, Callum, Can, Danny, Friday, Going."
     },
     {
       "level": "PASS",
       "code": "sentence_length",
-      "message": "Average 6.2 words/sentence (top 11: 6-10)."
+      "message": "Average 6.7 words/sentence (top 11: 6-10)."
     },
     {
       "level": "PASS",
       "code": "one_word_beats",
-      "message": "8 short beat lines (<=3 words) for pauses/punch."
+      "message": "7 short beat lines (<=3 words) for pauses/punch."
     },
     {
       "level": "PASS",
@@ -92,17 +92,17 @@
     {
       "level": "PASS",
       "code": "button",
-      "message": "Last line is a short button (6 words): 'So we don't carry anything anymore.'"
+      "message": "Last line is a short button (7 words): 'I'm only allowed to write the date.'"
     },
     {
       "level": "PASS",
       "code": "self_insert",
-      "message": "'You/your' appears 6x; the rule can be applied to the viewer."
+      "message": "'You/your' appears 10x; the rule can be applied to the viewer."
     },
     {
       "level": "PASS",
       "code": "question_in_story",
-      "message": "2 question(s) in the narration for rhetorical hooks / voiced lines."
+      "message": "5 question(s) in the narration for rhetorical hooks / voiced lines."
     }
   ],
   "summary": {

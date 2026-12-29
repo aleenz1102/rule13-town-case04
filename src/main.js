@@ -19,10 +19,10 @@ function draw(t) {
   const blit = () => ctx.drawImage(GL, 0, 0, W, H);
   ctx.save(); sh.draw(lt, d, t, blit); ctx.restore();
   ctx.globalAlpha = 1; ctx.letterSpacing = '0px';
-  const fade = clamp((T.dur - t) / 0.4);   // Rule 13 Town: NO opening fade — frame 0 is a visible image (luma > 40); only fade out at the end
+  const fade = clamp((T.dur - t) / 0.4); // Rule 13 Town: no opening fade; frame 0 is visible
   if (fade < 1) { ctx.fillStyle = '#000'; ctx.globalAlpha = 1 - fade; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   if (!sh.noSub) drawSub(t);
-  if (!sh.noCap) { if (sh.capY != null) drawCaption(t, sh.capY); else drawCaption(t); }
+  if (!sh.noCap) drawCaption(t);
 }
 
 (async () => {

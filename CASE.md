@@ -1,76 +1,77 @@
-# Case 02 — In This Town, New Year's Day Takes Your Trash
+# Case 03 — In This Town, Every Note From Home Comes True
 
-- **Slug:** `case-02-new-year-carryout` · **Case:** 02 · **Episode title:** The Rule Files — Case 02
-- **Lane:** The Rule Files (flagship, vertical 9:16, 2:10–2:50)
-- **Novelty verdict:** `CLEAR` (2026-12-28) — see `novelty.json`, `..\..\research\novelty-batch-02.json`, `..\..\research\novelty-batch-02-web.md` (script-safe to 2027-01-04, publish-safe to 2027-01-11)
-- **Script:** written (81 lines, 648 spoken words; voice `am_liam` ×1.335 = 152.13 s / 2:32 at 255.6 WPM) · **Shots:** `done` — `src\shots.js` is the story-specific shot list S00–S80 (not the engine example)
-- **Lint / package:** 19 pass, 0 warn, 0 fail; package 0 errors, 0 warnings · **Script gate:** PASS (0 fail, 0 warn, 2026-12-28)
-- **Title:** `In This Town, New Year's Day Takes Your Trash` (45 chars) · alt: `In This Town, New Year's Day Takes What You Carry Out`
-- **Status:** video-gated. FINAL v3 (natural colour pass) rendered on GitHub Actions run 52364551785 (branch `case-02-new-year-carryout`, commit `7df2da8`): 13/13 chunks + join success, `renders\case-02-new-year-carryout.mp4` 1080x1920, 24 fps, 152.125 s, H.264 + AAC 48 kHz stereo, 126.5 MB, first-frame luma 94.0; loudness -14.8 LUFS, TP -0.9 dBTP; lint 22P/1W/0F (fps warn only); video gate PASS 0F/0W. Look: no glow rings, Case 01 v2 flat bloom (0.08-0.12 @ 0.92+), neutral lamps/key light + reduced boiler fire wash. Covers built (`cover.png`, `cover-vertical.png`). Awaiting owner GO + manual upload to `@Rule13Town`.
+- **Slug:** `case-03-home-note-true` · **Case:** 03 · **Episode title:** The Rule Files — Case 03
+- **Lane:** The Rule Files (flagship, vertical 9:16, 2:10–2:50) · **Story lane:** school (school-first wave, owner direction 2026-12-29)
+- **Novelty verdict:** `CLEAR` (2026-12-29) — see `novelty.json`, `..\..\research\novelty-batch-03.json`, `..\..\research\novelty-bare-rule-recheck.json`, `..\..\research\novelty-batch-03-web.md` (script-safe now; publish-safe to 2027-01-12, bare-rule re-run before publishing if later)
+- **Script:** written (87 lines, 707 spoken words; voice `am_liam` ×1.335 = 167.22 s / 2:47 at 255.2 WPM) · **Shots:** `pending` — `src\shots.js` is still the engine example; do not render until it is rewritten
+- **Lint / package:** 19 pass, 0 warn, 0 fail; package 0 errors, 0 warnings · **Script gate:** PASS (0 fail, 0 warn, 2026-12-29)
+- **Title:** `In This Town, Every Note From Home Comes True` (45 chars) · alt: `In This Town, Whatever You Write on a Note Comes True`
+- **Status:** script-gated (2026-12-29). Voice + timings done (`data\narration.wav`, `data\lines.json`, `data\words.json`); `tools\mix.py` is Rule 13 **mix v2** (voice-keyed duck 0.35, bed −19 dBFS; see `..\..\tools\README.md`). No shots, no cover, no render yet. Awaiting production, then video gate + owner GO.
 
 ## 0. Case file
 
-- **Rule (one sentence):** On New Year's Day, anything you carry out of your house is gone for good; anything that leaves on its own wheels or its own two feet stays.
-- **Concrete trade ("If X, then Y"):** Carry any object across your doorway in your arms on Jan 1 → it never comes back. It rolls or walks out under its own power → it stays.
-- **Self-insert question (pinned comment):** "Be honest — what would you refuse to carry out of your house on New Year's Day? 👇"
-- **Close relationship:** Tess (12, narrator, mustard raincoat), Mum (wheelchair since Tess was six), baby sister Wren (10 months), Dad (out driving his taxi for double pay).
-- **The loophole the rule itself contains:** Mum's chair has to be *carried* over the one front step, so she stays in every New Year's Day — until the boiler catches fire at 11:50 pm. The rule only takes what is *carried*: Mum rolls out on the never-fitted ramp ("Wheels are not carried"), and Wren walks out on her own two feet, held by Tess's fingers and then let go ("I let go. She wobbled. One foot. Then the other.").
-- **Rule words echoed at the twist:** carried / on its own wheels / on its own two feet / stays / gone for good → button: "So we don't carry anything anymore."
-- **Rule 13 clue (one touch, never explained):** A framed town charter `TOWN RULES` hangs in the kitchen (H1) and the hallway (H2): rules 01–12 printed in gold, rule 13 blacked out with tape. Visual only; no line mentions it or Rule 13. Logged in `research\rule13-clues.md`.
-- **Novelty:** `CLEAR` · 2026-12-28 · batch-02 (`research\candidates-batch-02.json`)
+- **Rule (one sentence):** Whatever reason you write on a note from home comes true — the school believes it and so does your body. It only works with a parent's signature, and it stays true until the hand that signed it writes a new one.
+- **Concrete trade ("If X, then Y"):** Write a reason on a note a parent has signed → the reason becomes true in your body and the school believes it; nothing but the signer's own new note can undo it.
+- **Self-insert question (pinned comment):** "Be honest — what would you write on your note from home? 👇"
+- **Close relationship:** Tess (12, Year Seven, narrator), Mum (Anita, night nurse, signs ten blank notes every Sunday and leaves them on the fridge), baby sister Wren (10 months, one tooth, laughs at the ceiling light — the cough lands on her).
+- **The rule's own mechanics (the out):** a pre-signed blank authorises whatever reason is written on it ("Sign it, and any reason becomes a note from home"), but a note only changes its mind when the hand that signed it writes the new one. Tess wrote Wren's bad cough on one of Mum's signed blanks to skip a maths test; only Mum can write Wren better, in the school office's after-hours NOTES FROM HOME box ("The office box. Before the caretaker locks the gate."). Mum writes Wren's cough finished — and adds "And Tess will sit her maths test on Monday." Monday? The test was Friday. "Then you'd better revise."
+- **Rule words echoed at the twist:** signed / hand that signed it / note from home comes true — button: "So Mum writes the reasons now. / I'm only allowed to write the date."
+- **Rule 13 clue (one beat, never explained):** an old yellowed note at the bottom of the fridge stack, not Mum's handwriting: `"Please excuse ______ for Rule 13."` The name is scribbled out; Tess: "I've never asked." (lines 30–32, ~59.8–63.0 s). Logged in `research\rule13-clues.md`. Nothing else about Rule 13.
+- **Novelty:** `CLEAR` — 2026-12-29 — `home-note-true` (batch-03, school lane); 4 queries, 1 flagged row in the first screen (a letter from the future, different mechanic), bare-rule re-run `NO_MATCH_FOUND` (0 flagged in 10 rows).
 
-**Premise test:** [x] rule repeatable in one breath · [x] viewer can compute their own result (carried vs wheels/feet) · [x] the rule contains its own out (wheels and feet are not "carried")
+**Premise test:** [x] rule repeatable in one breath · [x] viewer can compute their own result (who signed it) · [x] the rule contains its own out (the signer can write a new note)
 
 ## 1. Title / cover / comment
 
-- **Title:** `In This Town, New Year's Day Takes Your Trash` (45 chars, passes mobile); statement title, no "Rule 02", not a question.
-- **Cover text:** `DON'T CARRY HER` (3 words, differs from the title)
-- **Cover image:** S70 frame (Tess crying, arm reaching, Wren on her own feet at the open front door in amber smoke, `2` plaque) — 3-line Inter-Black title `DON'T` (red) / `CARRY` (bone) / `HER` (bone), strap `ANYTHING CARRIED OUT IS GONE FOR GOOD`, `RULE 13 TOWN` lockup, CASE 02 plaque. `cover.png` 1280x720, `cover-vertical.png` 1080x1920. Captions cropped out.
-- **Pinned comment:** `Be honest — what would you refuse to carry out of your house on New Year's Day? 👇`
-- **Tags:** 15 phrases, 241 chars (see `package.json`).
+- **Title:** `In This Town, Every Note From Home Comes True` (45 chars, inside mobile). Statement, no "Rule 03", not a question.
+- **Cover text:** `I WROTE HER COUGH` (4 words, differs from the title)
+- **Cover concept:** Tess at the school office hatch, panic face, clutching the note with the red-ink signature; behind her, Mum holding red-faced Wren mid-cough; note reads `bad cough` with a stamped SIGNED line. Bone-white ALL-CAPS `I WROTE HER COUGH` (COUGH in warning red), `RULE 13 TOWN` lockup, `RULE 03` plaque. Build after render from a full-res office-hatch frame (`tools\make_cover.py`, `cover.png` 1280x720 + `cover-vertical.png` 1080x1920); check at 120 px.
+- **Pinned comment:** `Be honest — what would you write on your note from home? 👇`
+- **Tags:** 15 phrases, 229 chars (see `package.json`).
+- **Description:** rule + mechanic + hook + question + `RULE FILES · CASE 03` + hashtags (see `package.json` / `upload-pack.md`).
 
-## 2. Beat sheet
+## 2. Beat sheet (times from `data\lines.json`, 167.22 s)
 
-| Time | Beat | Lines | On screen: shot · prop · face · camera |
+| Time | Beat | Lines | On screen: shot → prop → face → camera |
 |---|---|---|---|
-| 0:00–0:16 | Rule + mechanics | 1–9 | Frame 0 visible (no fade): a man carries a box out of a house on New Year's Day — it vanishes on the step; a suitcase rolls out on its wheels → stays (ring). Counter-example: trip on the step, still gone. `?` in the dark. "The rule only takes what's carried." |
-| 0:16–0:46 | Four examples | 10–24 | Uncle Ray's bin bags → gone, bin too → bin lives in the bathroom ("TOWN OF RULE 13" bin) until Jan 2. Mrs. Henderson's piano carried out → empty arms at the gate ("Cheapest skip she ever hired"). The mayor's speech leaves page by page. Mr. Bolton carried his wife over the threshold → her slippers by the door. |
-| 0:46–1:11 | "Me?" + stake | 25–38 | Tess at the kitchen table under the town charter (Rule 13 blacked out). Wren pulling up on the sofa. Mum in her wheelchair, van with ramp, the one front step. "So every New Year's Day, Mum stays inside." Tess: "I used to think it was silly." |
-| 1:11–1:23 | Setup | 39–41 | The ramp bought two years ago, never fitted (leaning in hall). Dad's taxi "DOUBLE PAY". Just Mum, Wren and Tess. |
-| 1:23–1:36 | Incident | 42–45 | Boiler coughs, bangs, flames; smoke fills the hall; Tess on the emergency line. |
-| 1:36–1:47 | All is lost | 46–50 | Mum tries to stand, falls; Tess can't lift her; smoke rolls low over the rug, over Wren. |
-| 1:47–2:12 | Rule clash | 51–63 | Paramedics Pete and Jo at the door. Pete reaches for Wren: "Don't carry her!" "She's a baby." "Anything carried out today doesn't come back." Mum from the floor: "She's right." Tess: "Not if she walks." "Mum, I need the ramp." "Hook it on the step. I'll roll." |
-| 2:12–2:32 | Rule-lawyer payoff | 64–75 | Ramp hooked on. "Wheels are not carried" — Mum rolls herself out, Pete lets go. Wren set on her feet in the doorway: "Hold my fingers." Smoke pushes forward. "I let go." She wobbles. One foot, then the other, over the step. Clock 11:59. |
-| 2:32–2:36 | Release gag | 76 | Firemen put the kitchen out; "they found our bin in the bathroom, by the way" (Ray's bin, wide bathroom shot). |
-| 2:36–2:41 | Button | 77–81 | Ramp bolted to the step. Wren walks everywhere, showing off. "On New Year's Day, Mum rolls out first." Final wide: Mum, Dad, Tess, Wren outside on the ramp; "So we don't carry anything anymore." No CTA, no question. |
+| 0:00–0:17 | Rule + mechanics | 1–8 | Frame 0 visible (no fade): a classroom register; a slip of paper headed `NOTE FROM HOME`, a red-ink signature line `SIGNED: ______`; a kid sneezes on cue; `bad cold` / `dodgy knee` labels; the signed blank on a fridge under a magnet. |
+| 0:17–0:47 | Three examples | 9–22 | Danny (jaw locked open at the first bell, dentist waiting room every Tuesday, teeth perfect). Head teacher's 1987 note pinned to her office door — June snow on the playground, caretaker shoving in shorts. Callum's note `his mum's in hospital` → ambulance at the canteen, his mum fine, Callum still sits the test. |
+| 0:47–1:11 | "But me?" + stake | 23–36 | Tess at the fridge, Sunday stack of ten blank notes with Mum's signature; `Just fill in the reason, love.` The old yellowed note at the bottom (`Please excuse ______ for Rule 13.`, name scribbled out) — one beat, never explained. Wren in the high chair laughing at the ceiling light. "I'm just a kid who doesn't revise." |
+| 1:11–1:25 | My notes so far | 37–43 | Cross-country: `Tess has a bad knee` → Tess on a plastic chair in the hall, class running in the rain, knee aching. November: `sore throat` → croaking for a week, Mum noticing. |
+| 1:25–1:39 | The Friday test | 44–50 | Maths test; Tess at the fridge with a pen; writes `Please excuse Tess from the maths test at ten thirty.` and `Wren has a bad cough and kept Tess awake all night.`; office hatch, rubber stamp, secretary smiles. |
+| 1:39–1:55 | Phone buzz / all is lost | 51–58 | 10:32 on the phone; voice note from Mum, a small rough cough behind her voice, going on and on; "Wren hasn't stopped since ten." "It sounds like it's coming from the bottom of a note." Tess goes cold. |
+| 1:55–2:15 | Rule clash at home | 59–70 | Tess home by 12:10; Wren coughing into Mum's shoulder; stethoscope — "It's a note cough." "What did you write?" Mum shuts her eyes: "I signed it. You wrote the reason." "Can I write that she's better?" "It has to be the hand that signed it." |
+| 2:15–2:30 | Night at the school gate | 71–78 | Mum writes on her knee, Wren on her hip, coughing at every line; Tess reads upside down: "Wren has finished coughing. She will sleep tonight." / "And Tess will sit her maths test on Monday." Note through the brass `NOTES FROM HOME` slot. |
+| 2:30–2:37 | Payoff | 79–84 | Ping. Wren stops mid-cough; looks at the ceiling light, laughs. "Monday? The test was Friday." "Then you'd better revise." |
+| 2:37–2:47 | Button | 85–87 | Tess revising; "I got a C." Wren well. Rule echo. "So Mum writes the reasons now. / I'm only allowed to write the date." Final wide: fridge, a fresh signed stack, Tess filling in only the date. No CTA, no question. |
 
 ## 3. Line-level checklist
 
-- [x] Short beats (avg ~8 words, several ≤3 words: "Then a bang.", "Over Wren.", "I let go.").
-- [x] "You/your" in the rule ("your house").
-- [x] 4 townspeople examples before "Me?" (Uncle Ray, Mrs. Henderson, the mayor, Mr. Bolton) — 2 funny, 2 warm/visual.
-- [x] One number used twice: Wren ten months; clock 11:59 / "ten to midnight".
-- [x] In-world text props: town charter `TOWN RULES`, boiler label `BOILER`, `11:50`/`11:59` clock and phone clock, bin `TOWN OF RULE 13`, taxi `DOUBLE PAY`, mayor's speech `MAYOR'S NEW YEAR SPEECH`.
-- [x] Twist uses the rule's own words ("wheels are not carried", "on her own two feet"); removing the rule breaks the ending.
-- [x] Last line ≤12 words ("So we don't carry anything anymore."), echoes the opening, no CTA.
-- [x] Rule 13 untouched (one visual clue: blacked-out line 13 on the charter; never mentioned).
+- [x] Short beats (avg 6.7 words/sentence, 7 lines ≤3 words: "That's the rule." "But me?" "I went cold." "I told her. Every word." "Then write it!" "Ping. Wren stopped.").
+- [x] "You/your" in the rule ("you write", "your body").
+- [x] 3 named examples before "Me?" (Danny, the head teacher's 1987 note, Callum) — first turn at line 23/87 (25%).
+- [x] Direct speech (Mum, the secretary, Tess) for the rule-clash and payoff.
+- [x] In-world text props planned: `NOTE FROM HOME` slip with `SIGNED` line, `dentist appointment` slip, 1987 note `Please excuse the whole school. Snow day.`, `CALLUM — his mum's in hospital`, old yellowed note `Please excuse ______ for Rule 13.`, `bad cough` note, brass `NOTES FROM HOME` hatch, phone clock `10:32`.
+- [x] Twist uses the rule's own words ("signature", "the hand that signed it", "writes another one"); removing the rule breaks the ending.
+- [x] Last line ≤12 words ("I'm only allowed to write the date."), echoes the opening, no CTA/ending question.
+- [x] Rule 13: one clue beat (the yellowed note), never explained, not in title/cover/pinned comment/description question.
 
 ## 4. Production notes
 
-- **Look (locked, matches Case 01 v2):** voice `am_liam` ×1.335; captions bottom-centre `CAP.y = 1530`, `subs: false`, `upper: false`; `outro` 0.45 s, `lead` 0.05 s, `gap` 0.24 s; music `tension`; one music dip (line 55, depth 0.6, dur 2.4, lead −0.05); no opening fade (frame 0 luma 98.5 > 40); music baked into `data\mix.wav`.
-- **Measured voice (2026-12-28, local Kokoro via skill bridge):** 152.13 s, 81 lines, 648 words → 255.6 WPM. Outputs `data\narration.wav`, `data\lines.json`, `data\words.json`, `data\cues.json` (165 cues), `data\mix.wav` (152.13 s).
-- **Camera guard:** `shoot()` default `minD = 3.85`; explicit `minD` 1.4–2.3 only on verified close-ups. Mid-shot QA frames for all 81 shots are in `review\mid\` with contact sheets `review\mid-*.jpg`; manual camera rewrites for occluded/failed shots are in `src\shots.js` (S30, S45–S50, S54, S56, S61, S62, S75, S80 and others).
-- **Render:** GitHub Actions only (`.github\workflows\render.yml`, branch `case-02-new-year-carryout`, 13 chunks × 12 s, software GL at `res=0.6`, 24 fps, concat + `data/mix.wav` AAC 192k). Local frames were QA only.
-- **Cover:** `tools\make_cover.py` from full-res S70 frame `review\_qa\cov\t132.30.jpg` (Inter-Black; no impact.ttf on this episode).
+- **Locked look (same as Case 01 v2 / Case 02 v3):** voice `am_liam` ×1.335; captions bottom-centre `CAP.y = 1530`, `subs: false`, `upper: false`; `outro` 0.45 s, `lead` 0.05 s, `gap` 0.24 s; no opening fade (frame 0 luma > 40); natural colour, no glow rings; 1080x1920, 24 fps.
+- **Audio (Rule 13 mix v2, NEW from this case; owner rule 2026-12-29):** `tools\mix.py` = `..\..\tools\mix_v2.py`. Voice-keyed duck from `data\lines.json`: bed 100% in gaps, 35% while a line speaks (−65% = −9.1 dB), 30 ms pre-roll ramp down / 150 ms release; one `musicDips` event at line index 22 (`But me?`: depth 0.6, dur 2.4, lead −0.05) multiplying on top; bed 100% raised +5 dB to `BED_DB = -19.0` (was −24; revert = set `-24.0`). Verified on this episode's narration (see `..\..\tools\README.md`). Case 01/02 stay on the old mix and are not touched.
+- **Measured voice (2026-12-29, local Kokoro via the in-this-town bridge: `voice.py` → `words.py` with whisper.cpp turbo `-fa`):** 167.22 s, 87 lines, 707 words → 255.2 WPM over the spoken span; outputs `data\narration.wav` (24 kHz mono), `data\lines.json`, `data\words.json`, `data\words.txt`.
+- **Music dip:** line 22 (`But me?`, 46.81–47.39 s), window 46.76–49.16 s.
+- **Render (not done yet):** GitHub Actions only (same workflow as Case 02, branch `case-03-home-note-true`), software GL `res=0.6`, 24 fps, chunks + concat + `data\mix.wav` AAC 192k. Local frames are QA only.
 
 ## 5. Gates
 
-1. [x] Novelty `CLEAR` recorded in `novelty.json` (2026-12-28; re-check before publishing if after 2027-01-11).
-2. [x] `rule13.py gate <episode> --stage script` → PASS (0F/0W, 2026-12-28; `gate-script.json`).
-3. [x] Production: `src\shots.js` rewritten for this story (S00–S80), `status.json` `shots: done`.
-4. [x] Video gate `gate --stage video --video <mp4>` → PASS (0F/0W, re-run 2026-12-29 on the natural-colour v3; `gate-video.json`); video lint 22P/1W/0F (`lint-video.json`, warn = 24 fps CPU profile only).
-5. [ ] Owner GO → upload with `upload-pack.md` → log in `SEASON-01.md` and `analytics\videos.csv`.
+1. [x] Novelty `CLEAR` recorded in `novelty.json` (2026-12-29; 4 queries incl. bare-rule re-run; re-check before publishing if after 2027-01-12).
+2. [x] `rule13.py gate <episode> --stage script` → PASS (0F/0W, 2026-12-29; `gate-script.json`), lint 19P/0W/0F, pack 0E/0W.
+3. [ ] Production: rewrite `src\shots.js` for this story, set `status.json` `shots: done`; build cover from a rendered frame.
+4. [ ] Video gate `gate --stage video --video <mp4>` + contact-sheet and cover review.
+5. [ ] Owner GO → manual upload with `upload-pack.md` → log in `SEASON-01.md` and `analytics\videos.csv`.
 
 ## Rule 13 check
 
-- [x] Nothing about Rule 13 is explained (clue only: blacked-out line 13 on the kitchen/hall `TOWN RULES` charter; no line of dialogue mentions it).
+- [x] Nothing about Rule 13 is explained (clue only: yellowed note `Please excuse ______ for Rule 13.` with the name scribbled out, lines 30–32; "I've never asked.").

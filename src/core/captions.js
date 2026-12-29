@@ -7,7 +7,7 @@
 import { ctx, clamp, lerp, seg, eob } from './lib.js';
 import { T, lineWords } from './timing.js';
 
-export const CAP = { y: 1530, size: 104, maxW: 940, upper: false, subs: true };
+export const CAP = { y: 1230, size: 104, maxW: 940, upper: false, subs: true };
 let subs = [];
 let caps = [];
 const SHORT = /^(a|an|the|to|of|in|on|at|by|and|but|or|so|is|it|he|she|we|i|his|her|my|no|up|for|was)$/i;
@@ -55,9 +55,9 @@ export function captionText(text, x = 540, y = CAP.y, sc = 1) {
   ctx.fillStyle = '#FFFFFF'; ctx.fillText(text, 0, 0);
   ctx.restore();
 }
-export function drawCaption(t, y = CAP.y) {
+export function drawCaption(t) {
   const c = caps.find((c) => t >= c.s && t < c.e); if (!c) return;
-  const lt = t - c.s; captionText(CAP.upper ? c.text.toUpperCase() : c.text, 540, y, lt < 0.1 ? lerp(0.86, 1, eob(seg(lt, 0, 0.1))) : 1);
+  const lt = t - c.s; captionText(CAP.upper ? c.text.toUpperCase() : c.text, 540, CAP.y, lt < 0.1 ? lerp(0.86, 1, eob(seg(lt, 0, 0.1))) : 1);
 }
 
 // ---------- the subtitle strip (top): the sentence being said ----------

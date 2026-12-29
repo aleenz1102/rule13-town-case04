@@ -1,29 +1,35 @@
 {
   "verdict": "CLEAR",
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "queries_checked": [
-    "\"In This Town\" new year carry out of the house",
-    "new year day anything you carry out of the house never comes back",
-    "carry anything out of the house on new years day rule story",
-    "new years day carried out house gone roblox story rule"
+    "\"In This Town\" note from home comes true",
+    "whatever excuse you write on a note from home comes true rule story",
+    "roblox story fake note from mum comes true school",
+    "In This Town note from home comes true"
   ],
-  "flag_from_screen": "NONE",
-  "strongest_match": "No exact or close match in the recorded checks (YouTube: 4 of 4 queries returned, 0 flagged rows, 40 rows read). Nearest non-matching New Year results: Fabulorin, \"In This Town, You Have to Give Your Christmas Tree Back... Ours Burned\" (26,295 views, trees return to their stump on New Year's Day, a Warden comes for the tag); \"In This Town, You Swap Houses Every Year\"; \"New Year in a Box\" carried up the clock tower; the crowded midnight-holding / midnight-words / forgotten-year / resolution rules listed in NOVELTY-LOG.md.",
-  "web_check": "Google via the OpenCode desktop browser (2026-12-28), 5 queries (see research/novelty-batch-02-web.md). Only the real Pennsylvania Dutch / Scottish first-footing superstition (\"nothing goes out before something comes in\", don't take out the trash on January 1) and unrelated \"First Foot\" / countdown horror. Google AI overview could not find an \"In This Town\" story matching a New Year's Day carry-out rule. No story, reel, list or generator page with this rule. Direct/close match: none.",
+  "flag_from_screen": "REVIEW (1 of 30 rows in the first screen; different mechanic) - bare-rule re-run 2026-12-29: NONE / NO_MATCH_FOUND",
+  "strongest_match": "No exact or close match in the recorded checks. YouTube 3 title-style queries (30 rows read): one flagged row, Call it Night Games \"In This Town, You Get One Letter From the Future\" (25,249 views, 2026-11-20) - a letter from the future, not a note from home that comes true. Nearest other row: Indha Oorla \"In this town, Thatha's WhatsApp forwards come true\" (493,652 views, 2026-11-30, Tamil comedy skit) - forwarded WhatsApp messages, different object and mechanism. Bare-rule re-run \"In This Town note from home comes true\" (10 rows read): 0 flagged, NO_MATCH_FOUND.",
+  "web_check": "Google via the OpenCode desktop browser (2026-12-29; see research/novelty-batch-03-web.md). No existing story with the rule. The overview called it 'a prompt' and wrote an unrelated leaving-home postcard story; nearest listed tropes are 'what you write on your hand comes true' and 'unanswered letters come true at midnight' - both different objects (handwriting, letters). Direct or close match: none.",
   "checked_with": [
-    "YouTube Data API search.list + videos.list via rule13.py novelty (research/novelty-batch-02.json; 4/4 queries returned, 0 errors, 0 flagged rows)",
-    "Google in the OpenCode desktop browser (research/novelty-batch-02-web.md; 5 queries)"
+    "YouTube Data API search.list + videos.list via rule13.py novelty (research/novelty-batch-03.json; 3 of 3 queries returned, 0 errors, 1 flagged row)",
+    "YouTube bare-rule re-run (research/novelty-bare-rule-recheck.json; 1 query, 10 rows, 0 flagged, 0 errors, NO_MATCH_FOUND)",
+    "Google in the OpenCode desktop browser (research/novelty-batch-03-web.md)"
   ],
   "original_details": [
-    "on New Year's Day, anything carried over your own threshold is gone for good, whoever carries it",
-    "anything that leaves on its own wheels or its own two feet stays",
-    "Mum is a wheelchair user; her chair has to be carried over the one front step, so she never goes out on New Year's Day",
-    "boiler fire at ten to midnight while Dad is driving his taxi; a paramedic reaches for ten-month-old Wren",
-    "loophole/payoff: Dad's never-fitted ramp hooked on the step - Mum rolls out on her wheels, Wren takes her first steps over the threshold on her own two feet"
+    "whatever reason you write on a note from home comes true; the school believes it and so does your body",
+    "a note only works with a parent's signature; it stays true until the hand that signed it writes a new one",
+    "Mum is a night nurse who signs ten blank notes on Sundays and leaves them on the fridge under the magnet",
+    "Danny wrote 'dentist appointment' in October - jaw locked open since the first bell, every Tuesday in the waiting room",
+    "the head teacher's 1987 note pinned to her door - 'Please excuse the whole school. Snow day.' - still works in June",
+    "Callum wrote 'his mum's in hospital' to miss a maths test; at ten past ten an ambulance pulls up at the canteen his mum runs",
+    "Tess writes Wren's bad cough on a pre-signed blank to miss a maths test; at ten thirty-two Wren cannot stop coughing",
+    "Mum has to write the new note herself and post it through the school office's NOTES FROM HOME brass hatch; Wren stops mid-cough, and the note also puts Tess's maths test back on for Monday",
+    "an old yellowed note at the bottom of the stack: 'Please excuse ______ for Rule 13.' The name is scribbled out (Case 03 Rule 13 clue, background only)"
   ],
-  "notes": "Case 02. Evidence: research/candidates-batch-02.json, research/novelty-batch-02.json, research/novelty-batch-02-web.md, NOVELTY-LOG.md. Re-run the bare-rule query before script lock if this record is more than 7 days old (after 2027-01-04), and before publishing if production runs beyond 14 days (after 2027-01-11).",
-  "batch": "batch-02",
-  "candidate_file": "research/candidates-batch-02.json",
-  "screen_file": "research/novelty-batch-02.json",
-  "web_check_file": "research/novelty-batch-02-web.md"
+  "notes": "Case 03 (home-note-true, school lane). Evidence: research/candidates-batch-03.json, research/novelty-batch-03.json, research/novelty-bare-rule-recheck.json, research/novelty-batch-03-web.md, NOVELTY-LOG.md. Verdict 2026-12-29 is fresh (0 days) at script lock. Re-run the bare-rule query before publishing if the video is not uploaded by 2027-01-12 (>14 days).",
+  "batch": "batch-03",
+  "candidate_file": "research/candidates-batch-03.json",
+  "screen_file": "research/novelty-batch-03.json",
+  "bare_rule_recheck_file": "research/novelty-bare-rule-recheck.json",
+  "web_check_file": "research/novelty-batch-03-web.md"
 }

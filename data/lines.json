@@ -1,493 +1,529 @@
 {
- "duration": 152.13,
+ "duration": 167.224,
  "voice": "am_liam",
  "speed": 1.335,
  "lines": [
   {
    "i": 0,
-   "text": "In this town, anything you carry out of your house on New Year's Day is gone for good.",
+   "text": "In this town, whatever reason you write on a note from home comes true.",
    "start": 0.05,
-   "end": 3.205
+   "end": 2.563
   },
   {
    "i": 1,
-   "text": "Carried out. Never comes back.",
-   "start": 3.445,
-   "end": 4.725
+   "text": "The school believes it. So does your body.",
+   "start": 2.803,
+   "end": 4.411
   },
   {
    "i": 2,
-   "text": "But anything that leaves on its own wheels or its own two feet stays.",
-   "start": 5.025,
-   "end": 7.543
+   "text": "Write \"bad cold\", and you get the cold before the register.",
+   "start": 4.651,
+   "end": 6.918
   },
   {
    "i": 3,
-   "text": "That's the whole rule. It doesn't matter whose hands carry it.",
-   "start": 7.783,
-   "end": 9.84
+   "text": "Write \"dodgy knee\", and you get the limp before the bell.",
+   "start": 7.158,
+   "end": 9.029
   },
   {
    "i": 4,
-   "text": "It doesn't matter if you trip on the step.",
-   "start": 10.079,
-   "end": 11.566
+   "text": "But a note only works with a parent's signature.",
+   "start": 9.269,
+   "end": 11.127
   },
   {
    "i": 5,
-   "text": "If it crosses your doorway in somebody's arms, it's gone.",
-   "start": 11.806,
-   "end": 13.887
+   "text": "Sign it, and any reason becomes a note from home.",
+   "start": 11.427,
+   "end": 13.378
   },
   {
    "i": 6,
-   "text": "Gone where?",
-   "start": 14.127,
-   "end": 14.768
+   "text": "It stays true until the hand that signed it writes another one.",
+   "start": 13.618,
+   "end": 15.774
   },
   {
    "i": 7,
-   "text": "Nobody knows. It just isn't here.",
-   "start": 15.068,
-   "end": 16.559
+   "text": "That's the rule.",
+   "start": 16.014,
+   "end": 16.758
   },
   {
    "i": 8,
-   "text": "The rule only takes what's carried.",
-   "start": 16.799,
-   "end": 18.151
+   "text": "Danny in my maths class wrote \"dentist appointment\" in October.",
+   "start": 17.058,
+   "end": 19.438
   },
   {
    "i": 9,
-   "text": "Uncle Ray carried the bin bags out on New Year's Day.",
-   "start": 18.391,
-   "end": 20.426
+   "text": "His jaw locked open at the first bell.",
+   "start": 19.678,
+   "end": 21.277
   },
   {
    "i": 10,
-   "text": "The bags never came back. Neither did the bin.",
-   "start": 20.666,
-   "end": 22.573
+   "text": "He's been in that waiting room every Tuesday since.",
+   "start": 21.517,
+   "end": 23.426
   },
   {
    "i": 11,
-   "text": "He keeps the bin in the bathroom now.",
-   "start": 22.813,
-   "end": 24.241
+   "text": "His teeth are perfect. He still has to go.",
+   "start": 23.666,
+   "end": 25.444
   },
   {
    "i": 12,
-   "text": "Until January second.",
-   "start": 24.481,
-   "end": 25.59
+   "text": "The head teacher keeps a 1987 note pinned to her door.",
+   "start": 25.684,
+   "end": 28.336
   },
   {
    "i": 13,
-   "text": "Our neighbour Mrs. Henderson carried her old piano out the front door.",
-   "start": 25.89,
-   "end": 28.651
+   "text": "\"Please excuse the whole school. Snow day.\"",
+   "start": 28.576,
+   "end": 30.252
   },
   {
    "i": 14,
-   "text": "By the gate, her arms were empty.",
-   "start": 28.891,
-   "end": 30.326
+   "text": "It still works. In June, every kid in town got a snow day.",
+   "start": 30.552,
+   "end": 33.01
   },
   {
    "i": 15,
-   "text": "Cheapest skip she ever hired, she says.",
-   "start": 30.566,
-   "end": 32.048
+   "text": "The caretaker shovelled it in his shorts.",
+   "start": 33.25,
+   "end": 34.828
   },
   {
    "i": 16,
-   "text": "The mayor carries his New Year speech out of the town hall.",
-   "start": 32.288,
-   "end": 34.325
+   "text": "Then there was Callum's note. Year Ten.",
+   "start": 35.069,
+   "end": 36.684
   },
   {
    "i": 17,
-   "text": "Page by page. Every January first.",
-   "start": 34.565,
-   "end": 36.371
+   "text": "\"Please excuse Callum, his mum's in hospital.\"",
+   "start": 36.984,
+   "end": 38.811
   },
   {
    "i": 18,
-   "text": "Nobody can remember one promise he made.",
-   "start": 36.611,
-   "end": 38.379
+   "text": "He only wanted to miss a maths test.",
+   "start": 39.051,
+   "end": 40.548
   },
   {
    "i": 19,
-   "text": "Then there's the old man across the street, Mr. Bolton.",
-   "start": 38.619,
-   "end": 40.701
+   "text": "At ten past ten, an ambulance pulled up at the canteen.",
+   "start": 40.788,
+   "end": 42.932
   },
   {
    "i": 20,
-   "text": "He carried his wife over the threshold.",
-   "start": 40.941,
-   "end": 42.475
+   "text": "Callum's mum runs the canteen.",
+   "start": 43.172,
+   "end": 44.637
   },
   {
    "i": 21,
-   "text": "The wrong way. On New Year's morning.",
-   "start": 42.715,
-   "end": 44.125
+   "text": "She's fine. Callum still had to sit the test.",
+   "start": 44.877,
+   "end": 46.569
   },
   {
    "i": 22,
-   "text": "He still keeps her slippers by the door.",
-   "start": 44.365,
-   "end": 45.919
+   "text": "But me?",
+   "start": 46.809,
+   "end": 47.394
   },
   {
    "i": 23,
-   "text": "Nobody asks why.",
-   "start": 46.159,
-   "end": 47.245
+   "text": "I'm Tess. I'm twelve. Year Seven.",
+   "start": 47.744,
+   "end": 49.233
   },
   {
    "i": 24,
-   "text": "But me?",
-   "start": 47.595,
-   "end": 48.18
+   "text": "Mum's a nurse. She works nights.",
+   "start": 49.473,
+   "end": 50.787
   },
   {
    "i": 25,
-   "text": "I'm Tess. I'm twelve.",
-   "start": 48.53,
-   "end": 49.636
+   "text": "She's never here when I leave.",
+   "start": 51.027,
+   "end": 52.269
   },
   {
    "i": 26,
-   "text": "I've got a baby sister called Wren. She's ten months old.",
-   "start": 49.876,
-   "end": 52.151
+   "text": "So on Sundays she signs ten blank notes.",
+   "start": 52.509,
+   "end": 54.292
   },
   {
    "i": 27,
-   "text": "She can pull herself up on the sofa. She just won't let go.",
-   "start": 52.391,
-   "end": 54.671
+   "text": "She leaves them on the fridge under the magnet.",
+   "start": 54.532,
+   "end": 56.223
   },
   {
    "i": 28,
-   "text": "Mum says she'll walk when she's ready.",
-   "start": 54.911,
-   "end": 56.274
+   "text": "\"Just fill in the reason, love.\"",
+   "start": 56.463,
+   "end": 57.764
   },
   {
    "i": 29,
-   "text": "Mum's in a wheelchair. She's been in it since I was six.",
-   "start": 56.514,
-   "end": 58.504
+   "text": "An old yellowed note sits at the bottom.",
+   "start": 58.064,
+   "end": 59.537
   },
   {
    "i": 30,
-   "text": "She has a van with a ramp, and wheels everywhere.",
-   "start": 58.744,
-   "end": 60.632
+   "text": "It says: \"Please excuse ______ for Rule 13.\" The name is scribbled out.",
+   "start": 59.777,
+   "end": 62.397
   },
   {
    "i": 31,
-   "text": "But our front door has one step. One step is all it takes.",
-   "start": 60.872,
-   "end": 63.278
+   "text": "I've never asked.",
+   "start": 62.697,
+   "end": 63.537
   },
   {
    "i": 32,
-   "text": "For Mum's chair to get out, someone has to carry it.",
-   "start": 63.518,
-   "end": 65.358
+   "text": "And Wren? Wren is my sister.",
+   "start": 63.777,
+   "end": 64.975
   },
   {
    "i": 33,
-   "text": "So every New Year's Day, Mum stays inside.",
-   "start": 65.598,
-   "end": 67.379
+   "text": "Ten months old. One tooth. She laughs at the ceiling light.",
+   "start": 65.275,
+   "end": 67.495
   },
   {
    "i": 34,
-   "text": "All day. The whole family stays with her.",
-   "start": 67.619,
-   "end": 69.189
+   "text": "I'm not a bad kid.",
+   "start": 67.735,
+   "end": 68.735
   },
   {
    "i": 35,
-   "text": "We play cards. We don't answer the door.",
-   "start": 69.429,
-   "end": 71.019
+   "text": "I'm just a kid who doesn't revise.",
+   "start": 69.035,
+   "end": 70.54
   },
   {
    "i": 36,
-   "text": "\"It's one day,\" she says. \"I'm not losing my chair.\"",
-   "start": 71.259,
-   "end": 73.274
+   "text": "My first note was for cross-country. \"Tess has a bad knee.\"",
+   "start": 70.78,
+   "end": 73.171
   },
   {
    "i": 37,
-   "text": "I used to think it was silly.",
-   "start": 73.514,
-   "end": 74.648
+   "text": "I sat in the hall while my class ran in the rain.",
+   "start": 73.411,
+   "end": 75.229
   },
   {
    "i": 38,
-   "text": "Dad even bought a ramp for that step two years ago. He never fitted it.",
-   "start": 74.888,
-   "end": 77.511
+   "text": "My knee ached all day.",
+   "start": 75.469,
+   "end": 76.606
   },
   {
    "i": 39,
-   "text": "This year, Dad was driving his taxi. Double pay on New Year's Day.",
-   "start": 77.751,
-   "end": 80.458
+   "text": "In November I wrote \"Tess has a sore throat\".",
+   "start": 76.846,
+   "end": 78.507
   },
   {
    "i": 40,
-   "text": "So it was just Mum, Wren, and me.",
-   "start": 80.698,
-   "end": 82.129
+   "text": "The school believed it. So did my throat.",
+   "start": 78.747,
+   "end": 80.381
   },
   {
    "i": 41,
-   "text": "Ten to midnight, the boiler made a sound. Like a cough.",
-   "start": 82.369,
-   "end": 84.505
+   "text": "I croaked for a week. \"You've gone quiet,\" said Mum.",
+   "start": 80.621,
+   "end": 82.499
   },
   {
    "i": 42,
-   "text": "Then a bang.",
-   "start": 84.745,
-   "end": 85.444
+   "text": "\"Just a sore throat,\" I said. She didn't ask.",
+   "start": 82.739,
+   "end": 84.468
   },
   {
    "i": 43,
-   "text": "Then the hall was full of smoke.",
-   "start": 85.744,
-   "end": 87.007
+   "text": "On Friday, we had a maths test.",
+   "start": 84.708,
+   "end": 86.171
   },
   {
    "i": 44,
-   "text": "I called the emergency line. They said, \"Stay on the line. We're coming.\"",
-   "start": 87.247,
-   "end": 89.71
+   "text": "I had not revised. Not one line.",
+   "start": 86.471,
+   "end": 87.917
   },
   {
    "i": 45,
-   "text": "Mum tried to stand.",
-   "start": 89.95,
-   "end": 90.998
+   "text": "I stood at the fridge with a pen.",
+   "start": 88.157,
+   "end": 89.454
   },
   {
    "i": 46,
-   "text": "She made it two steps. Then her legs folded.",
-   "start": 91.238,
-   "end": 93.051
+   "text": "I wrote: \"Please excuse Tess from the maths test at ten thirty.\"",
+   "start": 89.694,
+   "end": 92.06
   },
   {
    "i": 47,
-   "text": "I couldn't lift her.",
-   "start": 93.291,
-   "end": 94.171
+   "text": "Then: \"Wren has a bad cough and kept Tess awake all night.\"",
+   "start": 92.3,
+   "end": 94.361
   },
   {
    "i": 48,
-   "text": "The smoke came down low, over the rug.",
-   "start": 94.411,
-   "end": 95.927
+   "text": "I handed it in. The secretary stamped it and smiled.",
+   "start": 94.601,
+   "end": 96.603
   },
   {
    "i": 49,
-   "text": "Over Wren.",
-   "start": 96.167,
-   "end": 96.872
+   "text": "\"Off you go, Tess. Look after that little sister.\"",
+   "start": 96.843,
+   "end": 98.751
   },
   {
    "i": 50,
-   "text": "A bang on the door. Two paramedics.",
-   "start": 97.222,
-   "end": 98.667
+   "text": "At ten thirty-two, my phone buzzed.",
+   "start": 98.991,
+   "end": 100.476
   },
   {
    "i": 51,
-   "text": "\"Fire's in the kitchen,\" one said. \"We need to move you.\"",
-   "start": 98.907,
-   "end": 100.927
+   "text": "A voice note from Mum. Behind her voice, a cough.",
+   "start": 100.826,
+   "end": 102.837
   },
   {
    "i": 52,
-   "text": "One knelt down and reached for Wren.",
-   "start": 101.167,
-   "end": 102.521
+   "text": "Small and rough. Going on, and on.",
+   "start": 103.077,
+   "end": 104.56
   },
   {
    "i": 53,
-   "text": "\"Don't carry her!\" I shouted.",
-   "start": 102.761,
-   "end": 103.96
+   "text": "\"Tess.\" Mum sounded frightened. \"Wren hasn't stopped since ten.\"",
+   "start": 104.8,
+   "end": 107.08
   },
   {
    "i": 54,
-   "text": "\"She's a baby,\" he said.",
-   "start": 104.2,
-   "end": 105.234
+   "text": "\"It sounds like it's coming from the bottom of a note.\"",
+   "start": 107.32,
+   "end": 109.158
   },
   {
    "i": 55,
-   "text": "\"Anything carried out today doesn't come back.\"",
-   "start": 105.474,
-   "end": 107.103
+   "text": "I went cold.",
+   "start": 109.398,
+   "end": 110.218
   },
   {
    "i": 56,
-   "text": "\"She's right,\" Mum said from the floor.",
-   "start": 107.343,
-   "end": 108.768
+   "text": "The school believed the note.",
+   "start": 110.568,
+   "end": 111.752
   },
   {
    "i": 57,
-   "text": "\"The smoke will get her first,\" he said.",
-   "start": 109.008,
-   "end": 110.508
+   "text": "So did Wren's body.",
+   "start": 111.992,
+   "end": 113.078
   },
   {
    "i": 58,
-   "text": "\"Not if she walks,\" I said.",
-   "start": 110.748,
-   "end": 111.974
+   "text": "I got home by ten past twelve.",
+   "start": 113.317,
+   "end": 114.728
   },
   {
    "i": 59,
-   "text": "He said, \"She's ten months old.\"",
-   "start": 112.214,
-   "end": 113.482
+   "text": "Wren was coughing into Mum's shoulder.",
+   "start": 114.968,
+   "end": 116.419
   },
   {
    "i": 60,
-   "text": "\"She can do it. Mum, I need the ramp.\"",
-   "start": 113.722,
-   "end": 115.182
+   "text": "Mum listened to her chest with her stethoscope.",
+   "start": 116.659,
+   "end": 118.505
   },
   {
    "i": 61,
-   "text": "The paramedic looked at the wall, then at Mum.",
-   "start": 115.422,
-   "end": 117.062
+   "text": "\"Nothing in her chest,\" she said. \"It's a note cough.\"",
+   "start": 118.745,
+   "end": 120.727
   },
   {
    "i": 62,
-   "text": "\"Hook it on the step,\" Mum said. \"I'll roll.\"",
-   "start": 117.302,
-   "end": 118.947
+   "text": "Then she looked at me. \"What did you write?\"",
+   "start": 120.967,
+   "end": 122.451
   },
   {
    "i": 63,
-   "text": "We hooked the ramp onto the step.",
-   "start": 119.187,
-   "end": 120.458
+   "text": "I told her. Every word.",
+   "start": 122.691,
+   "end": 123.826
   },
   {
    "i": 64,
-   "text": "Mum rolled herself to the door.",
-   "start": 120.698,
-   "end": 122.009
+   "text": "Mum shut her eyes. \"I signed it. You wrote the reason.\"",
+   "start": 124.066,
+   "end": 126.092
   },
   {
    "i": 65,
-   "text": "\"Wheels are not carried,\" I said.",
-   "start": 122.249,
-   "end": 123.584
+   "text": "\"Can I write that she's better?\"",
+   "start": 126.332,
+   "end": 127.526
   },
   {
    "i": 66,
-   "text": "The paramedic let go. She rolled down by herself.",
-   "start": 123.824,
-   "end": 125.92
+   "text": "\"No.\" Mum shook her head. \"It has to be the hand that signed it.\"",
+   "start": 127.766,
+   "end": 130.076
   },
   {
    "i": 67,
-   "text": "Then I put Wren on her feet in the doorway.",
-   "start": 126.16,
-   "end": 127.702
+   "text": "\"Then write it!\"",
+   "start": 130.316,
+   "end": 131.094
   },
   {
    "i": 68,
-   "text": "\"Come on, Wren. Hold my fingers.\"",
-   "start": 127.942,
-   "end": 129.319
+   "text": "Mum looked at the clock. Then at Wren.",
+   "start": 131.334,
+   "end": 132.763
   },
   {
    "i": 69,
-   "text": "Behind us, the smoke pushed forward.",
-   "start": 129.559,
-   "end": 131.064
+   "text": "\"The office box. Before the caretaker locks the gate.\"",
+   "start": 133.003,
+   "end": 135.103
   },
   {
    "i": 70,
-   "text": "I let go.",
-   "start": 131.304,
-   "end": 131.992
+   "text": "At eight that night, we stood at the school gate.",
+   "start": 135.343,
+   "end": 136.955
   },
   {
    "i": 71,
-   "text": "She wobbled.",
-   "start": 132.392,
-   "end": 133.131
+   "text": "The office light was still on.",
+   "start": 137.255,
+   "end": 138.547
   },
   {
    "i": 72,
-   "text": "One foot. Then the other.",
-   "start": 133.431,
-   "end": 134.453
+   "text": "Under the brass hatch, the sign read NOTES FROM HOME.",
+   "start": 138.787,
+   "end": 140.606
   },
   {
    "i": 73,
-   "text": "She stepped over the step on her own two feet.",
-   "start": 134.693,
-   "end": 136.454
+   "text": "Mum wrote on her knee, Wren on her hip.",
+   "start": 140.846,
+   "end": 142.379
   },
   {
    "i": 74,
-   "text": "The clock on the wall said 11:59.",
-   "start": 136.694,
-   "end": 138.542
+   "text": "Wren coughed at every line. I read it upside down.",
+   "start": 142.619,
+   "end": 144.54
   },
   {
    "i": 75,
-   "text": "The firemen put the kitchen out. They found our bin in the bathroom, by the way.",
-   "start": 138.782,
-   "end": 141.729
+   "text": "\"Wren has finished coughing. She will sleep tonight.\"",
+   "start": 144.78,
+   "end": 146.479
   },
   {
    "i": 76,
-   "text": "Now the ramp is bolted to our step.",
-   "start": 141.969,
-   "end": 143.469
+   "text": "\"And Tess will sit her maths test on Monday.\"",
+   "start": 146.719,
+   "end": 148.46
   },
   {
    "i": 77,
-   "text": "Wren walks everywhere. She's showing off.",
-   "start": 143.709,
-   "end": 145.277
+   "text": "Mum posted it through the brass slot.",
+   "start": 148.7,
+   "end": 150.225
   },
   {
    "i": 78,
-   "text": "And on New Year's Day, Mum rolls out first.",
-   "start": 145.517,
-   "end": 147.217
+   "text": "Ping. Wren stopped.",
+   "start": 150.465,
+   "end": 151.486
   },
   {
    "i": 79,
-   "text": "In this town, anything you carry out is gone for good.",
-   "start": 147.457,
-   "end": 149.521
+   "text": "Mid-cough. Just stopped.",
+   "start": 151.786,
+   "end": 152.878
   },
   {
    "i": 80,
-   "text": "So we don't carry anything anymore.",
-   "start": 149.761,
-   "end": 151.23
+   "text": "She looked at the ceiling light. And laughed.",
+   "start": 153.118,
+   "end": 154.729
+  },
+  {
+   "i": 81,
+   "text": "\"Monday?\" I said. \"The test was Friday.\"",
+   "start": 154.969,
+   "end": 156.558
+  },
+  {
+   "i": 82,
+   "text": "\"Then you'd better revise,\" said Mum.",
+   "start": 156.858,
+   "end": 158.28
+  },
+  {
+   "i": 83,
+   "text": "I did. I got a C. Wren hasn't coughed since.",
+   "start": 158.52,
+   "end": 160.25
+  },
+  {
+   "i": 84,
+   "text": "In this town, whatever reason you write on a note from home comes true.",
+   "start": 160.65,
+   "end": 163.163
+  },
+  {
+   "i": 85,
+   "text": "So Mum writes the reasons now.",
+   "start": 163.403,
+   "end": 164.752
+  },
+  {
+   "i": 86,
+   "text": "I'm only allowed to write the date.",
+   "start": 164.992,
+   "end": 166.324
   }
  ]
 }

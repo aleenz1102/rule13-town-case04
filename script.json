@@ -1,107 +1,308 @@
 {
-  "title": "In This Town, New Year's Day Takes Your Trash",
+  "title": "In This Town, Every Note From Home Comes True",
   "voice": "am_liam",
   "speed": 1.335,
   "lead": 0.05,
   "outro": 0.45,
   "gap": 0.24,
   "music": "tension",
-  "musicDips": [ { "line": 55, "depth": 0.6, "dur": 2.4, "lead": -0.05 } ],
+  "musicDips": [
+    {
+      "line": 22,
+      "depth": 0.6,
+      "dur": 2.4,
+      "lead": -0.05
+    }
+  ],
   "subs": false,
   "upper": false,
   "cast": {
-    "tess": "Tess, 12, narrator; quick and practical, dark hair in a short ponytail, mustard-yellow raincoat; baby sister Wren, mum in a wheelchair",
-    "mum": "Mum (Anita), early forties, in a manual wheelchair since Tess was six; dark green cardigan, blanket over her knees, dry humour; refuses to be carried out on New Year's Day",
-    "wren": "Wren, ten months old; Tess's baby sister; cream onesie, one red sock, pulls herself up on the sofa but will not let go",
-    "dad": "Dad, taxi driver; works every New Year's Day for double pay; bought a ramp two years ago and never fitted it",
-    "uncle_ray": "Uncle Ray, Tess's uncle; carried the bin bags out on New Year's Day; now keeps the bin in the bathroom",
-    "henderson": "Mrs. Henderson, next door; carried her old piano out the front door on New Year's Day",
-    "mayor": "The mayor; carries his New Year speech out of the town hall page by page every January first",
-    "mr_bolton": "Mr. Bolton, widower on our street; carried his wife over the threshold on New Year's morning; keeps her slippers by the door",
-    "paramedic": "Paramedic 1, fire-service responder; big coat, yellow helmet under one arm, believes the rule by the end",
-    "paramedic2": "Paramedic 2, the quiet one; carries the ramp and the stretcher"
+    "tess": "Tess, 12, Year Seven narrator; quick, guilty, dark hair in a short ponytail, mustard-yellow raincoat over school uniform; writes her own notes on Mum's pre-signed blanks",
+    "mum": "Mum (Anita), early forties, night nurse at the hospital; dark green cardigan, tired eyes, dry humour; sleeps while Tess is at school",
+    "wren": "Wren, ten months old; Tess's baby sister; cream onesie, one red sock, one tooth; laughs at the ceiling light",
+    "danny": "Danny, Year Seven; wrote 'dentist appointment' in October; jaw locked open since the first bell, sits in the dentist waiting room every Tuesday",
+    "callum": "Callum, Year Ten; wrote 'my mum's in hospital' to miss a maths test; his mum runs the school canteen",
+    "secretary": "School office secretary; round glasses, cardigan, rubber stamp; friendly, unknowing",
+    "head": "Head teacher; keeps a 1987 snow-day note pinned to her office door"
   },
   "lines": [
-    { "text": "In this town, anything you carry out of your house on New Year's Day is gone for good." },
-    { "text": "Carried out. Never comes back.", "gap": 0.3 },
-    { "text": "But anything that leaves on its own wheels or its own two feet stays." },
-    { "text": "That's the whole rule. It doesn't matter whose hands carry it." },
-    { "text": "It doesn't matter if you trip on the step." },
-    { "text": "If it crosses your doorway in somebody's arms, it's gone." },
-    { "text": "Gone where?", "gap": 0.3 },
-    { "text": "Nobody knows. It just isn't here." },
-    { "text": "The rule only takes what's carried." },
-    { "text": "Uncle Ray carried the bin bags out on New Year's Day." },
-    { "text": "The bags never came back. Neither did the bin." },
-    { "text": "He keeps the bin in the bathroom now." },
-    { "text": "Until January second.", "gap": 0.3 },
-    { "text": "Our neighbour Mrs. Henderson carried her old piano out the front door." },
-    { "text": "By the gate, her arms were empty." },
-    { "text": "Cheapest skip she ever hired, she says." },
-    { "text": "The mayor carries his New Year speech out of the town hall." },
-    { "text": "Page by page. Every January first." },
-    { "text": "Nobody can remember one promise he made." },
-    { "text": "Then there's the old man across the street, Mr. Bolton." },
-    { "text": "He carried his wife over the threshold." },
-    { "text": "The wrong way. On New Year's morning." },
-    { "text": "He still keeps her slippers by the door." },
-    { "text": "Nobody asks why.", "gap": 0.35 },
-    { "text": "But me?", "gap": 0.35 },
-    { "text": "I'm Tess. I'm twelve." },
-    { "text": "I've got a baby sister called Wren. She's ten months old." },
-    { "text": "She can pull herself up on the sofa. She just won't let go." },
-    { "text": "Mum says she'll walk when she's ready." },
-    { "text": "Mum's in a wheelchair. She's been in it since I was six." },
-    { "text": "She has a van with a ramp, and wheels everywhere." },
-    { "text": "But our front door has one step. One step is all it takes." },
-    { "text": "For Mum's chair to get out, someone has to carry it." },
-    { "text": "So every New Year's Day, Mum stays inside." },
-    { "text": "All day. The whole family stays with her." },
-    { "text": "We play cards. We don't answer the door." },
-    { "text": "\"It's one day,\" she says. \"I'm not losing my chair.\"" },
-    { "text": "I used to think it was silly." },
-    { "text": "Dad even bought a ramp for that step two years ago. He never fitted it." },
-    { "text": "This year, Dad was driving his taxi. Double pay on New Year's Day." },
-    { "text": "So it was just Mum, Wren, and me." },
-    { "text": "Ten to midnight, the boiler made a sound. Like a cough." },
-    { "text": "Then a bang.", "gap": 0.3 },
-    { "text": "Then the hall was full of smoke." },
-    { "text": "I called the emergency line. They said, \"Stay on the line. We're coming.\"" },
-    { "text": "Mum tried to stand." },
-    { "text": "She made it two steps. Then her legs folded." },
-    { "text": "I couldn't lift her." },
-    { "text": "The smoke came down low, over the rug." },
-    { "text": "Over Wren.", "gap": 0.35 },
-    { "text": "A bang on the door. Two paramedics." },
-    { "text": "\"Fire's in the kitchen,\" one said. \"We need to move you.\"" },
-    { "text": "One knelt down and reached for Wren." },
-    { "text": "\"Don't carry her!\" I shouted." },
-    { "text": "\"She's a baby,\" he said." },
-    { "text": "\"Anything carried out today doesn't come back.\"" },
-    { "text": "\"She's right,\" Mum said from the floor." },
-    { "text": "\"The smoke will get her first,\" he said." },
-    { "text": "\"Not if she walks,\" I said." },
-    { "text": "He said, \"She's ten months old.\"" },
-    { "text": "\"She can do it. Mum, I need the ramp.\"" },
-    { "text": "The paramedic looked at the wall, then at Mum." },
-    { "text": "\"Hook it on the step,\" Mum said. \"I'll roll.\"" },
-    { "text": "We hooked the ramp onto the step." },
-    { "text": "Mum rolled herself to the door." },
-    { "text": "\"Wheels are not carried,\" I said." },
-    { "text": "The paramedic let go. She rolled down by herself." },
-    { "text": "Then I put Wren on her feet in the doorway." },
-    { "text": "\"Come on, Wren. Hold my fingers.\"" },
-    { "text": "Behind us, the smoke pushed forward." },
-    { "text": "I let go.", "gap": 0.4 },
-    { "text": "She wobbled.", "gap": 0.3 },
-    { "text": "One foot. Then the other." },
-    { "text": "She stepped over the step on her own two feet." },
-    { "text": "The clock on the wall said 11:59." },
-    { "text": "The firemen put the kitchen out. They found our bin in the bathroom, by the way." },
-    { "text": "Now the ramp is bolted to our step." },
-    { "text": "Wren walks everywhere. She's showing off." },
-    { "text": "And on New Year's Day, Mum rolls out first." },
-    { "text": "In this town, anything you carry out is gone for good." },
-    { "text": "So we don't carry anything anymore.", "gap": 0.45 }
+    {
+      "text": "In this town, whatever reason you write on a note from home comes true."
+    },
+    {
+      "text": "The school believes it. So does your body."
+    },
+    {
+      "text": "Write \"bad cold\", and you get the cold before the register."
+    },
+    {
+      "text": "Write \"dodgy knee\", and you get the limp before the bell."
+    },
+    {
+      "text": "But a note only works with a parent's signature.",
+      "gap": 0.3
+    },
+    {
+      "text": "Sign it, and any reason becomes a note from home."
+    },
+    {
+      "text": "It stays true until the hand that signed it writes another one."
+    },
+    {
+      "text": "That's the rule.",
+      "gap": 0.3
+    },
+    {
+      "text": "Danny in my maths class wrote \"dentist appointment\" in October."
+    },
+    {
+      "text": "His jaw locked open at the first bell."
+    },
+    {
+      "text": "He's been in that waiting room every Tuesday since."
+    },
+    {
+      "text": "His teeth are perfect. He still has to go."
+    },
+    {
+      "text": "The head teacher keeps a 1987 note pinned to her door."
+    },
+    {
+      "text": "\"Please excuse the whole school. Snow day.\"",
+      "gap": 0.3
+    },
+    {
+      "text": "It still works. In June, every kid in town got a snow day."
+    },
+    {
+      "text": "The caretaker shovelled it in his shorts."
+    },
+    {
+      "text": "Then there was Callum's note. Year Ten.",
+      "gap": 0.3
+    },
+    {
+      "text": "\"Please excuse Callum, his mum's in hospital.\""
+    },
+    {
+      "text": "He only wanted to miss a maths test."
+    },
+    {
+      "text": "At ten past ten, an ambulance pulled up at the canteen."
+    },
+    {
+      "text": "Callum's mum runs the canteen."
+    },
+    {
+      "text": "She's fine. Callum still had to sit the test."
+    },
+    {
+      "text": "But me?",
+      "gap": 0.35
+    },
+    {
+      "text": "I'm Tess. I'm twelve. Year Seven."
+    },
+    {
+      "text": "Mum's a nurse. She works nights."
+    },
+    {
+      "text": "She's never here when I leave."
+    },
+    {
+      "text": "So on Sundays she signs ten blank notes."
+    },
+    {
+      "text": "She leaves them on the fridge under the magnet."
+    },
+    {
+      "text": "\"Just fill in the reason, love.\"",
+      "gap": 0.3
+    },
+    {
+      "text": "An old yellowed note sits at the bottom."
+    },
+    {
+      "text": "It says: \"Please excuse ______ for Rule 13.\" The name is scribbled out.",
+      "gap": 0.3
+    },
+    {
+      "text": "I've never asked."
+    },
+    {
+      "text": "And Wren? Wren is my sister.",
+      "gap": 0.3
+    },
+    {
+      "text": "Ten months old. One tooth. She laughs at the ceiling light."
+    },
+    {
+      "text": "I'm not a bad kid.",
+      "gap": 0.3
+    },
+    {
+      "text": "I'm just a kid who doesn't revise."
+    },
+    {
+      "text": "My first note was for cross-country. \"Tess has a bad knee.\""
+    },
+    {
+      "text": "I sat in the hall while my class ran in the rain."
+    },
+    {
+      "text": "My knee ached all day."
+    },
+    {
+      "text": "In November I wrote \"Tess has a sore throat\"."
+    },
+    {
+      "text": "The school believed it. So did my throat."
+    },
+    {
+      "text": "I croaked for a week. \"You've gone quiet,\" said Mum."
+    },
+    {
+      "text": "\"Just a sore throat,\" I said. She didn't ask."
+    },
+    {
+      "text": "On Friday, we had a maths test.",
+      "gap": 0.3
+    },
+    {
+      "text": "I had not revised. Not one line."
+    },
+    {
+      "text": "I stood at the fridge with a pen."
+    },
+    {
+      "text": "I wrote: \"Please excuse Tess from the maths test at ten thirty.\""
+    },
+    {
+      "text": "Then: \"Wren has a bad cough and kept Tess awake all night.\""
+    },
+    {
+      "text": "I handed it in. The secretary stamped it and smiled."
+    },
+    {
+      "text": "\"Off you go, Tess. Look after that little sister.\""
+    },
+    {
+      "text": "At ten thirty-two, my phone buzzed.",
+      "gap": 0.35
+    },
+    {
+      "text": "A voice note from Mum. Behind her voice, a cough."
+    },
+    {
+      "text": "Small and rough. Going on, and on."
+    },
+    {
+      "text": "\"Tess.\" Mum sounded frightened. \"Wren hasn't stopped since ten.\""
+    },
+    {
+      "text": "\"It sounds like it's coming from the bottom of a note.\""
+    },
+    {
+      "text": "I went cold.",
+      "gap": 0.35
+    },
+    {
+      "text": "The school believed the note."
+    },
+    {
+      "text": "So did Wren's body."
+    },
+    {
+      "text": "I got home by ten past twelve."
+    },
+    {
+      "text": "Wren was coughing into Mum's shoulder."
+    },
+    {
+      "text": "Mum listened to her chest with her stethoscope."
+    },
+    {
+      "text": "\"Nothing in her chest,\" she said. \"It's a note cough.\""
+    },
+    {
+      "text": "Then she looked at me. \"What did you write?\""
+    },
+    {
+      "text": "I told her. Every word."
+    },
+    {
+      "text": "Mum shut her eyes. \"I signed it. You wrote the reason.\""
+    },
+    {
+      "text": "\"Can I write that she's better?\""
+    },
+    {
+      "text": "\"No.\" Mum shook her head. \"It has to be the hand that signed it.\""
+    },
+    {
+      "text": "\"Then write it!\""
+    },
+    {
+      "text": "Mum looked at the clock. Then at Wren."
+    },
+    {
+      "text": "\"The office box. Before the caretaker locks the gate.\""
+    },
+    {
+      "text": "At eight that night, we stood at the school gate.",
+      "gap": 0.3
+    },
+    {
+      "text": "The office light was still on."
+    },
+    {
+      "text": "Under the brass hatch, the sign read NOTES FROM HOME."
+    },
+    {
+      "text": "Mum wrote on her knee, Wren on her hip."
+    },
+    {
+      "text": "Wren coughed at every line. I read it upside down."
+    },
+    {
+      "text": "\"Wren has finished coughing. She will sleep tonight.\""
+    },
+    {
+      "text": "\"And Tess will sit her maths test on Monday.\""
+    },
+    {
+      "text": "Mum posted it through the brass slot."
+    },
+    {
+      "text": "Ping. Wren stopped.",
+      "gap": 0.3
+    },
+    {
+      "text": "Mid-cough. Just stopped."
+    },
+    {
+      "text": "She looked at the ceiling light. And laughed."
+    },
+    {
+      "text": "\"Monday?\" I said. \"The test was Friday.\"",
+      "gap": 0.3
+    },
+    {
+      "text": "\"Then you'd better revise,\" said Mum."
+    },
+    {
+      "text": "I did. I got a C. Wren hasn't coughed since.",
+      "gap": 0.4
+    },
+    {
+      "text": "In this town, whatever reason you write on a note from home comes true."
+    },
+    {
+      "text": "So Mum writes the reasons now."
+    },
+    {
+      "text": "I'm only allowed to write the date.",
+      "gap": 0.45
+    }
   ]
 }

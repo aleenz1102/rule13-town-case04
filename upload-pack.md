@@ -1,62 +1,64 @@
-# Upload pack - The Rule Files — Case 02
+# Upload pack - The Rule Files — Case 03
 
 **Status:** READY (package valid) - owner go required before publishing  
-**Episode:** `case-02-new-year-carryout` · **Generated:** 2026-12-29T01:07:09  
-**Cover:** `cover.png` · **Video:** `renders/case-02-new-year-carryout.mp4`
+**Episode:** `case-03-home-note-true` · **Generated:** 2026-12-29T15:45:17  
+**Cover:** not built yet (concept below) · **Video:** `renders/case-03-home-note-true.mp4`
 
 ## Title
 
-**In This Town, New Year's Day Takes Your Trash**
+**In This Town, Every Note From Home Comes True**
 
 _45 characters._
 
 ## Cover
 
-- **Cover text:** `DON'T CARRY HER`
-- **Concept:** One giant panic face + one prop: Tess (12, dark ponytail, mustard-yellow raincoat) turning back in a smoke-filled hallway, eyes wide, mouth open. Behind her, in the open front doorway, tiny Wren stands on her own two feet in a cream onesie with one red sock, warm sodium-amber porch light cutting through grey smoke; a phone glow reads 11:59 and a thin warning-red rim traces the door frame. Heavy bone-white ALL-CAPS 'DON'T CARRY HER' across the top third with DON'T in warning red; tiny RULE 13 TOWN lockup and a RULE 02 plaque in the bottom corner. No collage, readable at 120 px.
-- **Source frame:** Built by tools/make_cover.py from review/_qa/cov/t132.30.jpg (S70, full-res frame: Tess crying and reaching, Wren on her own feet in the open doorway, warm amber smoke, '2' plaque; burned captions cropped out). Outputs cover.png 1280x720 and cover-vertical.png 1080x1920.
-- **Cover file:** `cover.png`
-- Check at 120 px wide; badge `RULE 13 TOWN` + case plaque (`RULE 02`).
+- **Cover text:** `I WROTE HER COUGH`
+- **Concept:** One giant panic face + one prop: Tess (12, dark ponytail, mustard-yellow raincoat) at the school office hatch, eyes wide, mouth open, clutching a note with a red-ink signature at the bottom; behind her in the corridor, tiny Wren (cream onesie, one red sock, one tooth) is red-faced mid-cough in Mum's arms, a small cough 'puff' mark at her mouth. A note sheet in the foreground reads 'bad cough' with a stamped SIGNED line. Heavy bone-white ALL-CAPS 'I WROTE HER COUGH' across the top third with COUGH in warning red; tiny RULE 13 TOWN lockup and a RULE 03 plaque in the bottom corner. No collage, readable at 120 px.
+- **Source frame:** To be chosen after render from the office-hatch / Tess-with-note shots in review/_qa/cov and built with tools/make_cover.py (same layout system as Case 02: cover.png 1280x720 + cover-vertical.png 1080x1920, captions cropped out).
+- **Cover file:** _none yet - build it before the video gate_
+- Check at 120 px wide; badge `RULE 13 TOWN` + case plaque (`RULE 03`).
 
 ## Pinned comment (post first, then pin)
 
 ```text
-Be honest — what would you refuse to carry out of your house on New Year's Day? 👇
+Be honest — what would you write on your note from home? 👇
 ```
 
 ## Description
 
 ```text
-In this town, anything you carry out of your house on New Year's Day is gone for good. Anything that leaves on its own wheels or its own two feet stays.
+In this town, whatever reason you write on a note from home comes true. The school believes it, and so does your body.
 
-Mum's chair has to be carried over the front step, so every New Year's Day she stays inside. Then the boiler catches fire at ten to midnight, Dad is out driving his taxi, and a paramedic reaches for ten-month-old Wren.
+But a note only works with a parent's signature. And it stays true until the hand that signed it writes a new one.
 
-💬 Be honest — what would you refuse to carry out of your house on New Year's Day? 👇
+Mum works nights, so on Sundays she signs ten blank notes and leaves them on the fridge. Tess only has to fill in the reason. When a maths test comes and she hasn't revised, she writes one for her baby sister's bad cough, the school accepts it, and at ten thirty-two Wren cannot stop coughing. The only person who can undo a note from home is the person who signed it.
 
-RULE FILES · CASE 02
+💬 Be honest — what would you write on your note from home? 👇
+
+RULE FILES · CASE 03
 Every town has rules. Ours has thirteen. Nobody talks about the thirteenth.
 
-#InThisTown #Rule13Town #robloxstory #storytime #animation #creepystory
+#InThisTown #Rule13Town #robloxstory #storytime #animation #schoolstory
 ```
 
 ## Tags (comma-separated, paste into the Tags field)
 
 ```text
-in this town, rule 13 town, new year rule, new years day, carry out rule, wheelchair story, baby first steps, roblox story, animated story, rule story, storytime animation, roblox horror story, creepy story, new year story, in this town rule
+in this town, rule 13 town, note from home, sick note, school note, fake note from mum, in this town rule, roblox story, animated story, rule story, storytime animation, school story, creepy story, in this town school, rule files
 ```
 
-_241 / 500 characters._
+_229 / 500 characters._
 
 ## Rule line (as spoken in the video)
 
-> On New Year's Day, anything you carry out of your house is gone for good. Anything that leaves on its own wheels or its own two feet stays.
+> Whatever reason you write on a note from home comes true. The school believes it, and so does your body. But a note only works with a parent's signature, and it stays true until the hand that signed it writes a new one.
 
 ## Files
 
-- Script: `D:\animated-videos\projects\rule13itt\episodes\case-02-new-year-carryout\script.json`
-- Package: `D:\animated-videos\projects\rule13itt\episodes\case-02-new-year-carryout\package.json`
-- Video: `D:\animated-videos\projects\rule13itt\episodes\case-02-new-year-carryout\renders\case-02-new-year-carryout.mp4`
-- Cover: `D:\animated-videos\projects\rule13itt\episodes\case-02-new-year-carryout\cover.png`
+- Script: `D:\animated-videos\projects\rule13itt\episodes\case-03-home-note-true\script.json`
+- Package: `D:\animated-videos\projects\rule13itt\episodes\case-03-home-note-true\package.json`
+- Video: `D:\animated-videos\projects\rule13itt\episodes\case-03-home-note-true\renders\case-03-home-note-true.mp4`
+- Cover: _not built_
 
 ## Checks
 
