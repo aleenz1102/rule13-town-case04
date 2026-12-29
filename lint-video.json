@@ -1,0 +1,141 @@
+{
+  "path": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-03-home-note-true\\script.json",
+  "title": "In This Town, Every Note From Home Comes True",
+  "words": 707,
+  "lines": 87,
+  "speech_s": 166.4,
+  "estimated_total_s": 166.9,
+  "wpm": 255.0,
+  "avg_sentence_words": 6.7,
+  "turn_line": 23,
+  "checks": [
+    {
+      "level": "PASS",
+      "code": "title_length",
+      "message": "Title is 45 chars (inside 60)."
+    },
+    {
+      "level": "PASS",
+      "code": "title_series",
+      "message": "Title carries the 'In This Town / World' series phrase."
+    },
+    {
+      "level": "PASS",
+      "code": "title_question",
+      "message": "Title is a statement, not a question."
+    },
+    {
+      "level": "PASS",
+      "code": "rule_open",
+      "message": "Line 1 opens with 'In this town/world...'."
+    },
+    {
+      "level": "PASS",
+      "code": "consequence_by_line3",
+      "message": "Consequence/stake appears in the first 3 lines."
+    },
+    {
+      "level": "PASS",
+      "code": "word_count",
+      "message": "707 spoken words (target 450-780)."
+    },
+    {
+      "level": "PASS",
+      "code": "runtime",
+      "message": "Estimated 167s at 255 WPM (speech 166s). Target 100-180s."
+    },
+    {
+      "level": "PASS",
+      "code": "wpm",
+      "message": "255 WPM is in the top-story range (213-281)."
+    },
+    {
+      "level": "PASS",
+      "code": "examples_before_turn",
+      "message": "Personal turn at line 23/87 (25% in): enough room for examples."
+    },
+    {
+      "level": "PASS",
+      "code": "examples_density",
+      "message": "~3 concrete example cues before the personal turn."
+    },
+    {
+      "level": "PASS",
+      "code": "relationship",
+      "message": "A specific relationship (mom/dad/sibling/best friend/teacher...) appears."
+    },
+    {
+      "level": "PASS",
+      "code": "direct_speech",
+      "message": "Direct speech is present (use it for the monster/buyer/parent beat)."
+    },
+    {
+      "level": "PASS",
+      "code": "named_cast",
+      "message": "Named characters/places found: Behind, Callum, Can, Danny, Friday, Going."
+    },
+    {
+      "level": "PASS",
+      "code": "sentence_length",
+      "message": "Average 6.7 words/sentence (top 11: 6-10)."
+    },
+    {
+      "level": "PASS",
+      "code": "one_word_beats",
+      "message": "7 short beat lines (<=3 words) for pauses/punch."
+    },
+    {
+      "level": "PASS",
+      "code": "rule_echo",
+      "message": "Ending echoes the rule/opening."
+    },
+    {
+      "level": "PASS",
+      "code": "button",
+      "message": "Last line is a short button (7 words): 'I'm only allowed to write the date.'"
+    },
+    {
+      "level": "PASS",
+      "code": "self_insert",
+      "message": "'You/your' appears 10x; the rule can be applied to the viewer."
+    },
+    {
+      "level": "PASS",
+      "code": "question_in_story",
+      "message": "5 question(s) in the narration for rhetorical hooks / voiced lines."
+    },
+    {
+      "level": "PASS",
+      "code": "first_frame",
+      "message": "First frame is visible (luma 148.0)."
+    },
+    {
+      "level": "PASS",
+      "code": "video_duration",
+      "message": "Rendered duration 167.2s."
+    },
+    {
+      "level": "PASS",
+      "code": "aspect",
+      "message": "1080x1920 vertical 9:16."
+    },
+    {
+      "level": "WARN",
+      "code": "fps",
+      "message": "fps 24/1 is not the house 30 fps standard."
+    }
+  ],
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": "24/1",
+    "duration_s": 167.21,
+    "first_frame_luma": 148.0
+  },
+  "summary": {
+    "pass": 22,
+    "warn": 1,
+    "fail": 0
+  },
+  "_rc": 0
+}

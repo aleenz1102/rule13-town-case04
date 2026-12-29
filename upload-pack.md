@@ -1,8 +1,8 @@
 # Upload pack - The Rule Files — Case 03
 
 **Status:** READY (package valid) - owner go required before publishing  
-**Episode:** `case-03-home-note-true` · **Generated:** 2026-12-29T15:45:17  
-**Cover:** not built yet (concept below) · **Video:** `renders/case-03-home-note-true.mp4`
+**Episode:** `case-03-home-note-true` · **Generated:** 2026-12-29T18:18:57  
+**Cover:** `cover.png` · **Video:** `renders/case-03-home-note-true.mp4`
 
 ## Title
 
@@ -14,8 +14,8 @@ _45 characters._
 
 - **Cover text:** `I WROTE HER COUGH`
 - **Concept:** One giant panic face + one prop: Tess (12, dark ponytail, mustard-yellow raincoat) at the school office hatch, eyes wide, mouth open, clutching a note with a red-ink signature at the bottom; behind her in the corridor, tiny Wren (cream onesie, one red sock, one tooth) is red-faced mid-cough in Mum's arms, a small cough 'puff' mark at her mouth. A note sheet in the foreground reads 'bad cough' with a stamped SIGNED line. Heavy bone-white ALL-CAPS 'I WROTE HER COUGH' across the top third with COUGH in warning red; tiny RULE 13 TOWN lockup and a RULE 03 plaque in the bottom corner. No collage, readable at 120 px.
-- **Source frame:** To be chosen after render from the office-hatch / Tess-with-note shots in review/_qa/cov and built with tools/make_cover.py (same layout system as Case 02: cover.png 1280x720 + cover-vertical.png 1080x1920, captions cropped out).
-- **Cover file:** _none yet - build it before the video gate_
+- **Source frame:** Built by tools/make_cover.py from review/_qa/cov/t107.63.jpg (S39, full-res frame: Tess's panic face - wide eyes, wavy mouth - with the school notice board 'ALL NOTES STAMPED HERE' behind; caption rows 1160-1300 cropped out). cover.png 1280x720 + cover-vertical.png 1080x1920, Case 02 layout system.
+- **Cover file:** `cover.png`
 - Check at 120 px wide; badge `RULE 13 TOWN` + case plaque (`RULE 03`).
 
 ## Pinned comment (post first, then pin)
@@ -58,7 +58,7 @@ _229 / 500 characters._
 - Script: `D:\animated-videos\projects\rule13itt\episodes\case-03-home-note-true\script.json`
 - Package: `D:\animated-videos\projects\rule13itt\episodes\case-03-home-note-true\package.json`
 - Video: `D:\animated-videos\projects\rule13itt\episodes\case-03-home-note-true\renders\case-03-home-note-true.mp4`
-- Cover: _not built_
+- Cover: `D:\animated-videos\projects\rule13itt\episodes\case-03-home-note-true\cover.png`
 
 ## Checks
 
