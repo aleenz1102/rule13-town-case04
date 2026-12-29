@@ -260,7 +260,7 @@ if mus and mus != 'none':
     m = music_town() if mus == 'town' else music_bed() if mus == 'bed' else music_tension() if mus == 'tension' else music_bounce() if mus == 'bounce' else None
     if m is None:
         a = load_audio(P / mus)[:N]; m = np.zeros(N); m[:len(a)] = a.mean(1); m /= np.abs(m).max() + 1e-9
-    # --- Rule 13 Town mix v2 (Case 03 onward; Case 01/02 keep their own copies of the old mix) ----------
+    # --- Rule 13 Town mix v3 (Case 03 onward; Case 01/02 keep their own copies of the old mix) ----------
     # Owner spec: the bed plays at 100% in the gaps; while voice plays it sits at 35% of normal
     # (ducked -65% = -9.1 dB), keyed from data/lines.json: ramp down over the 30 ms before each line,
     # hold at 35% through the line, ramp back up over the 150 ms after it ends (100% is back inside the

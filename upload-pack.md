@@ -1,7 +1,7 @@
 # Upload pack - The Rule Files — Case 03
 
 **Status:** READY (package valid) - owner go required before publishing  
-**Episode:** `case-03-home-note-true` · **Generated:** 2026-12-29T18:18:57  
+**Episode:** `case-03-home-note-true` · **Generated:** 2026-12-29T23:55:58  
 **Cover:** `cover.png` · **Video:** `renders/case-03-home-note-true.mp4`
 
 ## Title
@@ -14,7 +14,7 @@ _45 characters._
 
 - **Cover text:** `I WROTE HER COUGH`
 - **Concept:** One giant panic face + one prop: Tess (12, dark ponytail, mustard-yellow raincoat) at the school office hatch, eyes wide, mouth open, clutching a note with a red-ink signature at the bottom; behind her in the corridor, tiny Wren (cream onesie, one red sock, one tooth) is red-faced mid-cough in Mum's arms, a small cough 'puff' mark at her mouth. A note sheet in the foreground reads 'bad cough' with a stamped SIGNED line. Heavy bone-white ALL-CAPS 'I WROTE HER COUGH' across the top third with COUGH in warning red; tiny RULE 13 TOWN lockup and a RULE 03 plaque in the bottom corner. No collage, readable at 120 px.
-- **Source frame:** Built by tools/make_cover.py from review/_qa/cov/t107.63.jpg (S39, full-res frame: Tess's panic face - wide eyes, wavy mouth - with the school notice board 'ALL NOTES STAMPED HERE' behind; caption rows 1160-1300 cropped out). cover.png 1280x720 + cover-vertical.png 1080x1920, Case 02 layout system.
+- **Source frame:** Built by tools/make_cover.py from review/_qa/cov/t107.63.jpg (S39, full-res frame: Tess's panic face - wide eyes, wavy mouth - with the school notice board 'ALL NOTES STAMPED HERE' behind). The crop stops at row 1140; the burned caption sits at rows ~1485-1577 (y 1530) so no caption is in the cover. cover.png 1280x720 + cover-vertical.png 1080x1920, Case 02 layout system.
 - **Cover file:** `cover.png`
 - Check at 120 px wide; badge `RULE 13 TOWN` + case plaque (`RULE 03`).
 

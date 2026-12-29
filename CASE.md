@@ -3,10 +3,10 @@
 - **Slug:** `case-03-home-note-true` · **Case:** 03 · **Episode title:** The Rule Files — Case 03
 - **Lane:** The Rule Files (flagship, vertical 9:16, 2:10–2:50) · **Story lane:** school (school-first wave, owner direction 2026-12-29)
 - **Novelty verdict:** `CLEAR` (2026-12-29) — see `novelty.json`, `..\..\research\novelty-batch-03.json`, `..\..\research\novelty-bare-rule-recheck.json`, `..\..\research\novelty-batch-03-web.md` (script-safe now; publish-safe to 2027-01-12, bare-rule re-run before publishing if later)
-- **Script:** written (87 lines, 707 spoken words; voice `am_liam` ×1.335 = 167.22 s / 2:47 at 255.2 WPM) · **Shots:** `pending` — `src\shots.js` is still the engine example; do not render until it is rewritten
+- **Script:** written (87 lines, 707 spoken words; voice `am_liam` ×1.335 = 167.22 s / 2:47 at 255.2 WPM) · **Shots:** `done` — `src\shots.js` S00–S63 for this story (64 shots)
 - **Lint / package:** 19 pass, 0 warn, 0 fail; package 0 errors, 0 warnings · **Script gate:** PASS (0 fail, 0 warn, 2026-12-29)
 - **Title:** `In This Town, Every Note From Home Comes True` (45 chars) · alt: `In This Town, Whatever You Write on a Note Comes True`
-- **Status:** script-gated (2026-12-29). Voice + timings done (`data\narration.wav`, `data\lines.json`, `data\words.json`); `tools\mix.py` is Rule 13 **mix v2** (voice-keyed duck 0.35, bed −19 dBFS; see `..\..\tools\README.md`). No shots, no cover, no render yet. Awaiting production, then video gate + owner GO.
+- **Status:** **rendered + video-gated (2026-12-29), awaiting owner GO.** FINAL re-render on GitHub Actions run 52579500532 (workflow `render-case03`, branch `case-03-home-note-true`, commit `c67bf1c`): `renders\case-03-home-note-true.mp4`, 167.21 s (2:47), 4,013 frames, 1080x1920, 24 fps CPU profile, H.264 High + AAC LC 48 kHz stereo, 113.1 MB, first-frame luma 148.0, captions bottom-centre y 1530, −14.9 LUFS, TP −0.8 dBTP, 161 cues. Lint 19P/0W/0F, video gate PASS 0F/0W. Cover built (`cover.png`, `cover-vertical.png`). This re-render replaces run 52519936569, whose captions sat at the old engine default y 1230 and whose music bed was sub-bass only.
 
 ## 0. Case file
 
@@ -59,18 +59,18 @@
 ## 4. Production notes
 
 - **Locked look (same as Case 01 v2 / Case 02 v3):** voice `am_liam` ×1.335; captions bottom-centre `CAP.y = 1530`, `subs: false`, `upper: false`; `outro` 0.45 s, `lead` 0.05 s, `gap` 0.24 s; no opening fade (frame 0 luma > 40); natural colour, no glow rings; 1080x1920, 24 fps.
-- **Audio (Rule 13 mix v2, NEW from this case; owner rule 2026-12-29):** `tools\mix.py` = `..\..\tools\mix_v2.py`. Voice-keyed duck from `data\lines.json`: bed 100% in gaps, 35% while a line speaks (−65% = −9.1 dB), 30 ms pre-roll ramp down / 150 ms release; one `musicDips` event at line index 22 (`But me?`: depth 0.6, dur 2.4, lead −0.05) multiplying on top; bed 100% raised +5 dB to `BED_DB = -19.0` (was −24; revert = set `-24.0`). Verified on this episode's narration (see `..\..\tools\README.md`). Case 01/02 stay on the old mix and are not touched.
+- **Audio (Rule 13 mix v3, from this case; owner rule 2026-12-29):** `tools\mix.py` = `..\..\tools\mix_v3.py` = the engine example `tools\mix.py`. Voice-keyed duck from `data\lines.json`: bed 100% in gaps, 35% while a line speaks (−65% = −9.1 dB), 30 ms pre-roll ramp down / 150 ms release; one `musicDips` event at line index 22 (`But me?`: depth 0.6, dur 2.4, lead −0.05) multiplying on top. v3 adds what v2 missed: the bed is normalised to RMS (`BED_DB = -25.0` dBFS RMS at 100%), the `tension` bed carries octave/third harmonics plus an A-minor pad in the 175–520 Hz band (the old 55–131 Hz drone held 92% of the energy and was inaudible on a phone speaker), and the six sub-only cues (heartbeat, thud, stamp, gulp, boing, alarm) get a harmonic layer. Measured: gaps 11% sub / 36% low / 50% mid / 2% hi, gap RMS −24.9 dBFS (v2: 88% sub, −29.7), −14.9 LUFS, TP −0.8 dBTP. Details: `..\..\tools\README.md`. Case 01/02 stay on the old mix and are not touched.
 - **Measured voice (2026-12-29, local Kokoro via the in-this-town bridge: `voice.py` → `words.py` with whisper.cpp turbo `-fa`):** 167.22 s, 87 lines, 707 words → 255.2 WPM over the spoken span; outputs `data\narration.wav` (24 kHz mono), `data\lines.json`, `data\words.json`, `data\words.txt`.
 - **Music dip:** line 22 (`But me?`, 46.81–47.39 s), window 46.76–49.16 s.
-- **Render (not done yet):** GitHub Actions only (same workflow as Case 02, branch `case-03-home-note-true`), software GL `res=0.6`, 24 fps, chunks + concat + `data\mix.wav` AAC 192k. Local frames are QA only.
+- **Render:** GitHub Actions only (`render-case03`, branch `case-03-home-note-true`), software GL `res=0.6`, 24 fps, 14 chunks + concat + `data\mix.wav` AAC 192k. Final run 52579500532 (commit `c67bf1c`); QA frames `review\final\*.jpg`, sheets `review\final-sheet1..4.jpg`. Local frames are QA only.
 
 ## 5. Gates
 
 1. [x] Novelty `CLEAR` recorded in `novelty.json` (2026-12-29; 4 queries incl. bare-rule re-run; re-check before publishing if after 2027-01-12).
 2. [x] `rule13.py gate <episode> --stage script` → PASS (0F/0W, 2026-12-29; `gate-script.json`), lint 19P/0W/0F, pack 0E/0W.
-3. [ ] Production: rewrite `src\shots.js` for this story, set `status.json` `shots: done`; build cover from a rendered frame.
-4. [ ] Video gate `gate --stage video --video <mp4>` + contact-sheet and cover review.
-5. [ ] Owner GO → manual upload with `upload-pack.md` → log in `SEASON-01.md` and `analytics\videos.csv`.
+3. [x] Production: `src\shots.js` rewritten for this story, `status.json` `shots: done`; cover built from a rendered frame (S39).
+4. [x] Video gate `gate --stage video --video <mp4>` → PASS 0F/0W (`gate-video.json`); contact sheets and cover reviewed.
+5. [ ] Owner GO → upload with `upload-pack.md` → log in `SEASON-01.md` and `analytics\videos.csv`.
 
 ## Rule 13 check
 
