@@ -14,6 +14,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 EP = Path(__file__).resolve().parent.parent
 SRC = EP / "review" / "_qa" / "cov" / "t107.63.jpg"
+if not SRC.exists():
+    SRC = EP / "tools" / "_coversrc.jpg"  # committed copy of the same frame
 FONTS = EP / "fonts"
 BLACK = FONTS / "Inter-Black.otf"
 XBOLD = FONTS / "Inter-ExtraBold.otf"
