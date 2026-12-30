@@ -1,0 +1,141 @@
+{
+  "path": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-04-canteen-tab\\script.json",
+  "title": "In This Town, The Canteen Bills Your House",
+  "words": 628,
+  "lines": 85,
+  "speech_s": 147.8,
+  "estimated_total_s": 148.3,
+  "wpm": 255.0,
+  "avg_sentence_words": 5.4,
+  "turn_line": 19,
+  "checks": [
+    {
+      "level": "PASS",
+      "code": "title_length",
+      "message": "Title is 42 chars (inside 60)."
+    },
+    {
+      "level": "PASS",
+      "code": "title_series",
+      "message": "Title carries the 'In This Town / World' series phrase."
+    },
+    {
+      "level": "PASS",
+      "code": "title_question",
+      "message": "Title is a statement, not a question."
+    },
+    {
+      "level": "PASS",
+      "code": "rule_open",
+      "message": "Line 1 opens with 'In this town/world...'."
+    },
+    {
+      "level": "PASS",
+      "code": "consequence_by_line3",
+      "message": "Consequence/stake appears in the first 3 lines."
+    },
+    {
+      "level": "PASS",
+      "code": "word_count",
+      "message": "628 spoken words (target 450-780)."
+    },
+    {
+      "level": "PASS",
+      "code": "runtime",
+      "message": "Estimated 148s at 255 WPM (speech 148s). Target 100-180s."
+    },
+    {
+      "level": "PASS",
+      "code": "wpm",
+      "message": "255 WPM is in the top-story range (213-281)."
+    },
+    {
+      "level": "PASS",
+      "code": "examples_before_turn",
+      "message": "Personal turn at line 19/85 (21% in): enough room for examples."
+    },
+    {
+      "level": "PASS",
+      "code": "examples_density",
+      "message": "~3 concrete example cues before the personal turn."
+    },
+    {
+      "level": "PASS",
+      "code": "relationship",
+      "message": "A specific relationship (mom/dad/sibling/best friend/teacher...) appears."
+    },
+    {
+      "level": "PASS",
+      "code": "direct_speech",
+      "message": "Direct speech is present (use it for the monster/buyer/parent beat)."
+    },
+    {
+      "level": "PASS",
+      "code": "named_cast",
+      "message": "Named characters/places found: All, Back, Bea, Better, Clara, Cold."
+    },
+    {
+      "level": "PASS",
+      "code": "sentence_length",
+      "message": "Average 5.4 words/sentence (top 11: 6-10)."
+    },
+    {
+      "level": "PASS",
+      "code": "one_word_beats",
+      "message": "4 short beat lines (<=3 words) for pauses/punch."
+    },
+    {
+      "level": "PASS",
+      "code": "rule_echo",
+      "message": "Ending echoes the rule/opening."
+    },
+    {
+      "level": "PASS",
+      "code": "button",
+      "message": "Last line is a short button (5 words): 'So nobody leaves anything anymore.'"
+    },
+    {
+      "level": "PASS",
+      "code": "self_insert",
+      "message": "'You/your' appears 6x; the rule can be applied to the viewer."
+    },
+    {
+      "level": "PASS",
+      "code": "question_in_story",
+      "message": "4 question(s) in the narration for rhetorical hooks / voiced lines."
+    },
+    {
+      "level": "PASS",
+      "code": "first_frame",
+      "message": "First frame is visible (luma 110.5)."
+    },
+    {
+      "level": "PASS",
+      "code": "video_duration",
+      "message": "Rendered duration 151.4s."
+    },
+    {
+      "level": "PASS",
+      "code": "aspect",
+      "message": "1080x1920 vertical 9:16."
+    },
+    {
+      "level": "WARN",
+      "code": "fps",
+      "message": "fps 24/1 is not the house 30 fps standard."
+    }
+  ],
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": "24/1",
+    "duration_s": 151.42,
+    "first_frame_luma": 110.5
+  },
+  "summary": {
+    "pass": 22,
+    "warn": 1,
+    "fail": 0
+  },
+  "_rc": 0
+}

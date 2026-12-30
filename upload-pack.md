@@ -1,8 +1,8 @@
 # Upload pack - The Rule Files — Case 04
 
 **Status:** READY (package valid) - owner go required before publishing  
-**Episode:** `case-04-canteen-tab` · **Generated:** 2026-12-30T10:10:49  
-**Cover:** not built yet (concept below) · **Video:** `renders/case-04-canteen-tab.mp4`
+**Episode:** `case-04-canteen-tab` · **Generated:** 2026-12-31T03:16:46  
+**Cover:** `cover.png` · **Video:** `renders/case-04-canteen-tab.mp4`
 
 ## Title
 
@@ -13,9 +13,9 @@ _42 characters._
 ## Cover
 
 - **Cover text:** `THE DOOR IS GONE`
-- **Concept:** One giant panic face + one prop: Bea (11, Year Seven, dark bob with a clip, bottle-green school jumper, tie loose) at the end of her street, eyes wide, mouth open, school bag slipping off one shoulder; behind her, her house with its front door missing - an open doorway into a dark hall with the stairs just visible, loose bricks at the foot of the kitchen window. Heavy bone-white ALL-CAPS 'THE DOOR IS GONE' across the top third with GONE in warning red; tiny RULE 13 TOWN lockup and a CASE 04 plaque in the bottom corner. No collage, readable at 120 px.
-- **Source frame:** To be built after render from a full-res S-range frame at the doorway (Bea in front of the missing door), with tools/make_cover.py in the Case 02/03 layout system; captions crop out.
-- **Cover file:** _none yet - build it before the video gate_
+- **Concept:** The brick front of Bea's house with the front door gone: one open rectangle of warm hallway with the stairs climbing behind it; left dark panel with heavy bone-white ALL-CAPS 'THE DOOR IS GONE' (GONE in warning red), RULE 13 TOWN lockup, amber strapline 'THE CANTEEN BILLS YOUR HOUSE' and a CASE 04 plaque. No collage, readable at 120 px.
+- **Source frame:** Built by tools/make_cover.py from review/_qa/cov/t70.20.jpg (S36, full-res frame: Bea's house with the front door gone - bare open doorway, warm hall, stairs behind; the crop stops at row 1280; the burned caption sits at rows ~1485-1577 (y 1530) so no caption is in the cover). cover.png 1280x720 + cover-vertical.png 1080x1920, Case 02/03 layout system.
+- **Cover file:** `cover.png`
 - Check at 120 px wide; badge `RULE 13 TOWN` + case plaque (`RULE 04`).
 
 ## Pinned comment (post first, then pin)
@@ -58,7 +58,7 @@ _231 / 500 characters._
 - Script: `D:\animated-videos\projects\rule13itt\episodes\case-04-canteen-tab\script.json`
 - Package: `D:\animated-videos\projects\rule13itt\episodes\case-04-canteen-tab\package.json`
 - Video: `D:\animated-videos\projects\rule13itt\episodes\case-04-canteen-tab\renders\case-04-canteen-tab.mp4`
-- Cover: _not built_
+- Cover: `D:\animated-videos\projects\rule13itt\episodes\case-04-canteen-tab\cover.png`
 
 ## Checks
 

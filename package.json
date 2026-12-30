@@ -6,8 +6,8 @@
   "title_alternative": "In This Town, Unpaid Lunch Comes Off Your House",
   "cover_text": "THE DOOR IS GONE",
   "cover_concept": "The brick front of Bea's house with the front door gone: one open rectangle of warm hallway with the stairs climbing behind it; left dark panel with heavy bone-white ALL-CAPS 'THE DOOR IS GONE' (GONE in warning red), RULE 13 TOWN lockup, amber strapline 'THE CANTEEN BILLS YOUR HOUSE' and a CASE 04 plaque. No collage, readable at 120 px.",
-  "cover_frame": "Full-res render frame of S36 (house with the front door gone, ~70.2 s), built with tools/make_cover.py (Case 02/03 layout); captions crop out.",
-  "cover_file": "cover.png (1280x720); cover-vertical.png (1080x1920)",
+  "cover_frame": "Built by tools/make_cover.py from review/_qa/cov/t70.20.jpg (S36, full-res frame: Bea's house with the front door gone - bare open doorway, warm hall, stairs behind; the crop stops at row 1280; the burned caption sits at rows ~1485-1577 (y 1530) so no caption is in the cover). cover.png 1280x720 + cover-vertical.png 1080x1920, Case 02/03 layout system.",
+  "cover_file": "cover.png",
   "rule": "In this town, the school canteen doesn't take money. Whatever you can't pay for, it takes off your house at home time.",
   "hook": "Bea's little brother Ollie leaves his whole lunch every day. On Friday the dinner lady points her chalk at five rows under his name - and by quarter past three the front door of Bea's house is gone.",
   "pinned_comment": "What would be missing from your house tonight? 👇",
@@ -37,6 +37,6 @@
     "in this town school",
     "rule files"
   ],
-  "status": "rendering",
+  "status": "ready",
   "video_file": "renders/case-04-canteen-tab.mp4"
 }

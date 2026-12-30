@@ -3,10 +3,10 @@
 - **Slug:** `case-04-canteen-tab` · **Case:** 04 · **Episode title:** The Rule Files — Case 04
 - **Lane:** The Rule Files (flagship, vertical 9:16, 2:10–2:50) · **Story lane:** school (second school episode after Case 03)
 - **Novelty verdict:** `CLEAR` (2026-12-29) — see `novelty.json`, `..\..\research\novelty-batch-03.json`, `..\..\research\novelty-bare-rule-recheck.json`, `..\..\research\novelty-batch-03-web.md` (script-safe now; publish-safe to 2027-01-12, bare-rule re-run before publishing if later)
-- **Script:** written (85 lines, 628 spoken words; voice `am_liam` ×1.335 = 151.41 s / 2:31 at 250.1 WPM; "But me?" at line 19, 33.88 s) · **Shots:** `pending` — `src\shots.js` is still the engine example; do not render until it is rewritten
+- **Script:** written (85 lines, 628 spoken words; voice `am_liam` ×1.335 = 151.41 s / 2:31 at 250.1 WPM; "But me?" at line 19, 33.88 s) · **Shots:** `done` — `src\shots.js` rewritten for Case 04 (83 shots, 11 sets, 2026-12-30; `capture.mjs check` CHECK OK, 0 errors across 606 drawn frames)
 - **Lint / package:** 19 pass, 0 warn, 0 fail; package 0 errors, 0 warnings · **Script gate:** PASS (0 fail, 0 warn, 2026-12-30)
 - **Title:** `In This Town, The Canteen Bills Your House` (42 chars) · alt: `In This Town, Unpaid Lunch Comes Off Your House`
-- **Status:** script-gated (2026-12-30). Voice + timings done (`data\narration.wav` 151.41 s, `data\lines.json`, `data\words.json` 628 words); carries the engine fixes from 2026-12-29: captions `CAP.y = 1530` (bottom-centre), `tools\mix.py` = Rule 13 **mix v3**, `subs: false`. Shots next, then GitHub Actions render + video gate + owner GO.
+- **Status:** **rendered + video-gated (2026-12-31) — awaiting owner GO.** Voice + timings done (`data\narration.wav` 151.41 s, `data\lines.json`, `data\words.json` 628 words). Shots, cues (197), mix v3, GitHub Actions render, cover and the video gate are done — see §6.
 
 ## 0. Case file
 
@@ -25,7 +25,7 @@
 
 - **Title:** `In This Town, The Canteen Bills Your House` (42 chars, inside mobile). Statement, no "Rule 04", not a question.
 - **Cover text:** `THE DOOR IS GONE` (4 words, differs from the title)
-- **Cover concept:** Bea (11, dark bob with a clip, bottle-green school jumper) at the end of her street, panic face, school bag slipping off one shoulder; behind her the house with its front door missing — an open doorway into a dark hall with the stairs just visible, loose bricks under the kitchen window. Bone-white ALL-CAPS `THE DOOR IS GONE` (GONE in warning red), `RULE 13 TOWN` lockup, `CASE 04` plaque. Build after render from a full-res doorway frame (`tools\make_cover.py`, `cover.png` 1280x720 + `cover-vertical.png` 1080x1920); check at 120 px.
+- **Cover (built 2026-12-31, `tools\make_cover.py`):** the brick front of Bea's house with the front door gone — one open rectangle of warm hallway, the stairs climbing behind it; left dark panel with bone-white ALL-CAPS `THE DOOR IS GONE` (`GONE` in warning red), `RULE 13 TOWN` lockup, amber strapline `THE CANTEEN BILLS YOUR HOUSE`, `CASE 04` plaque. Source frame: full-res S36 (`review\_qa\cov\t70.20.jpg`, committed copy `tools\_coversrc.jpg`), crop stops at row 1280 above the caption band. Files: `cover.png` (1280x720) + `cover-vertical.png` (1080x1920); QA slices `review\_qa\_qa-cover-120.png`, `_qa-cover-320.jpg`, `_qa-cover-v-270.jpg`.
 - **Pinned comment:** `What would be missing from your house tonight? 👇`
 - **Tags:** 15 phrases, 231 chars (see `package.json`).
 - **Description:** rule + mechanic + examples + hook + question + `RULE FILES · CASE 04` + hashtags (see `package.json` / `upload-pack.md`).
@@ -61,15 +61,26 @@
 - **Audio (Rule 13 mix v3, engine default):** `tools\mix.py` = engine `example\tools\mix.py` = `..\..\tools\mix_v3.py`. Line-keyed duck from `data\lines.json`: bed 100% in gaps, 35% while a line speaks, 30 ms pre-roll / 150 ms release; one `musicDips` event at line index 18 (`But me?`, 33.88 s; depth 0.6, dur 2.4, lead −0.05) multiplying on top; bed RMS-normalised at `BED_DB = -25.0` dBFS RMS; harmonic tension bed; harmonic layer on the six sub-only cues. See `..\..\tools\README.md`.
 - **Measured voice (2026-12-30, local Kokoro via the in-this-town bridge: `voice.py` → `words.py` with whisper.cpp turbo `-fa`):** 151.41 s, 85 lines, 628 words, 250.1 WPM over the spoken span (150.67 s); outputs `data\narration.wav` (24 kHz mono), `data\lines.json`, `data\words.json` (628 words; whisper heard 626), `data\words.txt`.
 - **Music dip:** line 18 (`But me?`, 33.88–34.47 s), window 33.83–36.23 s.
-- **Render (not started):** GitHub Actions only (14 chunks + join with `data\mix.wav`), software GL `res=0.6`, 24 fps. Local frames are QA only.
+- **Render (done 2026-12-31):** GitHub Actions only (13 chunks of 12 s + join with `data\mix.wav`), software GL `res=0.6`, 24 fps. Repo `https://github.com/aleenz1102/rule13-town-case04` (public; created after the owner deleted the old `nusrath2404-sys/rule13-town-case01`; Actions on `nusrath2404-sys` stayed queued), branch `case-04-canteen-tab`, commit `c3af462`, workflow `render-case04`, run **52836030712** → success (~10 min). Local frames are QA only.
 
 ## 5. Gates
 
 1. [x] Novelty `CLEAR` recorded in `novelty.json` (2026-12-29; 3 queries + bare-rule re-run; re-check before publishing if after 2027-01-12).
 2. [x] `rule13.py gate case-04-canteen-tab --stage script` → PASS (0F/0W, 2026-12-30; `gate-script.json`), lint 19P/0W/0F, pack 0E/0W.
-3. [ ] Production: rewrite `src\shots.js` for this story, set `status.json` `shots: done`; build cover from a rendered frame.
-4. [ ] Video gate `gate --stage video --video <mp4>` + contact-sheet and cover review.
+3. [x] Production: `src\shots.js` rewritten (83 shots, 11 sets; QA pass on 1080x1920 frames, 2 framing fix rounds; `capture.mjs check` CHECK OK), `status.json` `shots: done`; cover built from the S36 render frame (see §6).
+4. [x] Video gate `rule13.py gate case-04-canteen-tab --stage video --video renders\case-04-canteen-tab.mp4` → **PASS (0 fail, 0 warn, 14 pass)**, `gate-video.json`, `lint-video.json`; contact sheets + cover reviewed.
 5. [ ] Owner GO → upload with `upload-pack.md` → log in `SEASON-01.md` and `analytics\videos.csv`.
+
+## 6. Render + QA log (2026-12-31)
+
+- **Final file:** `renders\case-04-canteen-tab.mp4` — 151.42 s (2:31), 3,634 frames, 1080x1920 24 fps, H.264 High (yuvj420p) + AAC LC 48 kHz stereo, 6.11 Mbps, 115.7 MB (artifact `final-mp4`, run 52836030712, 13/13 chunks + join success).
+- **Loudness / audio:** −14.9 LUFS integrated, true peak −1.0 dBFS; decoded MP4 audio vs `data\mix.wav` correlation 0.9996; gap RMS median −24.9 dBFS (min −31.7, max −18.2 over 84 gaps — the max is the gap inside the `musicDips` window), mid-line RMS median −17.1 dBFS (85 lines). Mix v3 confirmed in the final file: bed 100% in gaps, 35% under voice.
+- **Frames:** first-frame luma 111 (not black); shot-midpoint luma 48–155 (all 83 shots); captions bottom-centre band y 1380–1700 on 83/84 sampled frames, only 3/84 in y 1050–1360 (in-world headings like `OLLIE`), so `CAP.y = 1530` held through the render.
+- **Shot list (`src\shots.js`, 83 shots, 11 sets):** canteen day (`CANT`) + evening (`CANTE`), Bea's house day (`HS`) + dusk (`HN`), Clara's roof (`RF`), Clara's hallway (`CLH`), Marcus's one room (`MARC`), school gate (`GATE`), hospital (`HOSP`), kitchen (`KIT`), street day/night (`ST`/`STN`), shrinking house (`SHRINK`), flat debt wall (`WL`). Reuses `props13.js` builders (makeHall, makeFrontDoor, makeFridge, makeWallClock, textPanel, paperTex, blk …).
+- **QA rounds (1080x1920 stills, 2026-12-30):** first sheet flagged framing problems, all fixed and re-checked: till sign `NO MONEY` cropped (S00/S01 reframed), `Rule 13` corner under the caption band (S04–S06 pulled back; wipe now ends on a clean white square), one-chair shot blocked by Marcus (S14 restaged, fov 54, five around the chair readable), toothbrush oversized (S15 rescaled), `TOWN HOSPITAL` sign hidden by a lit window (S19/S42 fov 46/44 + overlapping windows removed), brick scale seams on the house (per-piece texture repeat), S36 door-gone wide blocked by the kids (kids removed → clean facade), reverse close-ups of Bea showed the back of her head (turn 155–158°, camera moved behind the counter), S47 empty canteen reframed on Okafor wiping table 1, S54/S55 hall + 400 plates (crane over the tables; 6 trays per table), S56 tray slide, S59 sausage shot (thumb prop dropped, camera back), S62 stomach/hands, S64–S66 table nine diagonal framing with the `OLLIE` card, S70/S76/S81 white squares sit beside the day labels (MON ■ … FRI ■) with the wall camera pulled back, S74 Ollie alone on the step. Fish pie + peas and chips models rebuilt to read at 360p.
+- **Cues / mix:** `data\cues.json` 197 cues (whoosh 25, pop 44, tock 30, heartbeat 29, steps 17, slide 14, chirp 11, ding 11, …); `tools\mix.py` (engine mix v3) → `data\mix.wav` 151.41 s, 48 kHz stereo.
+- **Gates:** `gate-script.json` PASS (2026-12-30) · `gate-video.json` **PASS 14/0/0** · `lint-video.json` 1080x1920 24 fps 151.42 s luma 110.5 · `lint.json` 19P/0W/0F · `novelty.json` CLEAR 2026-12-29 (publish-safe to 2027-01-12; bare-rule re-run before publishing if later).
+- **Not done:** upload (needs owner GO). Nothing is scheduled or posted for Case 04.
 
 ## Rule 13 check
 
