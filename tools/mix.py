@@ -5,9 +5,9 @@ No samples, no AI audio, no downloads.
 
 Reads data/cues.json (node tools/capture.mjs cues), data/narration.wav if it exists (voice.py or words.py --audio),
 and script.json "music": "bed" (the procedural score, default) · "none" · "audio/your-track.mp3" (your own royalty-free
-track, any format ffmpeg reads). Rule 13 mix v3 (Case 03 onward): the music plays at 100% in the gaps and
-at 35% under each spoken line (line-keyed duck from data/lines.json; see the BED_DB / DUCK_* constants below);
-the tension bed and the sub-only effects carry harmonics so they are audible on phone speakers.
+track, any format ffmpeg reads). Rule 13 mix v3 (Case 03 onward): the music plays at 100% in the gaps and at 35%
+under each spoken line (line-keyed duck from data/lines.json; see BED_DB / DUCK_* below); the tension bed and the
+sub-only effects carry harmonics so they are audible on phone speakers.
 
 Sound rules (STYLE.md): every effect is soft and rounded, nothing above ~5 kHz, no ticks / hats / glitches / beeps.
 Cue types: whoosh slide pop plop gulp boing bubbles sizzle sparkle thud slam tock zip alarm  (+ gain, dur)
@@ -260,7 +260,7 @@ if mus and mus != 'none':
     m = music_town() if mus == 'town' else music_bed() if mus == 'bed' else music_tension() if mus == 'tension' else music_bounce() if mus == 'bounce' else None
     if m is None:
         a = load_audio(P / mus)[:N]; m = np.zeros(N); m[:len(a)] = a.mean(1); m /= np.abs(m).max() + 1e-9
-    # --- Rule 13 Town mix v3 (Case 03 onward; Case 01/02 keep their own copies of the old mix) ----------
+    # --- Rule 13 mix v3 (Case 03 onward; Case 01/02 keep their own copies of the old mix) ----------
     # Owner spec: the bed plays at 100% in the gaps; while voice plays it sits at 35% of normal
     # (ducked -65% = -9.1 dB), keyed from data/lines.json: ramp down over the 30 ms before each line,
     # hold at 35% through the line, ramp back up over the 150 ms after it ends (100% is back inside the
@@ -286,7 +286,7 @@ if mus and mus != 'none':
             g[a:b] = np.minimum(g[a:b], 1.0 - depth)
             if b1 > b: g[b:b1] = np.minimum(g[b:b1], 1.0 - depth * (1.0 - _ramp(b1 - b)))
         m *= g[:, None]
-    for dp in script.get('musicDips') or []:                                   # script.json musicDips: dip the bed at a line (e.g. the shift to the main character)
+    for dp in script.get('musicDips') or []:                                   # script.json musicDips: dip the bed at a line
         t0 = float(ln[int(dp['line'])]['start']) + float(dp.get('lead', 0.0)); dl = float(dp.get('dur', 2.0)); dd = float(dp.get('depth', 0.5))
         e = np.ones(N); a = int(max(0.0, t0) * SR); b = min(N, a + int(dl * SR))
         if b - a > 8: e[a:b] = 1 - dd * np.hanning(b - a)

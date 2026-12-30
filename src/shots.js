@@ -1,13 +1,15 @@
-// RULE 13 TOWN · THE RULE FILES · CASE 03 — "In This Town, Every Note From Home Comes True"
-// Original shot list (original story: Tess, 12, Year Seven; Mum a night nurse; Wren, 10 months; a pre-signed blank, a maths test, a note cough).
-// A shot: { id, at, note, draw(lt, d, t, blit) }. Every shot moves the camera. Times come from the voice:
-// cut(i) = just before line i, Wd('word', i) = when it is said. Palette: school-day cream + ink navy + signature red.
+// RULE 13 TOWN — THE RULE FILES — CASE 04 — "In This Town, The Canteen Bills Your House"
+// Original shot list (original story: Bea, 11, Year Seven; Ollie, 7, her little brother; Mum a night nurse;
+// Clara; Marcus Odey; Mrs. Okafor, the dinner lady). A shot: { id, at, note, draw(lt, d, t, blit) }.
+// Every shot moves the camera. Times come from the voice: cut(i) = just before line i, Wd('word', i) = when it is said.
+// Palette: canteen mint + steel + chalkboard green, house brick + warm hall, night navy for the hospital.
 import * as THREE from 'three';
 import { clamp, lerp, seg, eo, eio, eob, ctx, W, H } from './core/lib.js';
 import { L, Le, Wd, T } from './core/timing.js';
 import { camera } from './core/engine.js';
 import * as TW from './core/town.js';
-import { Blocky, POSE, SKIN } from './core/blocky.js';
+import * as WD from './core/world.js';
+import { Blocky, POSE, SKIN, crowd, randomLook } from './core/blocky.js';
 import { mat, canvasTex } from './core/world.js';
 import * as P from './props13.js';
 
@@ -18,32 +20,12 @@ const talk = (t, on = 1) => (on ? 0.25 + 0.75 * Math.abs(Math.sin(t * 13)) * (0.
 const blink = (t, off = 0) => (((t + off) % 3.2) < 0.12 ? 1 : 0);
 const bio = (t) => blink(t, 0.33);
 const p01 = (t, at, d) => clamp((t - at) / d);
-const mix2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
-const ease = (t, a, b) => eio(clamp(seg(t, a, b)));
+const box = (w, h, d, col, x = 0, y = 0, z = 0, parent = null, r = 0.03) => P.blk(w, h, d, col, x, y, z, parent, r);
 
-// ── the cast (one look each; Tess / Mum / Wren carried from Case 02) ─────────────────────────────
-const LOOK = {
-  tess: { kid: true, skin: SKIN.fair, hair: 'ponytail', hairCol: '#2B1B12', top: 'jacket', shirt: '#E0A62A', shirt2: '#F3EAD8', sleeves: 'long', pants: '#2B3550', shoes: '#C8302E', extra: ['freckles'] },
-  mum: { skin: SKIN.tan, hair: 'bun', hairCol: '#1B1410', top: 'jacket', shirt: '#2F6B4F', shirt2: '#E9DFC8', sleeves: 'long', pants: '#3A3F4A', shoes: '#E8E2D4', extra: ['blush'] },
-  wren: { kid: true, skin: SKIN.fair, hair: 'fringe', hairCol: '#7A5630', top: 'tee', shirt: '#F3E6CC', shirt2: '#E7D6B4', sleeves: 'long', pants: '#EAD9BC', shoes: '#F3E6CC', extra: ['blush'] },
-  danny: { kid: true, skin: SKIN.light, hair: 'short', hairCol: '#3A2A1C', top: 'sweater', shirt: '#3E7CB8', shirt2: '#F3EAD8', sleeves: 'long', pants: '#2B3550', shoes: '#E8E2D4', extra: ['freckles'] },
-  callum: { skin: SKIN.brown, hair: 'spiky', hairCol: '#141414', top: 'hoodie', shirt: '#8E3B3B', shirt2: '#F3EAD8', sleeves: 'long', pants: '#2B3550', shoes: '#1E1E24' },
-  secretary: { skin: SKIN.tan, hair: 'bun', hairCol: '#5A4632', top: 'sweater', shirt: '#C2708A', shirt2: '#F3EAD8', sleeves: 'long', pants: '#3A3F4A', shoes: '#2A1D16', extra: ['glasses'] },
-  head: { skin: SKIN.deep, hair: 'curly', hairCol: '#1E1712', top: 'dress', shirt: '#3A4E8A', shirt2: '#F3EAD8', sleeves: 'long', pants: '#3A4E8A', shoes: '#2A1D16', extra: ['glasses'] },
-  caretaker: { skin: SKIN.light, hair: 'none', hat: 'cap', hatCol: '#2E6FB0', top: 'overalls', shirt: '#E8B21C', shirt2: '#2E5A52', sleeves: 'short', pants: '#2E5A52', shoes: '#2A1D16', extra: ['mustache'] },
-  canteen: { skin: SKIN.fair, hair: 'bun', hairCol: '#7A4A2A', top: 'dress', shirt: '#E06A3A', shirt2: '#FFFFFF', sleeves: 'short', pants: '#E06A3A', shoes: '#E8E2D4', extra: ['blush'] },
-  teacher: { skin: SKIN.brown, hair: 'long', hairCol: '#221712', top: 'dress', shirt: '#2F6B4F', shirt2: '#F3EAD8', sleeves: 'long', pants: '#2F6B4F', shoes: '#2A1D16', extra: ['glasses'] },
-  sam: { kid: true, skin: SKIN.brown, hair: 'curly', hairCol: '#141414', top: 'tee', shirt: '#5AA86A', shirt2: '#F3EAD8', sleeves: 'short', pants: '#2B3550', shoes: '#E8E2D4' },
-  priya: { kid: true, skin: SKIN.tan, hair: 'long', hairCol: '#1B1410', top: 'hoodie', shirt: '#7A5AB8', shirt2: '#F3EAD8', sleeves: 'long', pants: '#2B3550', shoes: '#E8E2D4' },
-  kidA: { kid: true, skin: SKIN.light, hair: 'spiky', hairCol: '#B9763A', top: 'stripes', shirt: '#3FB5B0', shirt2: '#F3EAD8', sleeves: 'short', pants: '#2B3550', shoes: '#E8E2D4' },
-  kidB: { kid: true, skin: SKIN.deep, hair: 'curly', hairCol: '#141414', top: 'tee', shirt: '#E2673A', shirt2: '#F3EAD8', sleeves: 'short', pants: '#2B3550', shoes: '#E8E2D4' },
-  kidC: { kid: true, skin: SKIN.fair, hair: 'ponytail', hairCol: '#D9A440', top: 'hoodie', shirt: '#4A8AD8', shirt2: '#F3EAD8', sleeves: 'long', pants: '#2B3550', shoes: '#E8E2D4' },
-  kidD: { kid: true, skin: SKIN.brown, hair: 'short', hairCol: '#141414', top: 'tee', shirt: '#E8B21C', shirt2: '#F3EAD8', sleeves: 'short', pants: '#2B3550', shoes: '#E8E2D4' },
-  recep: { skin: SKIN.fair, hair: 'short', hairCol: '#B9763A', top: 'uniform', shirt: '#E8F0F2', shirt2: '#3FA7A0', sleeves: 'short', pants: '#E8F0F2', shoes: '#E8E2D4' },
-  granny: { skin: SKIN.fair, hair: 'bun', hairCol: '#C9C4BC', top: 'sweater', shirt: '#8A6AA8', shirt2: '#F3EAD8', sleeves: 'long', pants: '#3A3F4A', shoes: '#2A1D16', extra: ['glasses'] },
-};
+// the six canteen tables: [x, z, table number]; A1 = table 1, A2 = table 9 (where Ollie sat)
+const CTABLES = [[-2.3, -3.4, '1'], [2.3, -3.4, '9'], [-2.3, -0.9, '2'], [2.3, -0.9, '3'], [-2.3, 1.4, '4'], [2.3, 1.4, '5']];
 
-// ── 2D helpers (drawn on the 2D canvas after blit, under the captions) ─────────────────────────────
+// ---- 2D helpers (drawn on the 2D canvas after blit, under the captions) --------------------------------------
 function puffs2D(t, { x = 0.5, y = 0.45, n = 10, a = 1, spread = 0.1, rise = 0.22, col = '240,244,250', seed = 1, seedB = 0 } = {}) {
   if (a <= 0.01) return;
   ctx.save();
@@ -71,26 +53,13 @@ function sparkles2D(t, { x = 0.5, y = 0.4, n = 14, spread = 0.12, a = 1, seed = 
   }
   ctx.restore();
 }
-function snow2D(t, { n = 110, a = 1 } = {}) {
-  if (a <= 0.01) return;
-  ctx.save();
-  for (let i = 0; i < n; i++) {
-    const r1 = P.rnd(i * 2.1 + 3), r2 = P.rnd(i * 5.3 + 7), sp = 0.11 + 0.16 * P.rnd(i * 7.7 + 1);
-    const py = (((t * sp + r2) % 1) * 1.08 - 0.04) * H;
-    const px = (r1 + Math.sin(t * 1.4 + i * 1.7) * 0.018 + (t * 0.012 * (r1 - 0.5))) * W;
-    const rad = (2.2 + 4.8 * P.rnd(i * 9.1 + 2)) * (W / 1080);
-    ctx.fillStyle = `rgba(255,255,255,${(a * (0.55 + 0.4 * P.rnd(i))).toFixed(3)})`;
-    ctx.beginPath(); ctx.arc(px, py, rad, 0, 7); ctx.fill();
-  }
-  ctx.restore();
-}
 function rain2D(t, { x0 = 0.04, y0 = 0.06, x1 = 0.96, y1 = 0.56, n = 80, a = 0.6 } = {}) {
   if (a <= 0.01) return;
   ctx.save(); ctx.beginPath(); ctx.rect(x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H); ctx.clip();
   ctx.strokeStyle = `rgba(214,232,248,${a})`; ctx.lineCap = 'round';
   for (let i = 0; i < n; i++) {
     const r1 = P.rnd(i * 3.1 + 5), r2 = P.rnd(i * 7.3 + 2), sp = 1.5 + 1.2 * P.rnd(i * 1.3 + 9);
-    const ph = (t * sp + r2) % 1, len = (0.04 + 0.07 * P.rnd(i * 5.9 + 4)) * (y1 - y0) * H / H;
+    const ph = (t * sp + r2) % 1, len = 0.04 + 0.07 * P.rnd(i * 5.9 + 4);
     const px = (x0 + r1 * (x1 - x0) + ph * 0.03) * W, py = (y0 + ph * (y1 - y0)) * H;
     ctx.lineWidth = 1.6 + 2.2 * P.rnd(i * 2.7 + 6);
     ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - len * H * 0.28, py + len * H * 1.0); ctx.stroke();
@@ -104,1349 +73,1690 @@ function cold2D(a = 0.6) {
   g.addColorStop(0, 'rgba(150,200,255,0)'); g.addColorStop(0.6, `rgba(120,170,230,${(a * 0.34).toFixed(3)})`); g.addColorStop(1, `rgba(60,100,170,${(a * 0.7).toFixed(3)})`);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
 }
-function ping2D(t, at, { x = 0.62, y = 0.36, col = '255,230,150', a = 1 } = {}) {
-  const k = p01(t, at, 0.9); if (k <= 0 || k >= 1) return;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 3; i++) {
-    const kk = clamp(k * 1.4 - i * 0.16); if (kk <= 0 || kk >= 1) continue;
-    ctx.strokeStyle = `rgba(${col},${((1 - kk) * a).toFixed(3)})`; ctx.lineWidth = 5 * (1 - kk * 0.6);
-    ctx.beginPath(); ctx.arc(x * W, y * H, (30 + 190 * kk) * (W / 1080), 0, 7); ctx.stroke();
-  }
-  ctx.restore();
-}
 function vignette2D(a = 0.3, col = '0,0,0') {
   const g = ctx.createRadialGradient(W / 2, H * 0.46, W * 0.28, W / 2, H * 0.46, W * 0.82);
   g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${a})`);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 }
-function glowRing2D() { /* disabled: the Rule Files look (Case 01 v2) has no glow rings */ }
 function softSun(a = 0.4, x = 0.82, y = 0.1) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const sg = ctx.createRadialGradient(W * x, H * y, 10, W * x, H * y, W * 0.55);
   sg.addColorStop(0, `rgba(255,230,170,${a})`); sg.addColorStop(0.4, `rgba(255,190,100,${(a * 0.3).toFixed(3)})`); sg.addColorStop(1, 'rgba(255,180,90,0)');
   ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H); ctx.restore();
 }
+function glowRing2D() { /* disabled: the Rule Files look has no glow rings */ }
+function dayTicker(t, start, active) {
+  // a small MON..FRI strip at the top (in-world information, kept clear of the bottom caption band)
+  if (t < start) return;
+  const days = ['MON', 'TUE', 'WED', 'THU', 'FRI'], a = clamp((t - start) / 0.25);
+  const step = Math.min(4, Math.floor(clamp((t - start - 0.2) / 1.15) * 5));
+  ctx.save(); ctx.globalAlpha = a;
+  const pw = 880, ph = 96, px = (W - pw) / 2, py = H * 0.085;
+  ctx.fillStyle = 'rgba(14,20,28,0.86)'; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 48); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,197,92,0.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 48); ctx.stroke();
+  ctx.font = '900 46px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  days.forEach((d, i) => {
+    const cx = px + 88 + i * 176;
+    const on = i === step;
+    if (on) { ctx.fillStyle = i === active ? '#FFC25C' : '#F3EAD8'; ctx.beginPath(); ctx.roundRect(cx - 72, py + 14, 144, ph - 28, 34); ctx.fill(); }
+    ctx.fillStyle = on ? '#1A1410' : 'rgba(243,234,216,0.5)'; ctx.fillText(d, cx, py + ph / 2 + 2);
+  });
+  ctx.restore();
+}
+function stars2D(t, a = 0) {
+  if (a <= 0.01) return;
+  ctx.save();
+  for (let i = 0; i < 46; i++) {
+    const x = P.rnd(i * 2.7 + 5) * W, y = P.rnd(i * 4.3 + 1) * H * 0.55;
+    const tw = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7);
+    ctx.fillStyle = `rgba(255,248,214,${(a * (0.4 + 0.6 * tw)).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(x, y, 2 + 2.4 * P.rnd(i * 3.1), 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
 
+// ---- shared textures & props -------------------------------------------------------------------------------
+function brickTex(key, col, rep = [4, 4]) {
+  return canvasTex('c4b' + key + col, 256, 256, (g, Wc, Hc) => {
+    g.fillStyle = col; g.fillRect(0, 0, Wc, Hc);
+    const bh = 32, bw = 64;
+    for (let r = 0; r < 8; r++) {
+      const y = r * bh, off = r % 2 ? bw / 2 : 0;
+      g.fillStyle = `rgba(255,255,255,${(P.rnd(r * 3 + 1) * 0.07).toFixed(3)})`; g.fillRect(0, y, Wc, bh);
+      g.strokeStyle = P.shade(col, 0.74); g.lineWidth = 4;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(Wc, y); g.stroke();
+      for (let x = -off; x < Wc; x += bw) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + bh); g.stroke(); }
+    }
+  }, rep);
+}
+function bm2(key, col, rep) { return mat({ map: brickTex(key, col, rep), roughness: 0.9 }); }
+
+function makeChalk(key, text, { w = 1.2, h = 0.25, fs = 84, col = '#F2EBDC', align = 'center' } = {}) {
+  const Wp = 640, Hp = Math.max(60, Math.round(Wp * h / w));
+  const tex = P.paperTex('ch' + key, { w: Wp, h: Hp, draw: (g, Wc, Hc) => {
+    let f = Math.max(12, Math.round(fs * Hp / 112)); g.font = `900 ${f}px Inter`;
+    while (g.measureText(text).width > Wc * 0.92 && f > 12) { f -= 2; g.font = `900 ${f}px Inter`; }
+    g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = col;
+    const x = align === 'center' ? Wc / 2 : align === 'left' ? 10 : Wc - 10;
+    g.fillText(text, x, Hc / 2 + 3);
+  } });
+  const m = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.92, depthWrite: false });
+  m.emissive = new THREE.Color('#FFFFFF'); m.emissiveMap = tex; m.emissiveIntensity = 0.34;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); mesh.castShadow = false; return mesh;
+}
+function makeWhiteSq(key, size = 0.4, tone = '#F1ECDD') {
+  const tex = P.paperTex('ws' + key, { w: 160, h: 160, draw: (g, Wc, Hc) => {
+    g.fillStyle = tone; g.fillRect(0, 0, Wc, Hc);
+    for (let i = 0; i < 10; i++) { g.fillStyle = `rgba(110,100,84,${(0.03 + P.rnd(i + key.length) * 0.05).toFixed(3)})`; g.beginPath(); g.arc(P.rnd(i * 2.1 + 1) * Wc, P.rnd(i * 3.7 + 2) * Hc, 5 + P.rnd(i) * 14, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(80,74,62,0.24)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, Wc - 3, Hc - 3);
+  } });
+  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 });
+  m.emissive = new THREE.Color('#FFFFFF'); m.emissiveMap = tex; m.emissiveIntensity = 0.2;
+  return new THREE.Mesh(new THREE.PlaneGeometry(size, size), m);
+}
+function makeOldSq(size = 0.78) {
+  const tex = P.paperTex('oldSq4', { w: 640, h: 640, draw: (g, Wc, Hc) => {
+    g.fillStyle = '#EFE6CE'; g.fillRect(0, 0, Wc, Hc);
+    const gr = g.createRadialGradient(Wc * 0.5, Hc * 0.5, Hc * 0.2, Wc * 0.5, Hc * 0.5, Hc * 0.74); gr.addColorStop(0, 'rgba(240,232,210,0)'); gr.addColorStop(1, 'rgba(140,110,50,0.5)');
+    g.fillStyle = gr; g.fillRect(0, 0, Wc, Hc);
+    for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(110,86,40,${(0.03 + P.rnd(i) * 0.06).toFixed(3)})`; g.beginPath(); g.arc(P.rnd(i * 2.3 + 1) * Wc, P.rnd(i * 4.1 + 3) * Hc, 6 + P.rnd(i) * 22, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(112,88,44,0.6)'; g.lineWidth = 7; g.strokeRect(6, 6, Wc - 12, Hc - 12);
+    g.fillStyle = 'rgba(62,58,52,0.86)'; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+    g.save(); g.translate(Wc * 0.955, Hc * 0.93); g.rotate(-0.05); g.font = 'italic 700 96px Caladea, Georgia, serif'; g.fillText('Rule 13', 0, 0); g.restore();
+  } });
+  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 });
+  m.emissive = new THREE.Color('#FFFFFF'); m.emissiveMap = tex; m.emissiveIntensity = 0.24;
+  return new THREE.Mesh(new THREE.PlaneGeometry(size, size), m);
+}
+
+/** the chalkboard behind the till: left column = canteen debts, right column = OLLIE's five rows + the old square */
+function makeDebtWall(prefix) {
+  const g = new THREE.Group();
+  const boardTex = P.paperTex(prefix + 'slate', { w: 1536, h: 864, draw: (gc, Wc, Hc) => {
+    gc.fillStyle = '#233A33'; gc.fillRect(0, 0, Wc, Hc);
+    for (let i = 0; i < 80; i++) { gc.fillStyle = `rgba(255,255,255,${(0.01 + P.rnd(i + prefix.length) * 0.03).toFixed(3)})`; gc.fillRect(P.rnd(i * 2.2) * Wc, P.rnd(i * 5.1) * Hc, 80 + P.rnd(i) * 240, 3 + P.rnd(i * 3) * 7); }
+    gc.strokeStyle = 'rgba(240,235,220,0.09)'; gc.lineWidth = 3;
+    for (let r = 0; r < 8; r++) { const y = Hc * (0.21 + r * 0.1); gc.beginPath(); gc.moveTo(Wc * 0.035, y); gc.lineTo(Wc * 0.965, y); gc.stroke(); }
+    gc.strokeStyle = 'rgba(240,235,220,0.13)'; gc.beginPath(); gc.moveTo(Wc * 0.5, Hc * 0.05); gc.lineTo(Wc * 0.5, Hc * 0.97); gc.stroke();
+  } });
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.6), new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.95 }));
+  board.position.set(0, 2.2, 0); g.add(board);
+  const fr = mat({ color: '#6B4526', roughness: 0.7 });
+  box(6.72, 0.14, 0.14, fr, 0, 4.07, 0.06, g, 0.03); box(6.72, 0.14, 0.14, fr, 0, 0.33, 0.06, g, 0.03);
+  box(0.14, 3.88, 0.14, fr, -3.3, 2.2, 0.06, g, 0.03); box(0.14, 3.88, 0.14, fr, 3.3, 2.2, 0.06, g, 0.03);
+  let n = 0;
+  const ch = (text, x, y, w = 1.5, h = 0.25, fs = 84, col = '#F2EBDC', align = 'center') => { const m = makeChalk(prefix + (n++), text, { w, h, fs, col, align }); m.position.set(x, y, 0.014 + n * 0.0002); g.add(m); return m; };
+  // left column: canteen debts (rowChalk keeps the name + debt planes so a row can be wiped in S04)
+  ch('CANTEEN DEBTS', -1.62, 3.7, 2.7, 0.36, 92, '#F6E9A8');
+  const rows = [['MARCUS ODEY', '30 DAYS'], ['DANNY P.', '2 PUDDINGS'], ['CLARA', '4 CHIPS'], ['J. ABARA', '1 SOUP'], ['S. OKORO', '3 CHIPS'], ['T. BELL', '1 PIE'], ['K. ADEY', '2 LUNCHES'], ['B. LLOYD', '1 MILK']];
+  const rowChalk = [], rowWhite = [];
+  rows.forEach((r, i) => {
+    const y = 3.2 - i * 0.36;
+    const a = ch(r[0], -2.35, y, 1.55, 0.25, 84);
+    const b = ch(r[1], -1.12, y, 1.0, 0.25, 84);
+    rowChalk.push([a, b]);
+    let ws = null;
+    if (i === 1 || i === 3 || i === 4 || i === 5 || i === 6) { ws = makeWhiteSq(prefix + 'lws' + i, 0.3); ws.position.set(-0.33, y, 0.012); g.add(ws); }
+    rowWhite.push(ws);
+  });
+  // right column: OLLIE's week
+  ch('OLLIE', 1.12, 3.52, 1.8, 0.44, 128, '#F6E9A8');
+  const days = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
+  const rowsChalk = [], rowsWhite = [];
+  days.forEach((d, i) => {
+    const y = 3.02 - i * 0.4;
+    const a = ch(d, 0.55, y, 0.52, 0.25, 78);
+    const b = ch('1 LUNCH', 1.42, y, 1.05, 0.25, 84);
+    rowsChalk.push(a, b);
+    const ws = makeWhiteSq(prefix + 'ows' + i, 0.38); ws.position.set(1.42, y, 0.013); g.add(ws); rowsWhite.push(ws);
+  });
+  const old = makeOldSq(0.78); old.position.set(1.25, 0.8, 0.015); g.add(old);
+  return { group: g, rowChalk, rowWhite, rowsChalk, rowsWhite, old };
+}
+function setOllieWhite(wall, n) { // n = how many OLLIE rows are white now (0..5); the day labels always stay visible
+  wall.rowsChalk.forEach((m, i) => { const row = Math.floor(i / 2), isDay = i % 2 === 0; m.visible = isDay || row >= n; });
+  wall.rowsWhite.forEach((m, i) => { m.visible = i < n; });
+}
+
+// ---- trays and plates --------------------------------------------------------------------------------------
+function makeTray(col = '#7A8A94') {
+  const g = new THREE.Group(), dk = P.shade(col, 0.8);
+  box(0.58, 0.035, 0.42, col, 0, 0.018, 0, g, 0.02);
+  box(0.58, 0.05, 0.03, dk, 0, 0.05, -0.195, g, 0.015); box(0.58, 0.05, 0.03, dk, 0, 0.05, 0.195, g, 0.015);
+  box(0.03, 0.05, 0.42, dk, -0.275, 0.05, 0, g, 0.015); box(0.03, 0.05, 0.42, dk, 0.275, 0.05, 0, g, 0.015);
+  return g;
+}
+function ball(r, col, x, y, z, g) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), mat({ color: col, roughness: 0.6 })); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; }
+function makePlateFood(food = 'none') {
+  const g = new THREE.Group();
+  const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.026, 22), mat({ color: '#F4F1E8', roughness: 0.4 })); pl.position.y = 0.013; pl.castShadow = true; pl.receiveShadow = true; g.add(pl);
+  if (food === 'fish') { // fish pie + a scatter of peas along the front of the plate
+    box(0.15, 0.055, 0.11, '#D9B57A', 0, 0.055, -0.01, g, 0.03);
+    box(0.16, 0.03, 0.12, '#C98F4A', 0, 0.095, -0.01, g, 0.02);
+    box(0.09, 0.012, 0.06, '#E8CFA0', 0.0, 0.115, -0.01, g, 0.008);
+    for (let i = 0; i < 10; i++) ball(0.026, i % 4 === 3 ? '#F2C230' : '#4E9A3E', -0.115 + P.rnd(i * 2.1 + 1) * 0.23, 0.045, 0.055 + P.rnd(i * 3.9 + 2) * 0.075, g);
+  } else if (food === 'chips') {
+    for (let i = 0; i < 4; i++) { const c = box(0.03, 0.03, 0.19, '#F2C94A', -0.068 + i * 0.046, 0.05, 0.0, g, 0.012); c.rotation.y = (i - 1.5) * 0.22 + 0.12; c.rotation.x = 0.05; }
+  } else if (food === 'mush') {
+    for (let i = 0; i < 20; i++) ball(0.03, i % 3 ? '#4E9A3E' : '#F2C230', -0.09 + P.rnd(i * 1.7 + 2) * 0.18, 0.045 + P.rnd(i * 2.3 + 3) * 0.035, -0.08 + P.rnd(i * 4.1 + 4) * 0.15, g);
+    const cr = box(0.17, 0.04, 0.09, '#D9A05A', 0.0, 0.042, 0.0, g, 0.02); cr.rotation.y = 0.35;
+    // a mountain of sweetcorn at the back of the plate
+    for (let i = 0; i < 26; i++) { const a = P.rnd(i * 2.9 + 1) * Math.PI * 2, rr = P.rnd(i * 5.3 + 2) * 0.085; ball(0.028, '#F4C63C', -0.04 + Math.cos(a) * rr, 0.06 + (1 - rr / 0.1) * 0.075, -0.045 + Math.sin(a) * rr * 0.7, g); }
+  } else if (food === 'sausage') {
+    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.14, 10), mat({ color: '#B5603A', roughness: 0.6 })); s.rotation.z = Math.PI / 2; s.position.y = 0.05; s.castShadow = true; g.add(s);
+    box(0.08, 0.045, 0.07, '#D9C79A', -0.1, 0.04, 0.05, g, 0.02);
+    for (let i = 0; i < 5; i++) ball(0.026, '#4E9A3E', 0.09 + P.rnd(i * 1.9) * 0.05, 0.042, -0.06 + P.rnd(i * 3.1) * 0.11, g);
+  } else if (food === 'clean') {
+    // an empty plate with a shine
+  }
+  return g;
+}
+function trayWith(food, col = '#7A8A94') { const tr = makeTray(col); const pl = makePlateFood(food); pl.position.set(0.02, 0.03, 0.02); tr.add(pl); return tr; }
+function makeFork(col = '#C9D2D8') {
+  const g = new THREE.Group(); box(0.03, 0.2, 0.025, col, 0, 0, 0, g, 0.012); box(0.075, 0.07, 0.025, col, 0, 0.12, 0, g, 0.012);
+  for (let i = 0; i < 3; i++) box(0.018, 0.06, 0.02, col, -0.028 + i * 0.028, 0.17, 0, g, 0.008);
+  return g;
+}
+function makeChalkStub() { const g = new THREE.Group(); box(0.055, 0.14, 0.055, '#F2EFE0', 0, 0.02, 0, g, 0.025); box(0.055, 0.05, 0.055, '#D6D0BE', 0, 0.1, 0, g, 0.02); return g; }
+
+// ---- the canteen (day and evening share one builder) ---------------------------------------------------------
+function mkCanteen(E2, { key = 'cant', mode = 'day' } = {}) {
+  const day = mode === 'day';
+  const H = P.makeHall(E2, { wall: '#EAE3CF', key: key + 'w', wallKind: 'tile', floor: '#9C764C', ceil: '#F3ECDD', trim: '#2F6B4F', w: 8, depth: 9, h: 3.3,
+    lampCol: day ? '#FFF4E0' : '#FFE0A8', lampI: day ? 34 : 20, hemiSky: '#EAF2FF', hemiGround: '#6A5A44', hemiI: day ? 0.8 : 0.4,
+    dirCol: day ? '#FFF6E6' : '#FFD9A8', dirI: day ? 1.55 : 0.6, dirPos: [2.5, 4.2, 2.0], dirTgt: [0, 1.1, -5], bg: day ? '#0D141A' : '#06090F', amb: 0.28, lampX: 0, lampZ: -3.4 });
+  const sc = H.scene, BACK = H.BACK;
+  // the debt wall behind the till
+  const wall = makeDebtWall(key + 'dw');
+  wall.group.scale.setScalar(0.62); wall.group.position.set(0, 0.34, BACK + 0.12); sc.add(wall.group);
+  setOllieWhite(wall, 0);
+  // clock on the back wall, left of the board
+  const clock = P.makeWallClock(); clock.position.set(-3.3, 2.72, BACK + 0.08); clock.scale.setScalar(0.68); sc.add(clock); clock.userData.set(day ? 12 : 16, day ? 15 : 5);
+  // kitchen hatch and menu board on the right of the board
+  box(1.1, 1.25, 0.08, '#3A2A1E', 3.18, 1.95, BACK + 0.05, sc, 0.03);
+  const kh = P.textPanel(key + 'kitchen', ['KITCHEN'], { w: 1.0, h: 0.9, bg: '#FFD998', fg: '#6A4520', font: '900 92px Inter', emissive: 0.35 }); kh.position.set(3.18, 1.95, BACK + 0.1); sc.add(kh);
+  const menu = P.textPanel(key + 'menu', ['CHIPS · SOUP · PIE', 'JACKETS · PEAS'], { w: 2.0, h: 0.36, bg: '#22315A', fg: '#F2D37A', font: '900 70px Inter' }); menu.position.set(3.05, 2.95, BACK + 0.07); menu.scale.setScalar(0.8); sc.add(menu);
+  // windows on the side walls
+  const winSky = P.paperTex(key + 'winSky', { w: 256, h: 128, draw: (g, Wc, Hc) => {
+    const gr = g.createLinearGradient(0, 0, 0, Hc); gr.addColorStop(0, day ? '#7FB6E8' : '#243A6A'); gr.addColorStop(1, day ? '#DCEBF4' : '#44608E');
+    g.fillStyle = gr; g.fillRect(0, 0, Wc, Hc);
+    g.fillStyle = day ? '#FFFFFF' : '#F6E3A0'; for (let i = 0; i < 5; i++) g.fillRect(20 + i * 50, 14 + (i % 2) * 22, 26, 18);
+  } });
+  const winMat = new THREE.MeshBasicMaterial({ map: winSky }); winMat.toneMapped = false;
+  [[-3.995, Math.PI / 2], [3.995, -Math.PI / 2]].forEach(([x, ry]) => {
+    for (let k = 0; k < 2; k++) {
+      const z = -3.2 - k * 3.4;
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), winMat); w.position.set(x, 1.95, z); w.rotation.y = ry; sc.add(w);
+      box(2.72, 0.08, 0.06, '#F2EFE6', x + (x < 0 ? 0.03 : -0.03), 2.63, z, sc, 0.02); box(0.06, 1.38, 0.08, '#F2EFE6', x + (x < 0 ? 0.03 : -0.03), 1.95, z, sc, 0.02);
+    }
+  });
+  // counter
+  box(7.7, 1.0, 1.0, '#3E7A6A', 0, 0.5, -6.4, sc, 0.04);
+  box(7.78, 0.1, 1.12, '#C9D2D8', 0, 1.05, -6.4, sc, 0.03);
+  box(7.7, 0.12, 0.04, '#2F5E52', 0, 0.09, -5.89, sc, 0.02);
+  for (let i = 0; i < 6; i++) box(0.05, 0.86, 0.04, '#2F5E52', -3.2 + i * 1.28, 0.52, -5.885, sc, 0.02);
+  // till with a NO MONEY sign
+  const till = new THREE.Group(); till.position.set(1.25, 1.1, -6.32); sc.add(till);
+  box(0.72, 0.14, 0.56, '#2F3A46', 0, 0.07, 0, till, 0.04); box(0.62, 0.34, 0.5, '#3E4A58', 0, 0.31, -0.02, till, 0.05);
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) box(0.09, 0.04, 0.08, '#F2EBDC', -0.2 + c * 0.13, 0.17, 0.27, till, 0.02);
+  const tillSign = P.textPanel(key + 'till', ['NO MONEY'], { w: 0.58, h: 0.19, bg: '#FFF3C8', fg: '#B22A20', font: '900 120px Inter', border: '#B22A20', emissive: 0.35 });
+  tillSign.position.set(0, 0.6, 0.22); till.add(tillSign); box(0.04, 0.24, 0.04, '#2F3A46', 0, 0.4, 0.14, till, 0.01);
+  // chip warmer on the left with a hot glow
+  const warm = new THREE.Group(); warm.position.set(-2.4, 1.1, -6.35); sc.add(warm);
+  box(1.4, 0.56, 0.62, '#8E9AA4', 0, 0.28, 0, warm, 0.04);
+  const warmGlass = P.textPanel(key + 'chips', ['CHIPS'], { w: 1.1, h: 0.34, bg: '#FFD870', fg: '#7A4A10', font: '900 120px Inter', emissive: 0.5 }); warmGlass.position.set(0, 0.32, 0.33); warm.add(warmGlass);
+  // tray stack by the till
+  for (let i = 0; i < 5; i++) box(0.52, 0.03, 0.38, '#7A8A94', -3.35, 1.12 + i * 0.032, -6.3, sc, 0.03);
+  // tables and chairs
+  const tbls = [];
+  CTABLES.forEach(([x, z, num]) => {
+    const tb = P.makeTable({ w: 1.75, d: 0.82, h: 0.76, col: '#C99A5A', legCol: '#3E5A54' }); tb.position.set(x, 0, z); sc.add(tb);
+    [[-0.52, -0.62], [0.52, -0.62], [-0.52, 0.62], [0.52, 0.62]].forEach(([dx, dz], ci) => { const ch = P.makeKidChair({ seat: ci % 2 ? '#E06A3A' : '#3E7CB8' }); ch.position.set(x + dx, 0, z + dz); ch.rotation.y = dz < 0 ? 0 : Math.PI; sc.add(ch); });
+    const tn = P.textPanel(key + 'tn' + num, [num], { w: 0.17, h: 0.21, bg: '#FFF3C8', fg: '#22315A', font: '900 130px Inter', border: '#22315A' }); tn.position.set(x + 0.64, 0.87, z - 0.24); sc.add(tn);
+    tbls.push({ x, z, tb });
+  });
+  return { ...H, wall, clock, till, tillSign, winMat, key, tbls };
+}
+
+// ---- Bea's house (day = the door is gone; dusk = restored) ------------------------------------------------------
+function mkHouse(E2, { key = 'hs', mode = 'day' } = {}) {
+  const day = mode === 'day';
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(day ? '#8EC4EC' : '#222E4E'); sc.environment = E2.envMap; sc.environmentIntensity = 0.28;
+  const gr = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), mat({ color: day ? '#7FA35A' : '#33443A', roughness: 0.95 })); gr.rotation.x = -Math.PI / 2; gr.position.set(0, 0, 6); gr.receiveShadow = true; sc.add(gr);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(70, 6), mat({ color: day ? '#4B505C' : '#22262E', roughness: 0.9 })); road.rotation.x = -Math.PI / 2; road.position.set(0, 0.012, 11.0); sc.add(road);
+  box(70, 0.14, 0.5, '#C9CFD4', 0, 0.07, 8.0, sc, 0.03);
+  box(1.5, 0.04, 7.6, '#CDBF9E', 0, 0.02, 3.9, sc, 0.02);
+  // facade wall pieces (front face at z = 0); each piece repeats the brick texture in real-world metres
+  const brickCol = day ? '#C9774E' : '#8A5A4A';
+  const bm = (tag, w, h) => mat({ map: brickTex(key + 'b' + tag, brickCol, [Math.max(0.2, w / 1.28), Math.max(0.2, h / 0.88)]), roughness: 0.92 });
+  const fw = 8.2, fh = 4.2, th = 0.32, zc = -th / 2;
+  const seg = (x0, x1, y0, y1) => { const w = x1 - x0, h = y1 - y0; return box(w, h, th, bm('s' + x0.toFixed(1) + '_' + y0.toFixed(1), w, h), (x0 + x1) / 2, (y0 + y1) / 2, zc, sc, 0.02); };
+  const DX = 0.75, DH = 2.5, WX0 = 1.55, WX1 = 2.95, WY0 = 1.05, WY1 = 2.35;
+  seg(-fw / 2, -DX, 0, fh); seg(-DX, DX, DH, fh); seg(DX, WX0, 0, fh);
+  seg(WX0, WX1, 0, WY0); seg(WX0, WX1, WY1, fh); seg(WX1, fw / 2, 0, fh);
+  box(0.32, fh, 6.6, bm('sideL', 6.6, fh), -fw / 2 + 0.16, fh / 2, -3.3, sc, 0.02); box(0.32, fh, 6.6, bm('sideR', 6.6, fh), fw / 2 - 0.16, fh / 2, -3.3, sc, 0.02);
+  // gable roof
+  const sh = new THREE.Shape(); sh.moveTo(-fw / 2 - 0.5, 0); sh.lineTo(0, 2.3); sh.lineTo(fw / 2 + 0.5, 0); sh.closePath();
+  const roofM = new THREE.MeshStandardMaterial({ color: day ? '#7E3A30' : '#4A2A30', roughness: 0.8 });
+  const rf = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 6.8, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 2 }), roofM); rf.position.set(0, fh, -6.9); rf.castShadow = true; rf.receiveShadow = true; sc.add(rf);
+  box(fw + 1.2, 0.16, 0.2, '#E9DFC8', 0, fh + 0.02, 0.06, sc, 0.03);
+  const aW = P.textPanel(key + 'attic', [''], { w: 0.72, h: 0.72, bg: day ? '#9CCBEA' : '#FFD98A', fg: '#22315A', emissive: day ? 0 : 0.6 }); aW.position.set(0, fh + 1.05, 0.08); sc.add(aW);
+  // the front door (its frame is part of the door mesh, so hiding it leaves a bare doorway)
+  const door = P.makeFrontDoor({ w: 1.15, h: 2.3, color: '#2E5A52', plate: null }); door.position.set(0, 0.02, 0.16); sc.add(door);
+  box(1.9, 0.16, 0.9, '#C9CFD4', 0, 0.08, 0.75, sc, 0.03);
+  // the hallway behind the doorway: floor, walls, stairs, a fridge and a warm kitchen glow
+  const hallG = new THREE.Group(); sc.add(hallG);
+  box(3.2, 2.9, 0.2, '#E8D9B8', 0, 1.45, -3.5, hallG, 0.02);
+  box(0.2, 2.9, 3.4, '#E2D0A8', -1.6, 1.45, -1.75, hallG, 0.02); box(0.2, 2.9, 3.4, '#E2D0A8', 1.6, 1.45, -1.75, hallG, 0.02);
+  box(3.4, 0.16, 3.6, '#EFE4C8', 0, 2.86, -1.75, hallG, 0.02);
+  const hf = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.3), mat({ color: '#A9784A', roughness: 0.7 })); hf.rotation.x = -Math.PI / 2; hf.position.set(0, 0.03, -1.7); hallG.add(hf);
+  for (let i = 0; i < 6; i++) box(1.0, 0.26, 0.36, i % 2 ? '#8A5A36' : '#96633C', 0.55, 0.13 + i * 0.26, -1.75 - i * 0.3, hallG, 0.02);
+  box(0.08, 1.1, 0.08, '#6B4526', 0.05, 1.55, -3.3, hallG, 0.02);
+  const kd = P.textPanel(key + 'kh', [''], { w: 0.8, h: 1.9, bg: day ? '#FFD9A0' : '#FFC27A', fg: '#FFD9A0', emissive: 0.6 }); kd.position.set(-0.95, 0.98, -3.38); hallG.add(kd);
+  const hfridge = P.makeFridge(); hfridge.scale.setScalar(0.6); hfridge.position.set(-1.25, 0.02, -3.02); hallG.add(hfridge);
+  const hl = new THREE.PointLight(day ? '#FFD9A0' : '#FFC27A', day ? 9 : 14, 9, 1.6); hl.position.set(0.1, 2.2, -1.7); hallG.add(hl);
+  // kitchen window unit (x 1.55..2.95, y 1.05..2.35)
+  const wcx = (WX0 + WX1) / 2, wcy = (WY0 + WY1) / 2, ww = WX1 - WX0, wh = WY1 - WY0;
+  const wf = mat({ color: '#F2EBD8', roughness: 0.6 });
+  box(ww + 0.16, 0.1, 0.14, wf, wcx, WY0 - 0.02, 0.05, sc, 0.02); box(ww + 0.16, 0.1, 0.14, wf, wcx, WY1 + 0.02, 0.05, sc, 0.02);
+  box(0.1, wh + 0.12, 0.14, wf, WX0 - 0.02, wcy, 0.05, sc, 0.02); box(0.1, wh + 0.12, 0.14, wf, WX1 + 0.02, wcy, 0.05, sc, 0.02);
+  box(0.06, wh, 0.1, wf, wcx, wcy, 0.06, sc, 0.02); box(ww, 0.06, 0.1, wf, wcx, wcy, 0.06, sc, 0.02);
+  box(ww + 0.3, 0.12, 0.26, '#D9CFB8', wcx, WY0 - 0.1, 0.12, sc, 0.04);
+  const curtainTex = P.paperTex(key + 'winIn', { w: 256, h: 256, draw: (g, Wc, Hc) => {
+    g.fillStyle = day ? '#3A3A44' : '#FFD98A'; g.fillRect(0, 0, Wc, Hc);
+    g.fillStyle = day ? '#F2E4C2' : '#FFE9B8'; g.fillRect(0, 0, 46, Hc); g.fillRect(Wc - 46, 0, 46, Hc);
+    g.fillStyle = 'rgba(0,0,0,0.12)'; for (let i = 0; i < 6; i++) g.fillRect(10 + i * 8, 0, 4, Hc);
+  } });
+  const winIn = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshBasicMaterial({ map: curtainTex })); winIn.material.toneMapped = false; winIn.position.set(wcx, wcy, -0.02); sc.add(winIn);
+  const glassTex = P.paperTex(key + 'glass', { w: 256, h: 256, draw: (g, Wc, Hc) => {
+    const gg = g.createLinearGradient(0, 0, Wc, Hc); gg.addColorStop(0, '#CFE6F5'); gg.addColorStop(0.5, '#9CC6E2'); gg.addColorStop(1, '#B8D8EE');
+    g.fillStyle = gg; g.fillRect(0, 0, Wc, Hc);
+    g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 10; g.beginPath(); g.moveTo(30, 210); g.lineTo(210, 30); g.moveTo(90, 240); g.lineTo(240, 90); g.stroke();
+  } });
+  const glassMat = new THREE.MeshStandardMaterial({ map: glassTex, transparent: true, opacity: 0.42, roughness: 0.15, metalness: 0.2 });
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), glassMat); glass.position.set(wcx, wcy, 0.11); sc.add(glass);
+  const brokeTex = P.paperTex(key + 'broke', { w: 256, h: 256, draw: (g, Wc, Hc) => {
+    g.fillStyle = '#1A1C22'; g.fillRect(0, 0, Wc, Hc);
+    g.fillStyle = 'rgba(150,195,225,0.8)';
+    const tri = (pts) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath(); g.fill(); };
+    tri([[0, 0], [90, 0], [30, 60], [0, 40]]); tri([[256, 0], [174, 0], [222, 72], [256, 50]]); tri([[0, 256], [60, 256], [22, 168], [0, 196]]); tri([[256, 256], [190, 256], [236, 182], [256, 214]]);
+    g.strokeStyle = 'rgba(190,225,245,0.55)'; g.lineWidth = 3; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(30 + i * 36, 40 + i * 28); g.lineTo(52 + i * 36, 70 + i * 28); g.stroke(); }
+  } });
+  const broke = new THREE.Mesh(new THREE.PlaneGeometry(ww, wh), new THREE.MeshStandardMaterial({ map: brokeTex, roughness: 0.6 })); broke.position.set(wcx, wcy, 0.105); broke.visible = false; sc.add(broke);
+  // three loose bricks beside the window (they pop out in S41)
+  const brickM = mat({ color: '#B96A4A', roughness: 0.9 });
+  const bricks = [0, 1, 2].map((i) => { const b = box(0.5, 0.24, 0.26, brickM, 3.4, 1.22 + i * 0.36, 0.02, sc, 0.03); b.userData.base = new THREE.Vector3(3.4, 1.22 + i * 0.36, 0.02); return b; });
+  // gate: two posts + low walls
+  const gateM = mat({ color: day ? '#C9774E' : '#7A5044', roughness: 0.9 });
+  box(0.42, 1.2, 0.42, gateM, -1.35, 0.6, 7.0, sc, 0.04); box(0.42, 1.2, 0.42, gateM, 1.35, 0.6, 7.0, sc, 0.04);
+  box(0.56, 0.12, 0.56, '#E6DCC6', -1.35, 1.26, 7.0, sc, 0.04); box(0.56, 0.12, 0.56, '#E6DCC6', 1.35, 1.26, 7.0, sc, 0.04);
+  box(3.0, 0.62, 0.28, gateM, -2.85, 0.31, 7.0, sc, 0.02); box(3.0, 0.62, 0.28, gateM, 2.85, 0.31, 7.0, sc, 0.02);
+  // tree and porch lamp
+  const tr = WD.tree(1.05, day ? '#4E9A3C' : '#26403A'); tr.position.set(-5.2, 0, 2.6); sc.add(tr);
+  const lampM = new THREE.MeshStandardMaterial({ color: '#FFE2A0', emissive: '#FFD08A', emissiveIntensity: day ? 0.3 : 1.6, roughness: 0.4 });
+  box(0.22, 0.28, 0.16, lampM, -1.15, 2.35, 0.14, sc, 0.04);
+  // lights
+  const hemi = new THREE.HemisphereLight(day ? '#DFF0FF' : '#7A88C0', day ? '#7A6A4E' : '#2A2030', day ? 0.75 : 0.5); sc.add(hemi);
+  const sun = new THREE.DirectionalLight(day ? '#FFF3DC' : '#FFB878', day ? 2.0 : 0.6); sun.position.set(day ? 5 : -5, day ? 9 : 5, day ? 8 : 7); sun.target.position.set(0, 1.8, 1.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 10, bottom: -4, near: 0.5, far: 40 }); sun.shadow.bias = -0.0006; sc.add(sun, sun.target);
+  const porch = new THREE.PointLight('#FFC27A', day ? 3 : 14, 12, 1.6); porch.position.set(0, 2.5, 1.4); sc.add(porch);
+  return { scene: sc, door, glass, broke, bricks, hallG, sun, hemi, porch, key };
+}
+
+// ---- Clara's roof (4 tiles missing) -----------------------------------------------------------------------------
+function mkRoof(E2) {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color('#6FA3D8'); sc.environment = E2.envMap; sc.environmentIntensity = 0.3;
+  const roofG = new THREE.Group(); roofG.position.set(0, 4.3, -1.8); roofG.rotation.x = 0.6; sc.add(roofG);
+  box(5.8, 0.22, 4.6, '#7E3A30', 0, 0, 0, roofG, 0.04);
+  const tileCols = ['#B4533F', '#A94A38', '#BC5C46', '#A44533'];
+  const gaps = new Set(['12', '21', '03', '34']);
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) {
+    const x = -2.28 + c * 0.91, z = -1.74 + r * 0.87;
+    if (gaps.has('' + c + r)) { box(0.76, 0.03, 0.7, '#241A18', x, 0.13, z, roofG, 0.02); continue; }
+    box(0.82, 0.09, 0.76, tileCols[(c + r) % 4], x, 0.17, z, roofG, 0.05);
+  }
+  box(0.4, 0.5, 0.4, '#8A4A3A', 1.7, 1.02, -2.0, roofG, 0.05);
+  sc.add(new THREE.HemisphereLight('#DFF0FF', '#8A7A5A', 1.0));
+  const sun = new THREE.DirectionalLight('#FFF3DC', 2.0); sun.position.set(-4, 8, 6); sun.target.position.set(0, 4.2, -1.8); sc.add(sun, sun.target);
+  return { scene: sc };
+}
+
+// ---- Clara's hallway: the rain is getting in ----------------------------------------------------------------
+function mkClaraHall(E2) {
+  const H = P.makeHall(E2, { wall: '#C9D6D2', key: 'clh', wallKind: 'plain', floor: '#8A6A46', ceil: '#DDE4E0', trim: '#8A9A96', w: 5.2, depth: 5.2, h: 2.75, lampCol: '#DCE8F0', lampI: 16, hemiSky: '#C8DAF0', hemiGround: '#4A4E58', hemiI: 0.5, dirCol: '#E8F0FF', dirI: 0.9, dirPos: [2.0, 3.4, 2.0], dirTgt: [0, 1.1, -3], bg: '#0B0F16', amb: 0.22, lampX: 0, lampZ: -2.6 });
+  const sc = H.scene, BACK = H.BACK;
+  const bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.36, 18, 1, true), mat({ color: '#3E7FB8', roughness: 0.6, side: THREE.DoubleSide })); bucket.position.set(0.35, 0.18, -2.35); sc.add(bucket);
+  const water = new THREE.Mesh(new THREE.CircleGeometry(0.21, 18), mat({ color: '#5A9AD0', roughness: 0.2 })); water.rotation.x = -Math.PI / 2; water.position.set(0.35, 0.3, -2.35); sc.add(water);
+  const puddle = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), mat({ color: '#6AA8D8', roughness: 0.15, transparent: true, opacity: 0.55 })); puddle.rotation.x = -Math.PI / 2; puddle.scale.set(1.0, 0.6, 1); puddle.position.set(0.6, 0.012, -1.7); sc.add(puddle);
+  const wet = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), mat({ color: '#5A5048', roughness: 0.9 })); wet.rotation.x = Math.PI / 2; wet.position.set(0.35, 2.73, -2.35); sc.add(wet);
+  // family photos on the back wall so it reads as a home
+  box(0.5, 0.38, 0.04, '#8A6A3A', -1.0, 1.9, BACK + 0.08, sc, 0.02); box(0.42, 0.3, 0.04, '#B9C8C1', -1.0, 1.9, BACK + 0.1, sc, 0.01);
+  box(0.4, 0.5, 0.04, '#8A6A3A', -0.35, 1.95, BACK + 0.08, sc, 0.02); box(0.32, 0.42, 0.04, '#E2C988', -0.35, 1.95, BACK + 0.1, sc, 0.01);
+  return { ...H, sc };
+}
+
+// ---- Marcus's one room ---------------------------------------------------------------------------------------
+function mkMarcRoom(E2) {
+  const R = P.makeHall(E2, { wall: '#B7A184', key: 'marc', wallKind: 'plain', floor: '#8A6A46', ceil: '#D9CBB0', trim: '#8A7350', w: 5.4, depth: 5.2, h: 2.75, lampCol: '#FFD9A0', lampI: 16, hemiSky: '#7A86B8', hemiGround: '#2A2228', hemiI: 0.35, dirCol: '#FFE0B8', dirI: 0.85, dirPos: [-1.8, 3.2, 1.6], dirTgt: [0, 1.0, -3], bg: '#07090E', amb: 0.2, lampX: 0.1, lampZ: -2.2 });
+  const sc = R.scene, BACK = R.BACK;
+  const chair = P.makeChair('#8A5A36'); chair.position.set(0.15, 0, -1.75); sc.add(chair);
+  box(1.7, 0.22, 0.85, '#7A6A9A', -1.55, 0.13, -4.4, sc, 0.06); box(0.5, 0.14, 0.6, '#F2EBDC', -2.05, 0.3, -4.4, sc, 0.06);
+  box(0.7, 0.55, 0.6, '#9A7A4A', 1.85, 0.275, -4.1, sc, 0.03);
+  box(0.8, 0.55, 0.06, '#1E2A4E', 0.1, 2.25, BACK + 0.06, sc, 0.02); box(0.9, 0.07, 0.08, '#E6DCC6', 0.1, 2.56, BACK + 0.06, sc, 0.02);
+  box(0.02, 0.5, 0.02, '#22242A', 0.1, 2.5, -2.2, sc, 0.01);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), new THREE.MeshStandardMaterial({ color: '#FFF2C8', emissive: '#FFD98A', emissiveIntensity: 2.0 })); bulb.position.set(0.1, 2.2, -2.2); sc.add(bulb);
+  return { ...R, sc, chair };
+}
+
+// ---- Bea's kitchen (pre-dawn: Mum leaves before they wake up) --------------------------------------------------
+function mkKitchen(E2) {
+  const K = P.makeHall(E2, { wall: '#EAD9B0', key: 'kit4', wallKind: 'paper', floor: '#9A6A3E', ceil: '#F3ECDC', trim: '#E6DCC6', w: 7, depth: 7, h: 3.1, lampCol: '#FFE9C8', lampI: 20, hemiSky: '#8A9AD0', hemiGround: '#2A2632', hemiI: 0.42, dirCol: '#FFE6C4', dirI: 0.7, dirPos: [-2.2, 3.6, 1.8], dirTgt: [0, 1.1, -4], bg: '#070A12', amb: 0.22, lampX: 0.2, lampZ: -3.2 });
+  const sc = K.scene, BACK = K.BACK;
+  // window (pre-dawn navy) on the back wall left
+  const skyMat = new THREE.MeshBasicMaterial({ color: '#16203C' }); skyMat.toneMapped = false;
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.1), skyMat); win.position.set(-2.0, 1.95, BACK + 0.07); sc.add(win);
+  box(1.66, 0.08, 0.06, '#F2EBD8', -2.0, 2.56, BACK + 0.08, sc, 0.02); box(1.66, 0.08, 0.06, '#F2EBD8', -2.0, 1.34, BACK + 0.08, sc, 0.02);
+  box(0.08, 1.3, 0.06, '#F2EBD8', -2.81, 1.95, BACK + 0.08, sc, 0.02); box(0.08, 1.3, 0.06, '#F2EBD8', -1.19, 1.95, BACK + 0.08, sc, 0.02); box(0.05, 1.1, 0.05, '#F2EBD8', -2.0, 1.95, BACK + 0.09, sc, 0.02);
+  // yellow curtains
+  box(0.26, 1.4, 0.08, '#E8B84A', -2.98, 1.95, BACK + 0.1, sc, 0.05); box(0.26, 1.4, 0.08, '#E8B84A', -1.02, 1.95, BACK + 0.1, sc, 0.05);
+  // clock above the table
+  const clock = P.makeWallClock(); clock.position.set(0.7, 2.35, BACK + 0.06); clock.scale.setScalar(0.74); sc.add(clock); clock.userData.set(5, 40);
+  // fridge right
+  const fr = P.makeFridge(); fr.position.set(2.5, 0, BACK + 0.48); sc.add(fr);
+  // table + two kid chairs + bowls
+  const tb = P.makeTable({ w: 1.5, d: 0.86, h: 0.77, col: '#C8925A' }); tb.position.set(-0.75, 0, -4.2); sc.add(tb);
+  [[-1.25, -4.85], [-0.25, -4.85]].forEach(([x, z], i) => { const ch = P.makeKidChair({ seat: i ? '#3E7CB8' : '#E06A3A' }); ch.position.set(x, 0, z); sc.add(ch); });
+  const bowl = (x, col) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.09, 0.07, 16), mat({ color: col, roughness: 0.4 })); m.position.set(x, 0.8, -4.15); m.castShadow = true; sc.add(m); };
+  bowl(-1.02, '#F4F1E8'); bowl(-0.5, '#3E7CB8');
+  const spoon = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.015, 0.16), mat({ color: '#C9D2D8', metalness: 0.4, roughness: 0.3 })); spoon.position.set(-0.48, 0.79, -3.82); spoon.rotation.y = 0.4; sc.add(spoon);
+  // cereal box
+  const cer = P.textPanel('kit4cereal', ['CORN', 'FLAKES'], { w: 0.3, h: 0.4, bg: '#E8B21C', fg: '#22315A', font: '900 96px Inter' }); cer.position.set(-1.55, 1.0, -3.92); cer.rotation.y = 0.3; sc.add(cer);
+  // the side door on the left wall
+  const door = P.makeFrontDoor({ w: 1.0, h: 2.1, color: '#3E5A7A', plate: null }); door.position.set(-3.44, 0, -2.6); door.rotation.y = Math.PI / 2; sc.add(door);
+  // a coat on a hook near the door
+  box(0.12, 0.12, 0.05, '#5A4632', -3.46, 1.72, -1.35, sc, 0.02);
+  const coat = box(0.5, 0.85, 0.16, '#2B3550', -3.4, 1.28, -1.35, sc, 0.08);
+  // lights
+  const lamp = new THREE.PointLight('#FFE2B0', 10, 10, 1.7); lamp.position.set(0.4, 2.0, -3.4); sc.add(lamp);
+  return { ...K, sc, clock, skyMat, coat, lamp };
+}
+
+// ---- the hospital at night ------------------------------------------------------------------------------------
+function mkHospital(E2) {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color('#141C32'); sc.environment = E2.envMap; sc.environmentIntensity = 0.2;
+  const gr = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), mat({ color: '#2B3346', roughness: 0.95 })); gr.rotation.x = -Math.PI / 2; gr.position.set(0, 0, 4); sc.add(gr);
+  const pave = new THREE.Mesh(new THREE.PlaneGeometry(16, 5), mat({ color: '#4A5366', roughness: 0.9 })); pave.rotation.x = -Math.PI / 2; pave.position.set(0, 0.01, 2.4); sc.add(pave);
+  box(12, 6.6, 1.2, mat({ color: '#8E9AB4', roughness: 0.85 }), 0, 3.3, -4.6, sc, 0.05);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
+    if ((r + c) % 4 === 3) continue;
+    if (r === 1 && (c === 2 || c === 3)) continue; // keep the blue sign clear
+    const wm = new THREE.MeshStandardMaterial({ color: '#FFE2A8', emissive: '#FFD28A', emissiveIntensity: 0.9, roughness: 0.5 });
+    box(1.1, 0.8, 0.08, wm, -4.6 + c * 1.84, 2.2 + r * 1.45, -3.96, sc, 0.04);
+  }
+  box(3.6, 0.22, 1.8, '#DDE3EC', 0, 2.65, -3.3, sc, 0.06); box(2.4, 0.5, 0.5, '#DDE3EC', 0, 2.3, -2.5, sc, 0.04);
+  const dm = new THREE.MeshStandardMaterial({ color: '#FFE6B8', emissive: '#FFD28A', emissiveIntensity: 1.0, roughness: 0.4 }); const doors = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.5), dm); doors.position.set(0, 1.25, -3.9); sc.add(doors);
+  box(0.08, 2.5, 0.1, '#2E3A4A', 0, 1.25, -3.86, sc, 0.02);
+  const sign = P.textPanel('hospSign', ['TOWN HOSPITAL'], { w: 2.7, h: 0.5, bg: '#2A5A9A', fg: '#FFFFFF', font: '900 140px Inter', emissive: 0.65 }); sign.position.set(0, 3.78, -3.86); sc.add(sign);
+  const clock = P.makeWallClock(); clock.position.set(0, 3.12, -3.92); clock.scale.setScalar(0.5); sc.add(clock); clock.userData.set(7, 0);
+  box(0.12, 3.4, 0.12, '#2A303C', -2.6, 1.7, 0.6, sc, 0.03);
+  const lm = new THREE.MeshStandardMaterial({ color: '#FFE2A0', emissive: '#FFD08A', emissiveIntensity: 1.8 }); box(0.4, 0.14, 0.4, lm, -2.6, 3.42, 0.6, sc, 0.05);
+  sc.add(new THREE.HemisphereLight('#7A8AC0', '#1E2232', 0.5));
+  const sun = new THREE.DirectionalLight('#9FB4E8', 0.7); sun.position.set(4, 8, 6); sun.target.position.set(0, 1.4, -2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -3, near: 0.5, far: 30 }); sc.add(sun, sun.target);
+  const warm = new THREE.PointLight('#FFD9A0', 22, 14, 1.7); warm.position.set(0, 2.3, -2.6); sc.add(warm);
+  const lampL = new THREE.PointLight('#FFE2A0', 16, 12, 1.7); lampL.position.set(-2.6, 3.2, 1.0); sc.add(lampL);
+  return { scene: sc, clock };
+}
+
+// ---- 2D sky for GATE is not needed; the gate is a tiny 3D set ---------------------------------------------------
+function mkGate(E2) {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color('#8FC1E8'); sc.environment = E2.envMap; sc.environmentIntensity = 0.28;
+  const gr = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), mat({ color: '#8A8F7A', roughness: 0.95 })); gr.rotation.x = -Math.PI / 2; gr.position.set(0, -0.01, -6); sc.add(gr);
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(20, 16), mat({ color: '#7FA35A', roughness: 0.95 })); grass.rotation.x = -Math.PI / 2; grass.position.set(0, 0.0, -6); sc.add(grass);
+  const pave = new THREE.Mesh(new THREE.PlaneGeometry(16, 6), mat({ color: '#C9C4B6', roughness: 0.9 })); pave.rotation.x = -Math.PI / 2; pave.position.set(0, 0.01, 3.0); sc.add(pave);
+  // school building behind the gate
+  const sWallM = bm2('gateBr', '#C9774E', [8.6, 5.2]); box(11, 4.6, 2.2, sWallM, 0, 2.3, -9.6, sc, 0.05);
+  box(11.6, 0.5, 2.8, '#7E3A30', 0, 4.85, -9.6, sc, 0.05);
+  for (let i = 0; i < 4; i++) box(1.2, 1.1, 0.1, '#9CCBEA', -3.6 + i * 2.4, 2.6, -8.45, sc, 0.06);
+  const ds = P.textPanel('gateSign2', ['TOWN SCHOOL'], { w: 3.6, h: 0.5, bg: '#22315A', fg: '#F2D37A', font: '900 140px Inter' }); ds.position.set(0, 3.9, -8.4); sc.add(ds);
+  // gate pillars + low walls + railings + open leaf
+  const m = bm2('gateP', '#B96A4C', [0.5, 3.1]);
+  const mw = bm2('gateW', '#B96A4C', [2.5, 1.3]);
+  [-2.3, 2.3].forEach((x) => { box(0.6, 2.7, 0.6, m, x, 1.35, 0, sc, 0.05); box(0.78, 0.14, 0.78, '#E6DCC6', x, 2.77, 0, sc, 0.04); });
+  box(3.2, 1.15, 0.3, mw, -4.2, 0.575, 0, sc, 0.03); box(3.2, 1.15, 0.3, mw, 4.2, 0.575, 0, sc, 0.03);
+  const barM = mat({ color: '#2E3A46', roughness: 0.5, metalness: 0.4 });
+  box(5.2, 0.12, 0.16, barM, 0, 2.92, 0, sc, 0.04);
+  const sg = P.textPanel('gateSign', ['TOWN SCHOOL'], { w: 3.2, h: 0.46, bg: '#22315A', fg: '#F2D37A', font: '900 140px Inter' }); sg.position.set(0, 2.62, 0.06); sc.add(sg);
+  const leaf = new THREE.Group(); leaf.position.set(-2.0, 0, 0.1); leaf.rotation.y = -1.15; sc.add(leaf);
+  for (let i = 0; i < 6; i++) box(0.06, 1.25, 0.06, barM, i * 0.26, 0.75, 0, leaf, 0.02);
+  box(1.34, 0.07, 0.07, barM, 0.63, 1.32, 0, leaf, 0.02); box(1.34, 0.07, 0.07, barM, 0.63, 0.25, 0, leaf, 0.02);
+  const t1 = WD.tree(1.0, '#4E9A3C'); t1.position.set(-5.6, 0, -2.2); sc.add(t1);
+  const t2 = WD.tree(0.85, '#58A844'); t2.position.set(5.4, 0, -3.6); sc.add(t2);
+  box(12, 0.04, 0.3, '#9EA3AB', 0, 0.02, 4.2, sc, 0.02);
+  sc.add(new THREE.HemisphereLight('#DFF0FF', '#7A6A4E', 0.8));
+  const sun = new THREE.DirectionalLight('#FFF3DC', 2.0); sun.position.set(5, 9, 8); sun.target.position.set(0, 1.2, 0); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -4, near: 0.5, far: 36 }); sun.shadow.bias = -0.0006; sc.add(sun, sun.target);
+  return { scene: sc };
+}
+
+// ==== SHOTS ====
 export function buildShots(E) {
   const S = [], CUES = [], add = (o) => (S.push(o), o);
   const cue = (t, type, o = {}) => CUES.push({ t: +Math.max(0, t).toFixed(3), type, ...o });
   const cut = (i) => (i === 0 ? 0 : L(i) - 0.02);
   const cam = camera(36);
   const LOOKS = {
-    day: { bloom: 0.08, bloomThreshold: 0.94, exposure: 1.02, aperture: 0.0010, maxblur: 0.008, vignette: 0.2, grain: 0.008 },
-    room: { bloom: 0.10, bloomThreshold: 0.93, exposure: 1.03, aperture: 0.0010, maxblur: 0.008, vignette: 0.24, grain: 0.010 },
-    snow: { bloom: 0.08, bloomThreshold: 0.94, exposure: 1.04, aperture: 0.0010, maxblur: 0.008, vignette: 0.18, grain: 0.008 },
-    night: { bloom: 0.10, bloomThreshold: 0.93, exposure: 1.0, aperture: 0.0009, maxblur: 0.007, vignette: 0.3, grain: 0.012 },
+    day:   { bloom: 0.08, bloomThreshold: 0.94, exposure: 1.02, aperture: 0.0010, maxblur: 0.008, vignette: 0.2, grain: 0.008 },
+    room:  { bloom: 0.10, bloomThreshold: 0.93, exposure: 1.03, aperture: 0.0010, maxblur: 0.008, vignette: 0.24, grain: 0.010 },
+    eve:   { bloom: 0.14, bloomThreshold: 0.9, exposure: 1.04, aperture: 0.0010, maxblur: 0.008, vignette: 0.3, grain: 0.012 },
+    night: { bloom: 0.18, bloomThreshold: 0.88, exposure: 1.05, aperture: 0.0009, maxblur: 0.007, vignette: 0.32, grain: 0.012 },
     paper: { bloom: 0.06, bloomThreshold: 0.95, exposure: 1.03, aperture: 0.0010, maxblur: 0.008, vignette: 0.2, grain: 0.008 },
+    wall:  { bloom: 0.06, bloomThreshold: 0.95, exposure: 1.04, aperture: 0.0010, maxblur: 0.006, vignette: 0.22, grain: 0.009 },
   };
-  const shoot = (scene, from, to, at, at2, k, look, t = 0, sh = 0) => {
+  const shoot = (scene, from, to, at, at2, k, look, t = 0) => {
     const fov = look.fov || 36;
     if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
     const tgt = at2 ? mix(at, at2, k) : at;
     const pos = mix(from, to, k);
-    const dir = pos.clone().sub(tgt); const dist = dir.length(); const minD = look.minD ?? 3.85;
+    const dir = pos.clone().sub(tgt); const dist = dir.length(); const minD = look.minD ?? 0.6;
     if (dist < minD) pos.copy(tgt).addScaledVector(dir.normalize(), minD);
-    cam.position.copy(pos);
-    if (sh) { cam.position.x += sh; cam.position.y += sh * 0.55; }
-    cam.lookAt(tgt);
+    cam.position.copy(pos); cam.lookAt(tgt);
     E.render(scene, cam, { ...look, t, focus: look.focus ?? cam.position.distanceTo(tgt) });
   };
-  const person = (k, o) => new Blocky({ ...LOOK[k], extra: [...(LOOK[k].extra || [])] }, k === 'wren' ? { height: 0.84, ...(o || {}) } : (o || {}));
-  const pg = (scene, k, x = 0, z = 0, deg = 0, o = {}) => { const p = person(k, o); scene.add(p.group); p.at(x, 0, z).turn(deg); return p; };
-  const box = (w, h, d, col, x, y, z, parent, r = 0.03) => P.blk(w, h, d, col, x, y, z, parent, r);
-  const panel = (key, lines, opt = {}) => P.textPanel(key, lines, opt);
-  // Wren on Mum's hip: Mum at (x,z) facing deg; side = +1 is Mum's left (screen right of her) / -1 the other side
-  const putHip = (w, x, z, deg, side = 1, y = 0.34, fwd = 0.06, wdeg = 0) => {
-    const th = deg * D2R, rx = Math.cos(th), rz = -Math.sin(th), fx = Math.sin(th), fz = Math.cos(th);
-    w.group.visible = true;
-    w.at(x + rx * side * 0.34 + fx * fwd, y, z + rz * side * 0.34 + fz * fwd).turn(deg + wdeg);
+  const say = (i, t) => (t >= L(i) - 0.06 && t <= Le(i) + 0.06 ? talk(t) : 0);
+
+  // ---- the cast (one look each, kept for the whole film) ----------------------------------------------------
+  const LOOK = {
+    bea:     { kid: true, skin: SKIN.fair, hair: 'short', hairCol: '#2B1B12', top: 'uniform', shirt: '#2F6B4F', shirt2: '#B22A20', sleeves: 'long', pants: '#2B3550', shoes: '#1E1E24', extra: ['freckles', 'backpack'], packCol: '#C0483A' },
+    ollie:   { kid: true, skin: SKIN.light, hair: 'fringe', hairCol: '#C89A4A', top: 'uniform', shirt: '#3E7CB8', shirt2: '#2B5FA8', sleeves: 'long', pants: '#2B3550', shoes: '#E8E2D4', extra: ['blush', 'backpack'], packCol: '#3E7CB8' },
+    mum:     { skin: SKIN.tan, hair: 'bun', hairCol: '#3A2A1C', top: 'jacket', shirt: '#2B3550', shirt2: '#E9DFC8', sleeves: 'long', pants: '#3A3F4A', shoes: '#E8E2D4', extra: ['blush'] },
+    clara:   { kid: true, skin: SKIN.light, hair: 'curly', hairCol: '#2B1B12', top: 'sweater', shirt: '#3E7CB8', shirt2: '#F3EAD8', sleeves: 'long', pants: '#2B3550', shoes: '#E8E2D4', extra: ['glasses'] },
+    claraDad:{ skin: SKIN.light, hair: 'short', hairCol: '#5A3A22', top: 'jacket', shirt: '#6A8A5A', shirt2: '#F3EAD8', sleeves: 'long', pants: '#3A3F4A', shoes: '#2A1D16', extra: ['mustache'] },
+    marcus:  { skin: SKIN.deep, hair: 'short', hairCol: '#141414', top: 'hoodie', shirt: '#C8302E', shirt2: '#F3EAD8', sleeves: 'long', pants: '#2B3550', shoes: '#1E1E24' },
+    okafor:  { skin: SKIN.deep, hair: 'bun', hairCol: '#141414', top: 'overalls', shirt: '#3A4E8A', shirt2: '#E06A3A', sleeves: 'short', pants: '#3A4E8A', shoes: '#E8E2D4', extra: ['blush'] },
+    sis:     { kid: true, skin: SKIN.deep, hair: 'ponytail', hairCol: '#141414', top: 'jacket', shirt: '#E8B21C', shirt2: '#F3EAD8', sleeves: 'long', pants: '#E8B21C', shoes: '#E8E2D4', extra: ['blush'] },
+    mmum:    { skin: SKIN.brown, hair: 'curly', hairCol: '#141414', top: 'dress', shirt: '#6A8E5A', shirt2: '#F3EAD8', sleeves: 'long', pants: '#6A8E5A', shoes: '#E8E2D4' },
+    mdad:    { skin: SKIN.deep, hair: 'short', hairCol: '#141414', top: 'jacket', shirt: '#7A5A3A', shirt2: '#E9DFC8', sleeves: 'long', pants: '#3A3F4A', shoes: '#2A1D16' },
+    brother: { kid: true, skin: SKIN.deep, hair: 'short', hairCol: '#141414', top: 'tee', shirt: '#E2673A', shirt2: '#F3EAD8', sleeves: 'short', pants: '#2B3550', shoes: '#E8E2D4' },
+    kidA:    { kid: true, skin: SKIN.light, hair: 'spiky', hairCol: '#B9763A', top: 'stripes', shirt: '#3FB5B0', shirt2: '#F3EAD8', sleeves: 'short', pants: '#2B3550', shoes: '#E8E2D4' },
+    kidB:    { kid: true, skin: SKIN.deep, hair: 'curly', hairCol: '#141414', top: 'tee', shirt: '#E2673A', shirt2: '#F3EAD8', sleeves: 'short', pants: '#2B3550', shoes: '#E8E2D4' },
+    kidC:    { kid: true, skin: SKIN.fair, hair: 'ponytail', hairCol: '#D9A440', top: 'hoodie', shirt: '#4A8AD8', shirt2: '#F3EAD8', sleeves: 'long', pants: '#2B3550', shoes: '#E8E2D4' },
+    kidD:    { kid: true, skin: SKIN.brown, hair: 'short', hairCol: '#141414', top: 'tee', shirt: '#E8B21C', shirt2: '#F3EAD8', sleeves: 'short', pants: '#2B3550', shoes: '#E8E2D4' },
+    neigh:   { skin: SKIN.tan, hair: 'bun', hairCol: '#5A3A22', top: 'sweater', shirt: '#8A6AA8', shirt2: '#F3EAD8', sleeves: 'long', pants: '#3A3F4A', shoes: '#2A1D16', extra: ['glasses'] },
   };
+  const HEIGHTS = { bea: 1.32, ollie: 1.02, clara: 1.3, claraDad: 1.78, marcus: 1.72, okafor: 1.62, sis: 0.95, mmum: 1.62, mdad: 1.74, brother: 1.12, mum: 1.66, neigh: 1.58 };
+  const person = (k, o = {}) => new Blocky({ ...LOOK[k], extra: [...(LOOK[k].extra || [])] }, { height: HEIGHTS[k] ?? 1.75, ...o });
+  const pg = (scene, k, x = 0, z = 0, deg = 0, o = {}) => { const p = person(k, o); scene.add(p.group); p.at(x, 0, z).turn(deg); return p; };
+  const clip = (p, col = '#E8B21C') => { box(0.32, 0.12, 0.12, col, 0.48, 1.3, 0.58, p.head, 0.05); return p; };
+  const pStand = (p, x, z, deg, st) => { p.at(x, 0, z); p.turn(deg); p.set(st); return p; };
+  const pSit = (p, x, y, z, deg, st) => { p.at(x, y, z); p.turn(deg); p.set(st); return p; };
+  const hide = (arr) => arr.forEach((o) => { if (o && (o.group || o).visible !== undefined) (o.group || o).visible = false; });
 
-  // ══════════════════════════════════════════════════════════════════════
-  //  SETS
-  // ══════════════════════════════════════════════════════════════════════
-
-  // ── school front: day / snow / night (the night one carries the brass hatch) ──
-  function mkSchool(E2, { key, mode = 'day' }) {
-    const day = mode === 'day', snow = mode === 'snow', night = mode === 'night';
-    const sc = new THREE.Scene();
-    sc.background = new THREE.Color(snow ? '#C9D8E6' : night ? '#0A1226' : '#9FBAD6');
-    sc.environment = E2.envMap; sc.environmentIntensity = night ? 0.18 : 0.3;
-    if (night) sc.fog = new THREE.Fog('#0A1226', 26, 72);
-    const gcol = snow ? '#E9EFF6' : night ? '#26324A' : '#8C9686';
-    const gr = new THREE.Mesh(new THREE.PlaneGeometry(90, 70), mat({ color: gcol, roughness: 0.95 })); gr.rotation.x = -Math.PI / 2; gr.receiveShadow = true; sc.add(gr);
-    const pth = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 16), mat({ color: snow ? '#DDE6EE' : night ? '#4A5568' : '#B9BEC6', roughness: 0.9 })); pth.rotation.x = -Math.PI / 2; pth.position.set(0, 0.012, 1.2); pth.receiveShadow = true; sc.add(pth);
-    // building
-    const brick = mat({ map: P.wallpaperTex(night ? '#3E3A5A' : snow ? '#B07A62' : '#B96A4C', key + 'b', [11, 4]), roughness: 0.85 });
-    box(22, 8.2, 4.4, brick, 0, 4.1, -12.0, sc, 0.05);
-    box(22.8, 0.46, 5.0, night ? '#1F2438' : '#5A4A40', 0, 8.4, -12.0, sc, 0.05);
-    box(22.2, 0.26, 0.26, '#E6DCC6', 0, 4.25, -9.82, sc, 0.04);
-    box(22.3, 0.62, 0.3, night ? '#3A4058' : '#8E97A0', 0, 0.31, -9.82, sc, 0.04);
-    // windows
-    const winM = (lit) => night ? (lit ? P.glow('#FFE0A8', 1.05) : P.glow('#B8C8E8', 0.25)) : new THREE.MeshStandardMaterial({ color: '#9FC4E2', roughness: 0.18, metalness: 0.25, emissive: '#3A4E66', emissiveIntensity: 0.25 });
-    [-7.6, -4.6, 4.6, 7.6].forEach((wx) => {
-      [1.95, 5.85].forEach((wy, row) => {
-        const lit = night && (row === 0 ? wx === -4.6 : wx === -7.6 || wx === -4.6);
-        box(row ? 1.9 : 2.0, row ? 1.6 : 2.2, 0.1, '#E6DCC6', wx, wy, -9.82, sc, 0.04);
-        const pane = new THREE.Mesh(new THREE.PlaneGeometry(row ? 1.64 : 1.74, row ? 1.34 : 1.94), winM(lit)); pane.position.set(wx, wy, -9.75); sc.add(pane);
-        box(0.07, row ? 1.34 : 1.94, 0.06, '#E6DCC6', wx, wy, -9.72, sc, 0.02); box(row ? 1.74 : 1.84, 0.07, 0.06, '#E6DCC6', wx, wy, -9.72, sc, 0.02);
-        if (lit) { const wl = new THREE.PointLight('#FFD9A0', 3.0, 7, 2); wl.position.set(wx, wy, -8.9); sc.add(wl); }
-      });
-    });
-    // entrance: step, surround, double doors, sign
-    box(4.6, 0.24, 1.3, night ? '#5A6478' : '#C6CBD2', 0, 0.12, -9.35, sc, 0.05);
-    box(3.4, 3.6, 0.3, '#E6DCC6', 0, 1.8, -9.86, sc, 0.06);
-    [-0.55, 0.55].forEach((dx) => {
-      box(1.02, 2.7, 0.1, mat({ color: '#2E5A52', roughness: 0.5 }), dx, 1.45, -9.7, sc, 0.04);
-      box(0.56, 0.5, 0.06, night ? P.glow('#FFE6B8', 0.7) : mat({ color: '#B9D4E6', roughness: 0.15 }), dx, 1.95, -9.63, sc, 0.04);
-      box(0.05, 0.2, 0.06, P.plateMat(), dx > 0 ? 0.12 : -0.12, 1.32, -9.63, sc, 0.02);
-    });
-    box(4.0, 0.62, 0.32, '#22315A', 0, 4.62, -9.8, sc, 0.05);
-    const sg = panel(key + 'sign', ['TOWN SCHOOL'], { w: 3.6, h: 0.5, bg: '#22315A', fg: '#F2D37A', font: '900 140px Inter' }); sg.position.set(0, 4.62, -9.62); sc.add(sg);
-    // gate pillars + side walls
-    [-2.15, 2.15].forEach((gx) => {
-      box(0.62, 2.35, 0.62, brick, gx, 1.175, 3.15, sc, 0.05);
-      box(0.82, 0.18, 0.82, '#E6DCC6', gx, 2.44, 3.15, sc, 0.05);
-      if (snow) box(0.86, 0.07, 0.86, '#F4F8FC', gx, 2.56, 3.15, sc, 0.03);
-    });
-    // left wall (short, railings)
-    box(8.4, 1.1, 0.32, brick, -6.6, 0.55, 3.15, sc, 0.05); box(8.5, 0.1, 0.42, '#E6DCC6', -6.6, 1.14, 3.15, sc, 0.03);
-    if (!night) { for (let i = 0; i < 15; i++) box(0.05, 0.72, 0.05, '#28303E', -10.5 + i * 0.54, 1.55, 3.15, sc, 0.02); box(8.2, 0.05, 0.06, '#28303E', -6.6, 1.9, 3.15, sc, 0.02); }
-    // right wall: taller gatehouse wall in the night version (carries the hatch)
-    const wallH = night ? 2.6 : 1.1, wallX = night ? 5.4 : 6.6, wallW = night ? 6.4 : 8.4;
-    box(wallW, wallH, 0.32, brick, wallX, wallH / 2, 3.15, sc, 0.05);
-    box(wallW + 0.1, 0.12, 0.44, night ? '#2A3048' : '#E6DCC6', wallX, wallH + 0.06, 3.15, sc, 0.03);
-    if (snow) { box(wallW, 0.1, 0.44, '#F4F8FC', wallX, wallH + 0.1, 3.15, sc, 0.03); box(8.5, 0.1, 0.42, '#F4F8FC', -6.6, 1.22, 3.15, sc, 0.03); }
-    if (!night) { for (let i = 0; i < 6; i++) box(0.05, 0.72, 0.05, '#28303E', 2.75 + i * 0.66, 1.55, 3.15, sc, 0.02); box(3.4, 0.05, 0.06, '#28303E', 4.4, 1.9, 3.15, sc, 0.02); }
-    // street lamp inside the wall + trees outside
-    const lampPost = new THREE.Group(); box(0.08, 3.3, 0.08, '#28303E', 0, 1.65, 0, lampPost, 0.02); box(0.5, 0.07, 0.07, '#28303E', 0.22, 3.3, 0, lampPost, 0.02);
-    const lampHead = box(0.34, 0.12, 0.2, night ? P.glow('#FFE2A0', 1.5) : P.glow('#FFF2D8', 0.6), 0.46, 3.24, 0, lampPost, 0.05);
-    lampPost.position.set(-3.0, 0, 4.3); sc.add(lampPost);
-    [[-8.5, -3.2], [8.6, -3.6], [-10.5, 1.2]].forEach(([tx, tz], i) => {
-      box(0.34, 2.2, 0.34, '#5A3E2A', tx, 1.1, tz, sc, 0.05);
-      const leaf = box(2.5, 2.0, 2.3, snow ? '#DCE6EE' : night ? '#1B2E3E' : ['#3E7A4E', '#4A8A56', '#3E7A4E'][i % 3], tx, 3.0, tz, sc, 0.9);
-    });
-    // lights
-    sc.add(new THREE.HemisphereLight(snow ? '#E8F0F8' : night ? '#3A4C8A' : '#DCEAF6', snow ? '#8A94A4' : night ? '#141822' : '#6A6454', night ? 0.55 : snow ? 1.15 : 1.05));
-    const sun = new THREE.DirectionalLight(night ? '#9FB4E8' : snow ? '#FFFFFF' : '#FFF3DC', night ? 0.7 : snow ? 1.45 : 1.7);
-    sun.position.set(night ? -5 : 6, 12, night ? 8 : 10); sun.target.position.set(0, 1, -3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
-    Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 0.5, far: 40 }); sc.add(sun, sun.target);
-    let hatch = null, hoodL = null;
-    if (night) {
-      // closed gate bars between the pillars
-      for (let i = 0; i < 11; i++) box(0.05, 1.62, 0.05, '#1F2733', -1.66 + i * 0.33, 0.86, 3.15, sc, 0.02);
-      [0.35, 1.52].forEach((ry) => box(4.0, 0.07, 0.07, '#1F2733', 0, ry, 3.15, sc, 0.02));
-      // brass hatch on the gatehouse wall
-      hatch = P.makeHatch(); hatch.position.set(3.3, 1.42, 3.36); sc.add(hatch);
-      box(1.5, 0.24, 0.12, '#22315A', 3.3, 2.34, 3.33, sc, 0.03);
-      const nb = panel(key + 'notice', ['OFFICE BOX · AFTER HOURS'], { w: 1.42, h: 0.18, bg: '#22315A', fg: '#F2D37A', font: '800 70px Inter' }); nb.position.set(3.3, 2.34, 3.4); sc.add(nb);
-      hoodL = new THREE.PointLight('#FFD9A0', 9, 6, 2); hoodL.position.set(3.3, 2.15, 4.1); sc.add(hoodL);
-      const gl = new THREE.PointLight('#FFD9A0', 26, 16, 1.8); gl.position.set(0.4, 3.2, 4.4); sc.add(gl);
-    } else {
-      // open gate: one leaf swung inward to the left
-      const leaf = new THREE.Group(); leaf.position.set(-2.05, 0, 3.15); leaf.rotation.y = -1.15; sc.add(leaf);
-      for (let i = 0; i < 11; i++) box(0.05, 1.6, 0.05, '#28303E', 0.18 + i * 0.33, 0.85, 0, leaf, 0.02);
-      [0.35, 1.5].forEach((ry) => box(3.5, 0.07, 0.07, '#28303E', 1.85, ry, 0, leaf, 0.02));
-    }
-    return { sc, hatch, mode };
-  }
-  const SC = mkSchool(E, { key: 'sc', mode: 'day' });
-  const SN = mkSchool(E, { key: 'sn', mode: 'snow' });
-  const GN = mkSchool(E, { key: 'gn', mode: 'night' });
-
-  // ── COR: the school corridor (lockers left, head teacher's door + 1987 note back-left, noticeboard right) ──
-  const COR = P.makeHall(E, { wall: '#E4D2A2', key: 'cor', wallKind: 'paper', floor: '#6A5238', ceil: '#EDE6D6', trim: '#3E5C8C', w: 8.6, depth: 10, h: 3.25, holes: [], lampCol: '#FFF1DC', lampI: 16, hemiSky: '#D6E4F4', hemiGround: '#6A6050', hemiI: 0.95, dirCol: '#FFF6E8', dirI: 1.35, dirPos: [2.4, 4.2, 2.6], dirTgt: [0, 1.0, -4], runner: '#2E4E8A', shadowBox: 7, amb: 0.26, bg: '#DCE6F0', lampX: 0, lampZ: -4.4 });
-  { const sc = COR.scene, B = COR.BACK;
-    // ceiling strip lights
-    [-1.6, -4.8, -8.0].forEach((z) => box(0.26, 0.05, 1.5, P.glow('#FFF6E6', 1.1), 0, 3.19, z, sc, 0.03));
-    // lockers along the left wall
-    for (let i = 0; i < 11; i++) {
-      const z = -8.6 + i * 0.62, col = ['#3E7CA8', '#3E9A8E', '#4A78B0'][i % 3];
-      box(0.34, 1.5, 0.56, col, -4.0, 0.78, z, sc, 0.04);
-      box(0.03, 0.5, 0.3, P.shade(col, 0.84), -3.82, 0.82, z, sc, 0.02);
-      box(0.04, 0.1, 0.05, P.alumMat(), -3.82, 1.05, z + 0.18, sc, 0.015);
-      box(0.36, 0.05, 0.58, P.shade(col, 0.72), -4.0, 1.55, z, sc, 0.02);
-    }
-    // head teacher's door on the back wall, left
-    const hd = P.makeFrontDoor({ w: 1.1, h: 2.25, color: '#6A4A30', plate: null }); hd.position.set(-2.55, 0, B + 0.08); sc.add(hd);
-    const hp = panel('corHead', ['HEAD TEACHER'], { w: 1.1, h: 0.2, bg: '#22315A', fg: '#F2D37A', font: '900 92px Inter', border: '#D8A93C' }); hp.position.set(-2.55, 2.48, B + 0.14); sc.add(hp);
-    // the 1987 note pinned to the door (large enough to read in a close-up)
-    const note87 = P.makePinnedNote('87', { header: 'NOTE FROM HOME', date: '1987', lines: [{ t: 'Please excuse the whole', size: 44 }, { t: 'school. Snow day.', size: 48, col: '#5A1A14' }], sign: 'mum', top: 0.31 }, { w: 0.8, h: 0.57 });
-    note87.position.set(-2.42, 1.62, B + 0.2); note87.rotation.y = 0.05; note87.rotation.z = -0.045; sc.add(note87);
-    // noticeboard on the right
-    box(1.9, 1.25, 0.08, '#8A5A3A', 2.1, 1.75, B + 0.06, sc, 0.03); box(1.7, 1.05, 0.04, '#C79A62', 2.1, 1.75, B + 0.1, sc, 0.02);
-    const p1 = P.makePoster('corP1', 'NOTICES', ['SCHOOL OFFICE', 'ALL NOTES', 'STAMPED HERE'], { w: 0.62, h: 0.8, bg: '#F6EEDB', fg: '#2A2A33', accent: '#B22A20' }); p1.position.set(1.75, 1.78, B + 0.14); sc.add(p1);
-    const p2 = P.makePoster('corP2', 'CROSS-COUNTRY', ['FRIDAY · 11:00', 'ALL YEARS', 'RUN IN THE RAIN'], { w: 0.62, h: 0.8, bg: '#EAF2F8', fg: '#22315A', accent: '#2E6FB0' }); p2.position.set(2.48, 1.72, B + 0.14); p2.rotation.z = 0.04; sc.add(p2);
-    // small table with trophy + register
-    const rt = P.makeTable({ w: 1.1, d: 0.5, h: 0.78, col: '#B5703F' }); rt.position.set(0.4, 0, B + 0.7); sc.add(rt);
-  }
-  const corTess = pg(COR.scene, 'tess', 0.3, -3.6, -8);
-  const corSec = pg(COR.scene, 'secretary', 1.6, -6.2, -22);
-  const corHead = pg(COR.scene, 'head', -1.55, -8.6, 12);
-  const corSam = pg(COR.scene, 'sam', -1.5, -4.3, 16);
-  const corPriya = pg(COR.scene, 'priya', 1.35, -4.4, -12);
-  const corCallum = pg(COR.scene, 'callum', 0.9, -3.2, -18);
-  const corTeacher = pg(COR.scene, 'teacher', -2.6, -5.4, 24);
-  const corPhone = P.makePhone('lock', 'mum'); corPhone.visible = false; COR.scene.add(corPhone);
-  const BAG_COL = '#C0483A';
-  const corBag = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.36, 0.16), mat({ color: BAG_COL, roughness: 0.8 })); corBag.position.set(0.62, 0.86, -3.95); corBag.visible = false; COR.scene.add(corBag);
-
-  // ── CLS: the maths classroom (chalkboard + clock back, six desks, teacher's desk left) ──
-  const CLS = P.makeHall(E, { wall: '#F0E2BE', key: 'cls', wallKind: 'plain', floor: '#8A6A46', ceil: '#F0EAD8', trim: '#3E5C8C', w: 9.2, depth: 8.6, h: 3.3, holes: [], lampCol: '#FFF2DE', lampI: 18, hemiSky: '#DCE8F6', hemiGround: '#7A6A52', hemiI: 0.95, dirCol: '#FFF4E0', dirI: 1.35, dirPos: [-2.6, 4.4, 3.2], dirTgt: [0.4, 1.0, -4], runner: null, shadowBox: 7, amb: 0.26, bg: '#E4ECF4', lampX: 0, lampZ: -3.6 });
-  const clsBoard = P.makeBoardMesh('clsBoard', ['MATHS TEST', 'FRIDAY · 10:30'], { w: 4.3, h: 1.45 }); clsBoard.position.set(0.3, 2.2, -8.48); CLS.scene.add(clsBoard);
-  const clsBoard2 = P.makeBoardMesh('clsBoard2', ['REVISE!', 'p. 42 – 57'], { w: 4.3, h: 1.45 }); clsBoard2.position.set(0.3, 2.2, -8.47); clsBoard2.visible = false; CLS.scene.add(clsBoard2);
-  const clsClock = P.makeWallClock(); clsClock.position.set(3.55, 2.62, -8.5); clsClock.scale.setScalar(0.82); CLS.scene.add(clsClock);
-  { const sc = CLS.scene, B = CLS.BACK;
-    [-2.4, -5.2].forEach((z) => box(0.24, 0.05, 1.4, P.glow('#FFF8EA', 1.0), 0, CLS.h - 0.06, z, sc, 0.03));
-    // teacher's desk left
-    box(1.6, 0.08, 0.8, '#C8925A', -3.2, 0.82, -6.4, sc, 0.04); box(0.08, 0.8, 0.08, '#8A5A3A', -3.9, 0.4, -6.6, sc, 0.02); box(0.08, 0.8, 0.08, '#8A5A3A', -2.5, 0.4, -6.6, sc, 0.02); box(0.08, 0.8, 0.08, '#8A5A3A', -3.9, 0.4, -6.2, sc, 0.02); box(0.08, 0.8, 0.08, '#8A5A3A', -2.5, 0.4, -6.2, sc, 0.02); box(1.5, 0.5, 0.06, '#B5703F', -3.2, 0.55, -6.05, sc, 0.03);
-    // posters
-    const pp = P.makePoster('clsP', 'MATHS', ['TEST · FRIDAY', '10:30', 'NO NOTES'], { w: 0.85, h: 1.1, bg: '#F6EEDB', fg: '#2A2A33', accent: '#22315A' }); pp.position.set(-3.6, 2.1, B + 0.06); sc.add(pp);
-    const pp2 = P.makePoster('clsP2', 'TIMES TABLES', ['7 × 8 = 56', '9 × 6 = 54', '12 × 12 = 144'], { w: 0.85, h: 1.1, bg: '#EAF2F8', fg: '#22315A', accent: '#2E6FB0' }); pp2.position.set(3.75, 2.0, B + 0.06); pp2.rotation.z = -0.03; sc.add(pp2);
-    // clock face on the back wall right
-  }
-  const clsDesks = [[-0.35, -2.65], [1.35, -2.95], [-1.95, -3.15], [-0.35, -4.25], [1.35, -4.55], [-1.95, -4.75]];
-  clsDesks.forEach(([x, z]) => { const dk = P.makeDesk(); dk.position.set(x, 0, z); CLS.scene.add(dk); const ch = P.makeKidChair(); ch.position.set(x, 0, z - 0.34); CLS.scene.add(ch); });
-  const clsTess = pg(CLS.scene, 'tess', -0.35, -2.98, 0);
-  const clsDanny = pg(CLS.scene, 'danny', 1.35, -3.28, 0);
-  const clsSam = pg(CLS.scene, 'sam', -1.95, -3.48, 0);
-  const clsPriya = pg(CLS.scene, 'priya', -0.35, -4.58, 0);
-  const clsKidA = pg(CLS.scene, 'kidA', 1.35, -4.88, 0);
-  const clsKidB = pg(CLS.scene, 'kidB', -1.95, -5.08, 0);
-  const clsTeacher = pg(CLS.scene, 'teacher', -3.1, -7.6, 6);
-  const clsCallum = pg(CLS.scene, 'callum', 1.4, -2.95, 0); clsCallum.group.visible = false;
-  // desk-test sheet + C-grade sheet on Tess's desk
-  const clsSheet = P.makeSheet('clsTest', { header: 'MATHS TEST', sub: 'Name: Tess', lines: ['1.  47 + 68 =', '2.  9 × 7 =', '3.  144 ÷ 12 =', '4.  ⅜ of 64 ='] }, { w: 0.42, h: 0.3 }); clsSheet.rotation.x = -Math.PI / 2; clsSheet.position.set(-0.35, 0.635, -2.5); CLS.scene.add(clsSheet);
-  const clsSheetC = P.makeSheet('clsTestC', { header: 'MATHS TEST', sub: 'Name: Tess', lines: ['1.  47 + 68 = 115  ✓', '2.  9 × 7 = 63  ✓', '3.  144 ÷ 12 = 12  ✓', '4.  ⅜ of 64 = 24  '], grade: 'C' }, { w: 0.42, h: 0.3 }); clsSheetC.rotation.x = -Math.PI / 2; clsSheetC.position.set(-0.35, 0.637, -2.5); clsSheetC.visible = false; CLS.scene.add(clsSheetC);
-  // register on the teacher's desk
-  const clsReg = P.makeRegister(); clsReg.position.set(-3.2, 0.86, -6.35); clsReg.rotation.y = 0.2; CLS.scene.add(clsReg);
-
-  // ── OFF: the school office (counter, pigeonholes, secretary, stamp) ──
-  const OFF = P.makeHall(E, { wall: '#DDE6E2', key: 'off', wallKind: 'plain', floor: '#8A7A66', ceil: '#F2F0EA', trim: '#3E5C8C', w: 8.4, depth: 6.8, h: 3.05, holes: [], lampCol: '#FFF2DE', lampI: 18, hemiSky: '#DCE8F6', hemiGround: '#7A6A56', hemiI: 0.95, dirCol: '#FFF4E0', dirI: 1.3, dirPos: [-2.2, 4.0, 2.4], dirTgt: [0.2, 1.1, -3.4], runner: null, shadowBox: 6, amb: 0.26, bg: '#E4ECF4', lampX: 0.2, lampZ: -3.2 });
-  { const sc = OFF.scene, B = OFF.BACK;
-    [-1.8, -4.6].forEach((z) => box(0.24, 0.05, 1.3, P.glow('#FFF8EA', 1.0), 0.2, OFF.h - 0.06, z, sc, 0.03));
-    // counter across the room centre
-    box(3.6, 1.06, 0.7, '#B5703F', 0.3, 0.53, -4.3, sc, 0.05); box(3.76, 0.08, 0.86, '#E3D2B4', 0.3, 1.1, -4.3, sc, 0.04);
-    box(3.4, 0.5, 0.04, '#9A5F34', 0.3, 0.52, -3.94, sc, 0.03);
-    // glass screen posts + rail above the counter
-    [-1.4, 2.0].forEach((px) => box(0.09, 1.05, 0.09, '#E6DCC6', px, 1.66, -4.6, sc, 0.03));
-    box(3.5, 0.09, 0.09, '#E6DCC6', 0.3, 2.19, -4.6, sc, 0.03);
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 0.98), new THREE.MeshStandardMaterial({ color: '#CFE6F2', roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.22 })); glass.position.set(0.3, 1.66, -4.6); sc.add(glass);
-    // pigeonhole cabinet on the back wall
-    box(2.9, 1.5, 0.3, '#C8925A', 0.3, 2.0, B + 0.16, sc, 0.04);
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) box(0.38, 0.36, 0.06, '#7A5638', -0.82 + c * 0.45, 2.42 - r * 0.44, B + 0.32, sc, 0.01);
-    // sign above
-    box(3.2, 0.46, 0.14, '#22315A', 0.3, 2.88, B + 0.2, sc, 0.04);
-    const so = panel('offSign', ['SCHOOL OFFICE'], { w: 2.9, h: 0.36, bg: '#22315A', fg: '#F2D37A', font: '900 140px Inter' }); so.position.set(0.3, 2.88, B + 0.28); sc.add(so);
-    // tray of forms + bell on the counter
-    box(0.42, 0.05, 0.3, '#2E4E8A', -0.5, 1.165, -4.3, sc, 0.02); box(0.4, 0.03, 0.28, '#F3EAD8', -0.5, 1.2, -4.3, sc, 0.01);
-    const bell = new THREE.Group(); box(0.1, 0.03, 0.1, '#22315A', 0, 0.015, 0, bell, 0.02); const bd = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), P.plateMat()); bd.position.y = 0.06; bell.add(bd); bell.position.set(1.35, 1.14, -4.25); sc.add(bell);
-    // filing cabinet + plant left
-    box(0.7, 1.35, 0.6, '#C9CED2', -3.3, 0.675, -5.6, sc, 0.04);
-    // notice: ALL NOTES STAMPED
-    const pn = P.makePoster('offNotice', 'ALL NOTES', ['MUST BE', 'STAMPED', 'AT THE OFFICE'], { w: 0.72, h: 0.95, bg: '#F6EEDB', fg: '#2A2A33', accent: '#B22A20' }); pn.position.set(2.4, 1.86, B + 0.06); sc.add(pn);
-    // rubber stamp on its pad, on the counter
-    const stamp = P.makeStamp(); stamp.position.set(0.75, 1.14, -4.18); sc.add(stamp);
-    OFF.stamp = stamp;
-  }
-  const offSec = pg(OFF.scene, 'secretary', 0.55, -5.35, 4);
-  const offTess = pg(OFF.scene, 'tess', 0.35, -2.75, 172);
-  const offMum = pg(OFF.scene, 'mum', -1.35, -1.9, 24); offMum.group.visible = false;
-  // the note Tess hands in (counter)
-  const offNote = P.makeNote('offNote', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Please excuse Tess from the', size: 40 }, { t: 'maths test at ten thirty.', size: 40 }, { t: 'Wren has a bad cough…', size: 40 }], sign: 'mum' }, { w: 0.36, h: 0.255 });
-  offNote.position.set(0.42, 1.16, -4.28); offNote.rotation.x = -Math.PI / 2; offNote.rotation.z = 0.08; OFF.scene.add(offNote); offNote.visible = false;
-
-  // ── KIT: Tess's kitchen (fridge back-right, table left, high chair, door on the left wall, window + clock back) ──
-  const KIT = P.makeHall(E, { wall: '#E8D8A8', key: 'kit', wallKind: 'paper', floor: '#8A5A36', ceil: '#F2EBDC', trim: '#F3EAD8', w: 8.4, depth: 6.8, h: 2.95, holes: [], lampCol: '#FFF2DC', lampI: 18, hemiSky: '#E6EEF8', hemiGround: '#8A7A62', hemiI: 0.95, dirCol: '#FFF6E4', dirI: 1.45, dirPos: [-2.6, 4.2, 3.4], dirTgt: [0.2, 1.0, -4], runner: null, shadowBox: 6.5, amb: 0.28, bg: '#F0EEE6', lampX: 0, lampZ: -3.4 });
-  const KITB = KIT.BACK;
-  const kitFridge = P.makeFridge(); kitFridge.position.set(1.75, 0, -5.86); KIT.scene.add(kitFridge);
-  const kitClock = P.makeWallClock(); kitClock.position.set(-0.25, 2.38, KITB + 0.06); kitClock.scale.setScalar(0.66); KIT.scene.add(kitClock);
-  { const sc = KIT.scene, B = KIT.BACK;
-    // window back-left with a bright day sky
-    box(1.45, 1.2, 0.08, '#F3EAD8', -2.25, 1.92, B + 0.06, sc, 0.05);
-    const skyT = P.paperTex('kitSky', { w: 128, h: 128, draw: (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#8FC0EA'); gr.addColorStop(0.62, '#CFE6F6'); gr.addColorStop(1, '#EAF2D8'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#FFFFFF'; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(20 + i * 30, 28 + (i % 2) * 16, 16, 7, 0, 0, 7); g.fill(); } g.fillStyle = '#7FA86A'; g.fillRect(0, h - 26, w, 26); g.fillStyle = '#B5703F'; g.fillRect(0, h - 44, w * 0.4, 20); } });
-    const sky = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 1.0), new THREE.MeshBasicMaterial({ map: skyT, toneMapped: false })); sky.position.set(-2.25, 1.92, B + 0.11); sc.add(sky);
-    box(0.05, 1.0, 0.05, '#F3EAD8', -2.25, 1.92, B + 0.13, sc, 0.01); box(1.24, 0.05, 0.05, '#F3EAD8', -2.25, 1.92, B + 0.13, sc, 0.01);
-    box(1.6, 0.08, 0.22, '#F3EAD8', -2.25, 1.3, B + 0.1, sc, 0.03);
-    // counter run along the back wall left of the fridge (back-left) with kettle + fruit bowl
-    box(2.3, 0.9, 0.62, '#E9E2D2', -0.05, 0.45, B + 0.34, sc, 0.04); box(2.4, 0.07, 0.7, '#5C6B7A', -0.05, 0.93, B + 0.34, sc, 0.03);
-    box(0.9, 0.7, 0.36, '#DDE3E8', -0.7, 1.9, B + 0.2, sc, 0.04); box(0.9, 0.7, 0.36, '#DDE3E8', 0.35, 1.9, B + 0.2, sc, 0.04);
-    box(0.3, 0.28, 0.3, '#C2504A', 0.5, 1.11, B + 0.38, sc, 0.08);
-    box(1.9, 0.5, 0.05, '#C6D2D8', -0.05, 1.42, B + 0.64, sc, 0.02);
-    // tiled splashback strip
-    box(2.3, 0.3, 0.03, '#F3F4EE', -0.05, 1.22, B + 0.66, sc, 0.01);
-    // table + two chairs (left)
-    const tb = P.makeTable({ w: 1.35, d: 0.82, h: 0.77, col: '#C8925A' }); tb.position.set(-1.55, 0, -3.3); sc.add(tb);
-    const chL = P.makeChair('#B5703F'); chL.position.set(-1.9, 0, -3.95); sc.add(chL);
-    const chR = P.makeChair('#B5703F'); chR.position.set(-1.15, 0, -3.95); sc.add(chR);
-    // high chair
-    const hc = P.makeHighChair('#C8925A'); hc.position.set(0.75, 0, -3.15); sc.add(hc); KIT.highChair = hc;
-    // door on the left wall
-    const kd = P.makeFrontDoor({ w: 1.05, h: 2.2, color: '#6A4A30', plate: null, openTo: 1 }); kd.position.set(-4.12, 0, -4.7); kd.rotation.y = Math.PI / 2; sc.add(kd); KIT.door = kd;
-    box(0.14, 2.36, 1.3, '#F3EAD8', -4.16, 1.18, -4.7, sc, 0.04);
-    // calendar
-    const cal = panel('kitCal', ['DEC', '12'], { w: 0.46, h: 0.58, bg: '#FBF7EC', fg: ['#B22A20', '#22315A'], font: '900 150px Inter', border: '#B22A20' }); cal.position.set(0.95, 2.05, B + 0.05); sc.add(cal);
-    // fridge door dressing: drawings + magnets + notes
-    const d1 = P.makeFridgeDrawing(); d1.position.set(1.52, 1.5, -5.53); sc.add(d1);
-    const d2 = P.makeFridgeDrawing(); d2.position.set(2.02, 1.22, -5.53); d2.rotation.z = 0.08; d2.scale.setScalar(0.8); sc.add(d2);
-    // ten blank pre-signed notes under the magnet (small on the fridge door)
-    const stack = new THREE.Group(); stack.position.set(1.78, 1.42, -5.534); sc.add(stack); KIT.stack = stack;
-    for (let i = 0; i < 10; i++) {
-      const r = i % 2, c = Math.floor(i / 2) % 2, row = Math.floor(i / 4);
-      const nt = P.makeNote('kblank' + i, { header: 'NOTE FROM HOME', lines: [], sign: 'mum', date: 'Sun' }, { w: 0.25, h: 0.176 });
-      nt.position.set((c ? 0.13 : -0.13), -row * 0.185 + 0.06, 0.002 * i); nt.rotation.z = (r ? 0.05 : -0.04); stack.add(nt);
-    }
-    const mag = P.makeMagnet('#E23B2E', 1.9); mag.position.set(0.0, 0.27, 0.03); stack.add(mag);
-    // the old yellowed note low on the lower door
-    const old = P.makeNote('kold', { yellow: true, header: 'NOTE FROM HOME', lines: [{ t: 'Please excuse ______', size: 48 }, { t: 'for Rule 13.', size: 56, col: '#5A1A14' }], sign: 'none', top: 0.33 }, { w: 0.27, h: 0.19 });
-    old.position.set(2.14, 0.84, -5.532); old.rotation.z = 0.07; sc.add(old); KIT.oldNote = old;
-    // the note Tess writes on Friday (on the upper door, left side)
-    const mine = P.makeNote('kmine', { header: 'NOTE FROM HOME', lines: [{ t: 'Please excuse Tess from the', size: 44 }, { t: 'maths test at ten thirty.', size: 44 }], sign: 'mum', top: 0.33 }, { w: 0.3, h: 0.21 });
-    mine.position.set(1.52, 1.36, -5.53); mine.visible = false; sc.add(mine); KIT.mineNote = mine;
-    // black pen on the table
-    const pen = P.makePen('#1F3A8A'); pen.rotation.x = Math.PI / 2; pen.position.set(-1.2, 0.79, -3.15); pen.visible = false; sc.add(pen); KIT.pen = pen;
-  }
-  const kitMum = pg(KIT.scene, 'mum', 0.95, -4.55, 8);
-  const kitTess = pg(KIT.scene, 'tess', 1.45, -4.35, 6);
-  const kitWren = pg(KIT.scene, 'wren', 0.75, -3.25, 0);
-  const kitChWren = pg(KIT.scene, 'wren', -1.15, -3.5, 0); kitChWren.group.visible = false;
-  const kitSteth = P.makeStethoscope(); kitSteth.visible = false; KIT.scene.add(kitSteth);
-  const kitPhone = P.makePhone('lock', 'mum'); kitPhone.visible = false; KIT.scene.add(kitPhone);
-  KIT.steth = kitSteth; KIT.phone = kitPhone;
-
-  // ── FR: the fridge door, flat and BIG, for close-ups of the notes ──
-  const FR = new THREE.Scene(); FR.background = new THREE.Color('#E9DDB8'); FR.environment = E.envMap; FR.environmentIntensity = 0.3;
-  { const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), mat({ map: P.wallpaperTex('#E6D6A6', 'frw', [3, 2]), roughness: 0.85 })); wall.position.set(0, 1.8, -0.12); FR.add(wall);
-    const door = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.3), mat({ color: '#F1F3EE', roughness: 0.42 })); door.position.set(0, 1.62, 0); FR.add(door);
-    box(2.6, 0.05, 0.02, '#D3D8D2', 0, 3.28, 0.012, FR, 0.01); box(2.62, 0.045, 0.03, '#BFC6C0', 0, 1.06, 0.014, FR, 0.01);
-    box(0.1, 0.7, 0.08, P.alumMat(), 1.15, 1.78, 0.05, FR, 0.03);
-    FR.add(new THREE.HemisphereLight('#FFF6E4', '#8A7A62', 1.0));
-    const keyL = new THREE.DirectionalLight('#FFF6E8', 1.45); keyL.position.set(1.4, 3.6, 4.4); keyL.target.position.set(0, 1.7, 0); FR.add(keyL, keyL.target);
-    const fillL = new THREE.PointLight('#FFE9C8', 5, 8, 1.8); fillL.position.set(-1.8, 2.6, 2.8); FR.add(fillL);
-  }
-  // unsigned + signed note (rule beat: "only works with a parent's signature")
-  const frUnsigned = P.makeNote('frUns', { header: 'NOTE FROM HOME', lines: [{ t: 'Please excuse ______', size: 46 }, { t: 'for ______.', size: 46 }], sign: 'none', top: 0.33 }, { w: 0.86, h: 0.61 }); frUnsigned.position.set(0, 1.9, 0.03); FR.add(frUnsigned);
-  const frSigned = P.makeNote('frSig', { header: 'NOTE FROM HOME', lines: [{ t: 'Please excuse ______', size: 46 }, { t: 'for ______.', size: 46 }], sign: 'mum', top: 0.33 }, { w: 0.86, h: 0.61 }); frSigned.position.set(0, 1.9, 0.035); frSigned.visible = false; FR.add(frSigned);
-  // a sample signed note for "any reason" (dentist / bad cold)
-  const frAny = P.makeNote('frAny', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Please excuse Tess for', size: 46 }, { t: 'any reason at all.', size: 46 }], sign: 'mum', top: 0.33 }, { w: 0.86, h: 0.61 }); frAny.position.set(0, 1.9, 0.04); frAny.visible = false; FR.add(frAny);
-  // ten blank pre-signed notes grid + magnet
-  const frStack = new THREE.Group(); FR.add(frStack);
-  for (let r = 0; r < 5; r++) for (let c = 0; c < 2; c++) {
-    const i = r * 2 + c;
-    const nt = P.makeNote('frb' + i, { header: 'NOTE FROM HOME', date: 'Sunday', lines: [{ t: 'Please excuse ______', size: 46 }, { t: 'for ______.', size: 46 }], sign: 'mum', top: 0.33 }, { w: 0.56, h: 0.4 });
-    nt.position.set(c ? 0.31 : -0.31, 2.2 - r * 0.3, 0.02 + i * 0.001); nt.rotation.z = (i % 3 - 1) * 0.025; frStack.add(nt);
-  }
-  const frMag = P.makeMagnet('#E23B2E', 4.2); frMag.position.set(0, 2.5, 0.07); frStack.add(frMag);
-  // the old yellowed Rule 13 note (special texture: name scribbled out)
-  const oldTex = canvasTex('c3oldNote13', 780, 560, (g, w, h) => {
-    g.fillStyle = '#E2C988'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 46; i++) { g.fillStyle = `rgba(110,80,26,${(0.04 + P.rnd(i) * 0.06).toFixed(3)})`; g.beginPath(); g.arc(P.rnd(i * 2.3 + 1) * w, P.rnd(i * 4.1 + 3) * h, 8 + P.rnd(i) * 34, 0, 7); g.fill(); }
-    g.strokeStyle = 'rgba(120,90,40,0.5)'; g.lineWidth = 5; g.strokeRect(14, 14, w - 28, h - 28);
-    g.strokeStyle = 'rgba(80,60,30,0.22)'; g.lineWidth = 4; g.beginPath(); g.moveTo(w * 0.5, 20); g.lineTo(w * 0.5 + 6, h - 20); g.stroke();
-    g.fillStyle = '#2A3A6A'; g.font = '800 36px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NOTE FROM HOME', w / 2, 62);
-    g.fillStyle = '#B22A20'; g.fillRect(w * 0.22, 86, w * 0.56, 4);
-    g.textAlign = 'left'; g.fillStyle = '#22315A'; g.font = 'italic 700 46px Caladea, Georgia, serif';
-    g.fillText('Please excuse', 84, 208);
-    // scribbled-out name over the blank line
-    g.strokeStyle = '#22315A'; g.lineWidth = 4; g.beginPath(); g.moveTo(84, 268); g.lineTo(w - 76, 268); g.stroke();
-    g.strokeStyle = '#1A1A1E'; g.lineWidth = 8; g.lineCap = 'round';
-    for (let i = 0; i < 12; i++) { g.beginPath(); const yy = 232 + i * 6; g.moveTo(408, yy + (i % 2 ? 3 : -3)); g.bezierCurveTo(470, yy - 18, 560, yy + 18, 690, yy + (i % 2 ? -4 : 4)); g.stroke(); }
-    for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(420 + i * 42, 222); g.lineTo(436 + i * 42, 280); g.stroke(); }
-    g.fillStyle = '#5A1A14'; g.font = 'italic 700 58px Caladea, Georgia, serif'; g.fillText('for Rule 13.', 84, 356);
-    g.fillStyle = 'rgba(40,50,80,0.5)'; g.font = 'italic 700 30px Caladea, Georgia, serif'; g.fillText('(no signature)', 84, 486);
-  });
-  const frOld = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.605), new THREE.MeshStandardMaterial({ map: oldTex, roughness: 0.92, side: THREE.DoubleSide })); frOld.position.set(0, 0.92, 0.04); frOld.rotation.z = 0.025; FR.add(frOld); frOld.visible = false;
-  // Tess's Friday note: first line only, then both lines
-  const frMineA = P.makeNote('frMineA', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Please excuse Tess from the', size: 46 }, { t: 'maths test at ten thirty.', size: 46 }], sign: 'mum', top: 0.33 }, { w: 0.88, h: 0.62 }); frMineA.position.set(0, 1.9, 0.04); frMineA.visible = false; FR.add(frMineA);
-  const frMineB = P.makeNote('frMineB', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Please excuse Tess from the', size: 44 }, { t: 'maths test at ten thirty.', size: 44 }, { t: 'Wren has a bad cough and kept', size: 44 }, { t: 'Tess awake all night.', size: 44 }], sign: 'mum', top: 0.3 }, { w: 0.88, h: 0.62 }); frMineB.position.set(0, 1.9, 0.045); frMineB.visible = false; FR.add(frMineB);
-  // Mum's Monday note: as written (two lines)
-  const frMumA = P.makeNote('frMumA', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Wren has finished coughing.', size: 46 }, { t: 'She will sleep tonight.', size: 46 }], sign: 'mum', top: 0.33 }, { w: 0.88, h: 0.62 }); frMumA.position.set(0, 1.9, 0.04); frMumA.visible = false; FR.add(frMumA);
-  const frMumB = P.makeNote('frMumB', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Wren has finished coughing.', size: 44 }, { t: 'She will sleep tonight.', size: 44 }, { t: 'And Tess will sit her maths', size: 44 }, { t: 'test on Monday.', size: 44 }], sign: 'mum', top: 0.3 }, { w: 0.88, h: 0.62 }); frMumB.position.set(0, 1.9, 0.045); frMumB.visible = false; FR.add(frMumB);
-  const frPen = P.makePen('#B22A20'); frPen.position.set(0.34, 1.84, 0.08); frPen.rotation.z = -0.7; frPen.rotation.x = 0.5; frPen.visible = false; FR.add(frPen);
-  const frKnee = P.makeNote('frKnee', { header: 'NOTE FROM HOME', date: 'Friday', lines: [{ t: 'Please excuse Tess from', size: 46 }, { t: 'cross-country.', size: 46 }, { t: 'Tess has a bad knee.', size: 52, col: '#5A1A14' }], sign: 'mum', top: 0.3 }, { w: 0.88, h: 0.62 }); frKnee.position.set(0, 1.9, 0.04); frKnee.visible = false; FR.add(frKnee);
-  const frThroat = P.makeNote('frThroat', { header: 'NOTE FROM HOME', date: 'November', lines: [{ t: 'Please excuse Tess from', size: 46 }, { t: 'school.', size: 46 }, { t: 'Tess has a sore throat.', size: 52, col: '#5A1A14' }], sign: 'mum', top: 0.3 }, { w: 0.88, h: 0.62 }); frThroat.position.set(0, 1.9, 0.04); frThroat.visible = false; FR.add(frThroat);
-
-  // ── WAIT: the dentist waiting room (mint walls, row of chairs, tooth poster, TUESDAY calendar, fish tank, clock) ──
-  const WAIT = P.makeHall(E, { wall: '#BFD8D2', key: 'wait', wallKind: 'plain', floor: '#B9BEC4', ceil: '#EEF4F2', trim: '#F3EAD8', w: 7.6, depth: 5.4, h: 2.85, holes: [], lampCol: '#F0FAFF', lampI: 18, hemiSky: '#D8ECF0', hemiGround: '#6A6A60', hemiI: 1.0, dirCol: '#FFF8F0', dirI: 1.3, dirPos: [-2.4, 3.8, 2.6], dirTgt: [0, 1.0, -3], runner: null, shadowBox: 5.5, amb: 0.3, bg: '#E4EEF0', lampX: 0, lampZ: -2.6 });
-  { const sc = WAIT.scene, B = WAIT.BACK;
-    for (let i = 0; i < 6; i++) {
-      const ch = P.makeHallChair(i % 2 ? '#3FA7A0' : '#3C7BD8'); ch.position.set(-1.35 + i * 0.56, 0, B + 0.62); sc.add(ch);
-    }
-    const wc = P.makeWallClock(); wc.position.set(0.2, 2.35, B + 0.06); wc.scale.setScalar(0.72); sc.add(wc); wc.userData.set(10, 15);
-    const tp = P.makePoster('waitTooth', 'BRUSH TWICE', ['FLOSS DAILY', 'SEE YOU IN SIX', 'MONTHS'], { w: 0.86, h: 1.08, bg: '#F6FBF8', fg: '#22315A', accent: '#3FA7A0' }); tp.position.set(-2.3, 1.75, B + 0.06); sc.add(tp);
-    const cal = panel('waitCal', ['TUESDAY', 'DENTIST'], { w: 1.15, h: 0.72, bg: '#FBF7EC', fg: ['#B22A20', '#22315A'], font: '900 110px Inter', border: '#B22A20' }); cal.position.set(1.9, 1.95, B + 0.06); cal.rotation.z = 0.02; sc.add(cal);
-    // fish tank on a stand, left corner
-    box(1.0, 0.55, 0.55, '#8A5A3A', -2.65, 0.275, -1.4, sc, 0.04); box(0.94, 0.55, 0.5, '#7FC8E8', -2.65, 0.86, -1.4, sc, 0.06);
-    box(0.98, 0.06, 0.54, '#22315A', -2.65, 1.16, -1.4, sc, 0.02);
-    WAIT.fish = new THREE.Group(); WAIT.fish.position.set(-2.65, 0.86, -1.4); sc.add(WAIT.fish);
-    [[-0.22, 0.08], [0.15, -0.06], [0.02, 0.12]].forEach(([fx, fy], i) => { const f = box(0.11, 0.055, 0.03, i ? '#E2673A' : '#F2C230', fx, fy, 0.2, WAIT.fish, 0.02); f.rotation.z = i ? 0.08 : -0.06; });
-    // low table with magazines, centre front
-    box(1.1, 0.06, 0.6, '#B5703F', 0.3, 0.4, -2.9, sc, 0.04); [[-0.2, -2.66], [0.8, -2.66], [-0.2, -3.14], [0.8, -3.14]].forEach(([x, z]) => box(0.06, 0.4, 0.06, '#8A5A3A', x, 0.2, z, sc, 0.02));
-    const mg1 = panel('waitMg', ['THE WEEKLY', 'TEETH'], { w: 0.32, h: 0.22, bg: '#E8F2F8', fg: '#22315A', font: '900 90px Inter', border: '#2E6FB0' }); mg1.rotation.x = -Math.PI / 2; mg1.position.set(0.18, 0.44, -2.9); mg1.rotation.z = 0.2; sc.add(mg1);
-    // reception window (glass) on the right side
-    box(0.1, 1.1, 1.8, '#F3EAD8', 3.35, 1.55, -2.4, sc, 0.04); box(0.06, 0.86, 1.56, P.glow('#DCF0F4', 0.5), 3.28, 1.55, -2.4, sc, 0.03);
-    const rec = panel('waitRec', ['RECEPTION'], { w: 1.0, h: 0.2, bg: '#22315A', fg: '#F2D37A', font: '900 90px Inter' }); rec.rotation.y = -Math.PI / 2; rec.position.set(3.28, 2.28, -2.4); sc.add(rec);
-  }
-  const waitDanny = pg(WAIT.scene, 'danny', -0.79, -4.72, 0);
-  const waitRecep = pg(WAIT.scene, 'recep', 2.75, -3.6, -70); waitRecep.group.visible = false;
-  const waitGranny = pg(WAIT.scene, 'granny', 0.33, -4.73, 0);
-  const waitKidC = pg(WAIT.scene, 'kidC', 1.45, -4.74, 0);
-
-  // ── HALL: the school hall on a rainy cross-country afternoon (big window back, chairs) ──
-  const HALL = P.makeHall(E, { wall: '#D9C7A4', key: 'hall', wallKind: 'plain', floor: '#A9793F', ceil: '#EFE7D6', trim: '#3E5C8C', w: 8.4, depth: 8.0, h: 3.75, holes: [], lampCol: '#FFF2DE', lampI: 12, hemiSky: '#C6D6E8', hemiGround: '#5E5A50', hemiI: 0.8, dirCol: '#DCE8F8', dirI: 0.85, dirPos: [1.5, 4.2, 2.5], dirTgt: [0.5, 1.4, -4], runner: null, shadowBox: 7, amb: 0.22, bg: '#C8D4E0', lampX: 0, lampZ: -4.0 });
-  { const sc = HALL.scene, B = HALL.BACK;
-    // big window
-    box(3.5, 2.15, 0.1, '#F3EAD8', 0.65, 2.15, B + 0.06, sc, 0.05);
-    const rainTex = P.paperTex('rainGlass', { w: 320, h: 200, draw: (g, w, h) => {
-      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#7E96B4'); gr.addColorStop(0.6, '#9FB2C6'); gr.addColorStop(1, '#B8C6D0'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      g.fillStyle = 'rgba(60,84,110,0.55)'; for (let i = 0; i < 9; i++) g.fillRect((i * 47) % w, h * 0.52 - (i % 3) * 8, 30, h * 0.5);
-      g.fillStyle = '#6A8A5A'; g.fillRect(0, h - 26, w, 26);
-      g.strokeStyle = 'rgba(230,240,250,0.55)'; g.lineWidth = 2; for (let i = 0; i < 70; i++) { const x = (i * 53.3) % w, y = (i * 31.7) % (h - 30); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 5, y + 22); g.stroke(); }
-      // tiny runners in the rain
-      g.fillStyle = '#E8B21C'; for (let i = 0; i < 4; i++) g.fillRect(70 + i * 46, h - 62 - (i % 2) * 3, 8, 16);
-    } });
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.26, 1.92), new THREE.MeshBasicMaterial({ map: rainTex, toneMapped: false })); glass.position.set(0.65, 2.15, B + 0.12); sc.add(glass);
-    box(0.07, 1.92, 0.07, '#F3EAD8', 0.65, 2.15, B + 0.14, sc, 0.02); box(3.26, 0.07, 0.07, '#F3EAD8', 0.65, 2.15, B + 0.14, sc, 0.02);
-    box(3.7, 0.1, 0.24, '#F3EAD8', 0.65, 1.03, B + 0.12, sc, 0.03);
-    // benches / chairs along the left
-    [[-1.55, -3.35], [-1.0, -3.4], [-2.1, -3.3]].forEach(([x, z]) => { const ch = P.makeHallChair('#3C7BD8'); ch.position.set(x, 0, z); sc.add(ch); });
-    // wall bars + notice on right
-    const pn = P.makePoster('hallP', 'SPORTS DAY', ['CROSS-COUNTRY', 'FRIDAY · RAIN OR SHINE'], { w: 0.95, h: 1.2, bg: '#EAF2F8', fg: '#22315A', accent: '#2E6FB0' }); pn.position.set(3.1, 1.9, B + 0.06); sc.add(pn);
-    // ceiling lights
-    box(0.26, 0.05, 1.5, P.glow('#FFF8EA', 1.0), 0, 3.69, -3.0, sc, 0.03);
-  }
-  const hallTess = pg(HALL.scene, 'tess', -1.28, -3.56, 14);
-
-  // ── CANT: the school canteen from the yard (serving hatch with Callum's mum, clock 10:10, ambulance pulls up) ──
-  const CANT = new THREE.Scene(); CANT.background = new THREE.Color('#9FBAD6'); CANT.environment = E.envMap; CANT.environmentIntensity = 0.3;
-  { const gr = new THREE.Mesh(new THREE.PlaneGeometry(90, 60), mat({ color: '#7E8790', roughness: 0.95 })); gr.rotation.x = -Math.PI / 2; gr.position.set(0, 0, 6); gr.receiveShadow = true; CANT.add(gr);
-    box(26, 0.14, 9, '#B9BEC6', 0, 0.07, -2.4, CANT, 0.03);
-    box(16, 3.7, 3.2, mat({ map: P.wallpaperTex('#C98A5A', 'cant', [8, 2]), roughness: 0.85 }), 0, 1.85, -8.2, CANT, 0.05);
-    box(16.7, 0.34, 3.6, '#4A4038', 0, 3.87, -8.2, CANT, 0.05);
-    // serving hatch
-    box(3.0, 1.5, 0.12, '#2A2A33', 0, 1.72, -6.56, CANT, 0.05);
-    box(3.2, 0.1, 0.6, '#E3D2B4', 0, 1.02, -6.36, CANT, 0.04);
-    box(0.5, 0.42, 0.4, '#C6D0D8', -1.05, 1.28, -6.2, CANT, 0.08); box(0.44, 0.4, 0.36, '#C6D0D8', 0.95, 1.27, -6.2, CANT, 0.08);
-    const mn = panel('cantMenu', ['CHIPS · SOUP · JACKETS'], { w: 2.7, h: 0.2, bg: '#22315A', fg: '#F2D37A', font: '800 64px Inter' }); mn.position.set(0, 2.62, -6.52); CANT.add(mn);
-    box(4.6, 0.55, 0.16, '#22315A', 0, 3.22, -6.56, CANT, 0.05);
-    const sg = panel('cantSign', ['SCHOOL CANTEEN'], { w: 4.3, h: 0.44, bg: '#22315A', fg: '#F2D37A', font: '900 130px Inter' }); sg.position.set(0, 3.22, -6.46); CANT.add(sg);
-    const cc = P.makeWallClock(); cc.position.set(-3.9, 2.7, -6.56); cc.scale.setScalar(0.9); CANT.add(cc); cc.userData.set(10, 10);
-    // windows either side + door
-    [-4.6, 4.6].forEach((wx) => { box(2.0, 1.3, 0.1, '#E6DCC6', wx, 2.0, -6.56, CANT, 0.04); box(1.74, 1.04, 0.08, new THREE.MeshStandardMaterial({ color: '#9FC4E2', roughness: 0.2 }), wx, 2.0, -6.5, CANT, 0.03); });
-    [-5.2, 5.4].forEach((tx) => { box(0.12, 0.72, 1.5, '#B5703F', tx, 0.74, -3.4, CANT, 0.04); box(0.9, 0.08, 0.08, '#8A5A3A', tx, 0.08, -3.9, CANT, 0.03); box(0.9, 0.08, 0.08, '#8A5A3A', tx, 0.08, -2.9, CANT, 0.03); });
-    CANT.add(new THREE.HemisphereLight('#DCEAF6', '#6A6454', 1.05));
-    const sun = new THREE.DirectionalLight('#FFF3DC', 1.75); sun.position.set(7, 12, 10); sun.target.position.set(0, 1, -2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 0.5, far: 40 }); CANT.add(sun, sun.target);
-  }
-  const cantMum = pg(CANT, 'canteen', 0.05, -6.05, 0);
-  const cantAmb = P.makeAmbulance(); cantAmb.position.set(2.0, 0, 1.4); cantAmb.rotation.y = -0.22; cantAmb.visible = false; CANT.add(cantAmb);
-  const cantCallum = pg(CANT, 'callum', 3.9, -5.35, 0, { height: 1.72 });
-  const cantNote = P.makeNote('cantNote', { header: 'NOTE FROM HOME', date: 'Friday', lines: [{ t: 'Please excuse Callum,', size: 48 }, { t: "his mum's in hospital.", size: 48 }], sign: 'mum', top: 0.33 }, { w: 0.62, h: 0.44 }); cantNote.position.set(3.9, 1.2, -5.55); cantNote.visible = false; CANT.add(cantNote);
-  { const ct = P.makeTable({ w: 1.15, d: 0.66, h: 0.74, col: '#C8925A' }); ct.position.set(4.35, 0, -4.05); CANT.add(ct);
-    const cc = P.makeChair('#B5703F'); cc.position.set(4.35, 0, -4.62); CANT.add(cc);
-    const cs = P.makeSheet('cantTest', { header: 'MATHS TEST', sub: 'Name: Callum', lines: ['1.  12 ? 8 =', '2.  144 ? 12 =', '3.  ? of 48 ='] }, { w: 0.4, h: 0.28 }); cs.rotation.x = -Math.PI / 2; cs.rotation.z = 0.12; cs.position.set(4.35, 0.748, -4.0); cs.visible = false; CANT.add(cs); CANT.testSheet = cs; }
-
-  // ── SNOW: school front snowed under (SN = same builder, snow mode) ──
-  const snHead = pg(SN.sc, 'head', -1.1, 1.6, 14);
-  const snCaretaker = pg(SN.sc, 'caretaker', 0.55, 2.4, -18);
-  const snShovel = P.makeShovel(); snShovel.position.set(1.06, 0, 2.3); snShovel.rotation.set(0.2, 0.1, -0.55); snShovel.visible = false; SN.sc.add(snShovel);
-  const snKids = [pg(SN.sc, 'kidA', -2.2, 0.6, 20), pg(SN.sc, 'kidC', -1.5, 0.1, 8), pg(SN.sc, 'kidD', -0.3, -0.4, -6), pg(SN.sc, 'kidB', 0.9, -0.9, -10), pg(SN.sc, 'priya', 2.0, 0.3, -16)];
-  const snTess = pg(SN.sc, 'tess', -0.7, 1.9, 12);
-
-  // ── SC cast (day school front) ──
-  const scTess = pg(SC.sc, 'tess', 1.05, 2.2, -12);
-  const scTeacher = pg(SC.sc, 'teacher', -1.5, 1.5, 20);
-  const scSam = pg(SC.sc, 'sam', -3.0, 1.2, 8);
-  const scPriya = pg(SC.sc, 'priya', 2.9, 1.4, -16);
-  const scMum = pg(SC.sc, 'mum', -2.1, 3.4, 10); scMum.group.visible = false;
-  const scWren = pg(SC.sc, 'wren', -1.6, 2.9, 10); scWren.group.visible = false;
-  const scCallum = pg(SC.sc, 'callum', -0.6, 1.3, 10);
-  const scTess2 = pg(SC.sc, 'tess', 1.05, 2.2, -12);   // used as the running-kit / second Tess pose when needed
-  // cross-country start bib for scTess (a little paper number on the jacket)
-  const scBib = panel('scBib', ['27'], { w: 0.26, h: 0.2, bg: '#F3EAD8', fg: '#22315A', font: '900 130px Inter', border: '#22315A' }); scBib.position.set(1.05, 1.0, 2.34); scBib.visible = false; SC.sc.add(scBib);
-
-  // ── GN cast (night at the gate) ──
-  const gnMum = pg(GN.sc, 'mum', 1.35, 4.75, 12);
-  const gnTess = pg(GN.sc, 'tess', 2.3, 4.95, -4);
-  const gnWren = pg(GN.sc, 'wren', 1.7, 4.8, 12);
-  const gnNote = P.makeNote('gnNote', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Wren has finished coughing.', size: 44 }, { t: 'She will sleep tonight.', size: 44 }, { t: 'And Tess will sit her maths', size: 44 }, { t: 'test on Monday.', size: 44 }], sign: 'mum', top: 0.3 }, { w: 0.44, h: 0.31 }); gnNote.position.set(1.62, 1.2, 4.6); gnNote.visible = false; GN.sc.add(gnNote);
-  const gnNote2 = P.makeNote('gnNote2', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Wren has finished coughing.', size: 44 }, { t: 'She will sleep tonight.', size: 44 }], sign: 'mum', top: 0.33 }, { w: 0.44, h: 0.31 }); gnNote2.position.set(1.62, 1.2, 4.6); gnNote2.visible = false; GN.sc.add(gnNote2);
-  // the big readable version of Mum's note, flat in front of the hatch for the writing close-up
-  const gnBigA = P.makeNote('gnBigA', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Wren has finished coughing.', size: 46 }, { t: 'She will sleep tonight.', size: 46 }], sign: 'mum', top: 0.33 }, { w: 0.8, h: 0.57 }); gnBigA.position.set(3.3, 1.5, 4.3); gnBigA.visible = false; GN.sc.add(gnBigA);
-  const gnBigB = P.makeNote('gnBigB', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Wren has finished coughing.', size: 44 }, { t: 'She will sleep tonight.', size: 44 }, { t: 'And Tess will sit her maths', size: 44 }, { t: 'test on Monday.', size: 44 }], sign: 'mum', top: 0.3 }, { w: 0.8, h: 0.57 }); gnBigB.position.set(3.3, 1.5, 4.32); gnBigB.visible = false; GN.sc.add(gnBigB);
-  const gnSlip = P.makeNote('gnSlip', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Wren has finished coughing.', size: 44 }, { t: 'She will sleep tonight.', size: 44 }, { t: 'And Tess will sit her maths', size: 44 }, { t: 'test on Monday.', size: 44 }], sign: 'mum', top: 0.3 }, { w: 0.36, h: 0.255 }); gnSlip.position.set(3.3, 1.27, 4.9); gnSlip.visible = false; GN.sc.add(gnSlip);
-
-  // ==== SHOTS ====
-
-
-  // ══════════════════════════════════════════════════════════════════════
-  //  SHOTS
-  // ══════════════════════════════════════════════════════════════════════
   const STAND = (o = {}) => ({ legs: 'stand', mood: 'neutral', armL: POSE.down, armR: POSE.down, talk: 0, blink: 0, look: [0, 0], bob: 0.02, ...o });
   const SIT = (o = {}) => ({ legs: 'sit', mood: 'neutral', armL: [52, -8], armR: [52, 8], talk: 0, blink: 0, look: [0, 0], ...o });
-  const SC_ALL = [scTess, scTeacher, scSam, scPriya, scMum, scWren, scCallum, scTess2, scBib];
-  const COR_ALL = [corTess, corSec, corHead, corSam, corPriya, corCallum, corTeacher, corPhone, corBag];
-  const CLS_ALL = [clsTess, clsDanny, clsSam, clsPriya, clsKidA, clsKidB, clsTeacher, clsCallum];
-  const OFF_ALL = [offSec, offTess, offMum, offNote];
-  const KIT_ALL = [kitMum, kitTess, kitWren, kitChWren, kitSteth, kitPhone, KIT.pen];
-  const WAIT_ALL = [waitDanny, waitRecep, waitGranny, waitKidC];
-  const CANT_ALL = [cantMum, cantAmb, cantCallum, cantNote, CANT.testSheet];
-  const SN_ALL = [snHead, snCaretaker, snShovel, ...snKids, snTess];
-  const GN_ALL = [gnMum, gnTess, gnWren, gnNote, gnNote2, gnBigA, gnBigB, gnSlip];
-  const FR_ALL = [frUnsigned, frSigned, frAny, frStack, frOld, frMineA, frMineB, frMumA, frMumB, frPen, frKnee, frThroat];
-  const hide = (arr) => arr.forEach((o) => { if (o && (o.group || o).visible !== undefined) (o.group || o).visible = false; });
-  // Wren on Mum's hip: Mum at (x,z) facing deg; side +1 is Mum's left; y = Wren's root height (0 = dangling feet at floor)
-  const putHipG = (w, self, x, z, deg, side = 1, y = 0.40, fwd = 0.06, wdeg = 0) => {
-    const th = deg * D2R, rx = Math.cos(th), rz = -Math.sin(th), fx = Math.sin(th), fz = Math.cos(th);
-    w.group.visible = true;
-    w.at(x + rx * side * 0.34 + fx * fwd, y, z + rz * side * 0.34 + fz * fwd).turn(deg + wdeg);
-  };
-  // the rest of the class in the maths room
-  const clsFill = (t) => {
-    clsSam.at(-1.95, -0.04, -3.48).turn(0).set(SIT({ mood: 'neutral', look: [0.2, 0] }));
-    clsPriya.at(-0.35, -0.04, -4.58).turn(0).set(SIT({ mood: 'neutral', look: [0, 0] }));
-    clsKidA.at(1.35, -0.04, -4.88).turn(0).set(SIT({ mood: 'happy', look: [0, 0] }));
-    clsKidB.at(-1.95, -0.04, -5.08).turn(0).set(SIT({ mood: 'neutral', look: [0, 0] }));
-    clsTeacher.at(-2.75, 0, -5.85).turn(8).set(STAND({ mood: 'happy', armL: POSE.hips, armR: [70, 10], look: [0.3, 0], blink: bio(t) }));
-  };
-  const clsReset = () => { clsBoard.visible = true; clsBoard2.visible = false; clsSheet.visible = true; clsSheetC.visible = false; clsCallum.group.visible = false; clsTess.group.visible = true; };
 
-  // ── S00 · "In this town, whatever reason you write on a note from home comes true." ──
+  // ---- sets ------------------------------------------------------------------------------------------------
+  const CANT = mkCanteen(E, { key: 'cant', mode: 'day' });
+  const CANTE = mkCanteen(E, { key: 'cante', mode: 'eve' });
+  const HS = mkHouse(E, { key: 'hs', mode: 'day' });
+  const HN = mkHouse(E, { key: 'hn', mode: 'dusk' });
+  const RF = mkRoof(E);
+  const CLH = mkClaraHall(E);
+  const MARC = mkMarcRoom(E);
+  const KIT = mkKitchen(E);
+  const HOSP = mkHospital(E);
+  const GATE = mkGate(E);
+  const ST = TW.street(E, { time: 'day', seed: 5 });
+  const STN = TW.street(E, { time: 'night', seed: 5, cars: false });
+
+  // flat close-up of the debt wall (its own bright, square-on scene)
+  const WL = new THREE.Scene(); WL.background = new THREE.Color('#18211D'); WL.environment = E.envMap; WL.environmentIntensity = 0.25;
+  const wlWall = makeDebtWall('wall'); WL.add(wlWall.group); setOllieWhite(wlWall, 0);
+  WL.add(new THREE.HemisphereLight('#FFF6E4', '#2A3028', 0.95));
+  const wlKey = new THREE.DirectionalLight('#FFF6E8', 1.35); wlKey.position.set(1.2, 5.2, 5.2); wlKey.target.position.set(0, 2.2, 0); WL.add(wlKey, wlKey.target);
+  const wlFill = new THREE.PointLight('#FFE9C8', 6, 12, 1.6); wlFill.position.set(-2.2, 2.6, 3.6); WL.add(wlFill);
+  const wlCloth = box(0.32, 0.24, 0.07, '#E8E2D2', 3.9, 0.85, 0.1, WL, 0.04); wlCloth.rotation.z = 0.2; wlCloth.visible = false;
+  const resetWall = (n = 0, squares = true) => {
+    setOllieWhite(wlWall, n);
+    wlWall.rowChalk.forEach(([a, b]) => { a.visible = true; b.visible = true; });
+    wlWall.rowWhite.forEach((ws, i) => { if (ws) ws.visible = squares && (i === 1 || i === 3 || i === 4 || i === 5 || i === 6); });
+    wlWall.rowsWhite.forEach((m) => m.scale.setScalar(1));
+  };
+
+  // ---- casts -----------------------------------------------------------------------------------------------
+  // CANTEEN (day)
+  const cOkafor = pg(CANT.scene, 'okafor', 0.55, -7.15, 4);
+  const cBea = clip(pg(CANT.scene, 'bea', -0.55, -5.3, 170));
+  const cClara = pg(CANT.scene, 'clara', -2.82, -4.02, 0);
+  const cOllie = clip(pg(CANT.scene, 'ollie', -2.82, -4.02, 0), '#3E7CB8');
+  const cK1 = pg(CANT.scene, 'kidA', 1.78, -1.52, 0);
+  const cK2 = pg(CANT.scene, 'kidB', 2.82, -1.52, 0);
+  const cK3 = pg(CANT.scene, 'kidC', -2.82, -1.52, 0);
+  const cK4 = pg(CANT.scene, 'kidD', -1.78, -1.52, 0);
+  const cK1Tray = trayWith('fish'); cK1Tray.position.set(1.78, 0.765, -1.15); CANT.scene.add(cK1Tray);
+  const cK2Tray = trayWith('chips'); cK2Tray.position.set(2.82, 0.765, -1.15); CANT.scene.add(cK2Tray);
+  const cK3Tray = trayWith('mush'); cK3Tray.position.set(-2.82, 0.765, -1.15); CANT.scene.add(cK3Tray);
+  const cK4Tray = trayWith('clean'); cK4Tray.position.set(-1.78, 0.765, -1.15); CANT.scene.add(cK4Tray);
+  const forkC = makeFork(), plateEmpty = makePlateFood('clean');
+  const cClaraTray = trayWith('chips'); cClaraTray.position.set(-2.66, 0.765, -3.5); CANT.scene.add(cClaraTray);
+  const cEmptyTray = trayWith('clean'); cEmptyTray.position.set(-1.86, 0.765, -3.5); CANT.scene.add(cEmptyTray);
+  const cOllieTray = trayWith('fish'); cOllieTray.position.set(-2.66, 0.765, -3.5); CANT.scene.add(cOllieTray);
+  const cBin = new THREE.Group(); cBin.position.set(-3.02, 0, -5.15); CANT.scene.add(cBin);
+  { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.28, 0.82, 20), mat({ color: '#8A949C', roughness: 0.5, metalness: 0.3 })); b.position.y = 0.41; b.castShadow = true; cBin.add(b);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 8, 24), mat({ color: '#5A646C', roughness: 0.5 })); rim.rotation.x = Math.PI / 2; rim.position.y = 0.82; cBin.add(rim); }
+  const cBinTray = trayWith('mush'); cBinTray.position.set(-2.95, 0.95, -5.05); CANT.scene.add(cBinTray);
+  const chalkA = makeChalkStub();
+  const CANT_ALL = [cOkafor, cBea, cClara, cOllie, cK1, cK2, cK3, cK4, cK1Tray, cK2Tray, cK3Tray, cK4Tray, cClaraTray, cEmptyTray, cOllieTray, cBinTray];
+  const cantWallState = (n) => setOllieWhite(CANT.wall, n);
+  const cantReset = () => {
+    hide(CANT_ALL); cOkafor.hold('L', null); cOkafor.hold('R', null); cBea.hold('L', null); cBea.hold('R', null); cOllie.hold('L', null); cOllie.hold('R', null);
+  };
+
+  // CANTEEN (evening: empty, then the clearing)
+  const eOkafor = pg(CANTE.scene, 'okafor', 0.45, -7.1, 4);
+  const eBea = clip(pg(CANTE.scene, 'bea', -0.55, -5.3, 175));
+  const eDirty = new THREE.Group(); CANTE.scene.add(eDirty);
+  CTABLES.forEach(([x, z, num]) => {
+    if (num === '9') return;
+    [[-0.52, 0.19], [0.0, 0.19], [0.52, 0.19], [-0.52, -0.19], [0.0, -0.19], [0.52, -0.19]].forEach(([dx, dz], i) => { const tr = trayWith(i % 3 === 0 ? 'mush' : i % 3 === 1 ? 'clean' : 'none'); tr.position.set(x + dx, 0.765, z + dz); eDirty.add(tr); });
+  });
+  const eMush = trayWith('mush'); eMush.position.set(-2.66, 0.765, -3.5); CANTE.scene.add(eMush);
+  const eSaus = trayWith('sausage'); eSaus.position.set(-2.02, 0.773, -3.48); CANTE.scene.add(eSaus);
+  const eFull = trayWith('fish'); eFull.position.set(2.3, 0.765, -3.22); CANTE.scene.add(eFull);
+  const eSlideTray = makeTray('#6F7F8A'); eSlideTray.position.set(0.9, 1.115, -6.0); CANTE.scene.add(eSlideTray);
+  const eNear = trayWith('fish'); eNear.position.set(2.02, 0.765, -3.66); CANTE.scene.add(eNear);
+  const eThumb = new THREE.Group(); CANTE.scene.add(eThumb);
+  box(0.1, 0.26, 0.095, '#EBC09C', 0, 0.13, 0, eThumb, 0.04); box(0.07, 0.07, 0.02, '#F8E6D6', 0, 0.23, 0.05, eThumb, 0.02);
+  const eCard = P.textPanel('c4card', ['OLLIE'], { w: 0.34, h: 0.13, bg: '#FFF3C8', fg: '#22315A', font: '900 120px Inter', border: '#22315A' }); eCard.position.set(2.62, 0.87, -3.06); eCard.rotation.y = -0.35; CANTE.scene.add(eCard);
+  const chalkB = makeChalkStub();
+  const ragB = new THREE.Group(); box(0.3, 0.05, 0.22, '#E8E2D2', 0, 0.02, 0, ragB, 0.03);
+  const stackTray = makeTray('#6F7F8A');
+  const forkB = makeFork();
+  const CANTE_ALL = [eOkafor, eBea, eDirty, eMush, eSaus, eFull, eNear, eThumb, eSlideTray, eCard];
+  const canteReset = () => {
+    hide(CANTE_ALL); eOkafor.hold('L', null); eOkafor.hold('R', null); eBea.hold('L', null); eBea.hold('R', null);
+    CANTE.lamp.intensity = 20; CANTE.dir.intensity = 0.6; CANTE.hemi.intensity = 0.4; CANTE.winMat.color.set('#C8CCE8'); CANTE.clock.userData.set(16, 5);
+  };
+
+  // GATE (school gate, day)
+  const gBea = clip(pg(GATE.scene, 'bea', 0.3, 2.2, 0));
+  const gOllie = clip(pg(GATE.scene, 'ollie', 0.85, 2.55, 0), '#3E7CB8');
+  const gKids = crowd(GATE.scene, [[-1.35, 1.1, 12, 'happy', true], [1.65, 0.9, -14, 'neutral', true], [-0.55, 0.1, 6, 'happy', true], [1.05, 0.45, -8, 'neutral', true]], 7);
+  const GATE_ALL = [gBea, gOllie, ...gKids];
+
+  // HOSPITAL (night)
+  const hMum = pg(HOSP.scene, 'mum', 0.1, -1.0, 0);
+
+  // BEA'S HOUSE, day (door about to vanish) and dusk (restored)
+  const sBea = clip(pg(HS.scene, 'bea', 0.35, 6.4, 0));
+  const sOllie = clip(pg(HS.scene, 'ollie', 0.85, 6.6, 0), '#3E7CB8');
+  const sNeigh = pg(HS.scene, 'neigh', 2.2, 10.6, 190);
+  const HS_ALL = [sBea, sOllie];
+  const setHouse = (h, { door = true, broken = false } = {}) => {
+    h.door.visible = door;
+    h.glass.visible = !broken; h.broke.visible = broken;
+    h.bricks.forEach((b) => { b.visible = !broken; b.position.copy(b.userData.base); b.rotation.set(0, 0, 0); });
+  };
+  const hnBea = clip(pg(HN.scene, 'bea', 0.5, 1.9, 180));
+  const hnOllie = clip(pg(HN.scene, 'ollie', 0.25, 1.0, 0), '#3E7CB8');
+  const hnMum = pg(HN.scene, 'mum', 0.5, 4.2, 180);
+  const HN_ALL = [hnBea, hnOllie, hnMum];
+
+  // CLARA'S HALLWAY
+  const clDad = pg(CLH.scene, 'claraDad', -0.6, -2.55, 8);
+  const clClara = pg(CLH.scene, 'clara', 1.0, -2.05, -12);
+
+  // MARCUS'S ONE ROOM
+  const mSis = pg(MARC.scene, 'sis', 0.15, -1.72, 0);
+  const mMum = pg(MARC.scene, 'mmum', -0.85, -2.4, 14);
+  const mDad = pg(MARC.scene, 'mdad', 1.05, -2.5, -14);
+  const mMarcus = pg(MARC.scene, 'marcus', -0.95, -1.15, 20);
+  const mBro = pg(MARC.scene, 'brother', 0.95, -1.25, -18);
+  const mPocket = box(0.17, 0.1, 0.03, '#D9A21C', 0.24, 0.615, -1.62, MARC.scene, 0.02);
+  const mTooth = new THREE.Group(); MARC.scene.add(mTooth);
+  box(0.05, 0.2, 0.045, '#3E9AD8', 0, 0, 0, mTooth, 0.02); box(0.08, 0.07, 0.055, '#F4F1E8', 0, 0.125, 0, mTooth, 0.02); box(0.09, 0.025, 0.06, '#FFFFFF', 0, 0.17, 0, mTooth, 0.012);
+  mTooth.visible = false;
+  const MARC_ALL = [mSis, mMum, mDad, mMarcus, mBro, mPocket, mTooth];
+
+  // KITCHEN (pre-dawn)
+  const kMum = pg(KIT.scene, 'mum', -2.95, -2.6, -90);
+
+  // STREET (walk home, day) and STREET NIGHT (run home)
+  const wBea = clip(pg(ST.scene, 'bea', -5.25, -6.4, 0));
+  const wOllie = clip(pg(ST.scene, 'ollie', -4.72, -6.25, 0), '#3E7CB8');
+  const rBea = clip(pg(STN.scene, 'bea', -5.25, -0.6, 0));
+  const SHRINK = (() => {
+    const sc = new THREE.Scene(); sc.background = new THREE.Color('#8EC4EC'); sc.environment = E.envMap; sc.environmentIntensity = 0.3;
+    const gr = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), mat({ color: '#7FA35A', roughness: 0.95 })); gr.rotation.x = -Math.PI / 2; gr.position.set(0, 0, 0); sc.add(gr);
+    const g = new THREE.Group(); g.position.set(0, 0, -3.6); sc.add(g);
+    box(3.4, 2.6, 2.6, mat({ map: brickTex('shBr', '#E0B58C', [2.66, 2.95]), roughness: 0.9 }), 0, 1.3, 0, g, 0.05);
+    const sh = new THREE.Shape(); sh.moveTo(-1.95, 0); sh.lineTo(0, 1.4); sh.lineTo(1.95, 0); sh.closePath();
+    const rf = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 2.9, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 }), new THREE.MeshStandardMaterial({ color: '#8A3F35', roughness: 0.8 })); rf.position.set(0, 2.6, -1.45); rf.castShadow = true; g.add(rf);
+    box(0.7, 1.35, 0.08, '#2E5A52', 0, 0.675, 1.33, g, 0.04); box(0.6, 0.55, 0.06, '#9CCBEA', -0.95, 1.6, 1.32, g, 0.04); box(0.6, 0.55, 0.06, '#9CCBEA', 0.95, 1.6, 1.32, g, 0.04);
+    box(0.36, 0.9, 0.36, '#8A4A3A', 0.9, 3.3, -0.6, g, 0.04);
+    sc.add(new THREE.HemisphereLight('#DFF0FF', '#7A6A4E', 0.85));
+    const sun = new THREE.DirectionalLight('#FFF3DC', 2.0); sun.position.set(4, 8, 7); sun.target.position.set(0, 1.3, -3.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 8, bottom: -3, near: 0.5, far: 30 }); sun.shadow.bias = -0.0006; sc.add(sun, sun.target);
+    return { scene: sc, house: g };
+  })();
+
+  // ---------------------------------------------------------------------------------------------------------
+  //  OPENING — the rule (lines 0-9)
+  // ---------------------------------------------------------------------------------------------------------
+
+  // S00 — "In this town, the school canteen doesn't take money."
   { const st = cut(0);
-    add({ id: 'S00', at: st, note: 'crane-down over the school gates on a bright day: Tess walks in, the TOWN SCHOOL sign behind her', draw(lt, d, t, blit) {
-      hide(SC_ALL); const k = eio(clamp(lt / d));
-      const z = lerp(4.4, 2.2, k);
-      scTess.at(1.05, 0, z).turn(-8).set({ legs: 'walk', phase: lt * 6, mood: 'neutral', armL: POSE.forward, armR: POSE.forward, talk: 0, blink: bio(t), look: [0, 0] });
-      scTeacher.at(-1.6, 0, 0.9).turn(16).set(STAND({ mood: 'happy', look: [0.2, 0], blink: bio(t) }));
-      scSam.at(-3.0, 0, 1.3).turn(10).set(STAND({ mood: 'happy', armR: [40, 10], blink: bio(t) }));
-      scPriya.at(2.7, 0, 0.7).turn(-14).set(STAND({ mood: 'happy', armL: POSE.forward, blink: bio(t) }));
-      shoot(SC.sc, V3(1.35, 3.4, 8.0), V3(0.6, 2.0, 5.9), V3(0.9, 1.32, 2.6), V3(0.9, 1.15, 2.2), k, { ...LOOKS.day, fov: 40 }, t);
-      blit(); softSun(0.32, 0.84, 0.1);
+    add({ id: 'S00', at: st, note: 'canteen wide: the counter, the till with its NO MONEY sign, the chalk debt wall behind, Okafor at the till; Bea, Clara and Ollie in the queue', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 15); CANT.winMat.color.set('#FFFFFF');
+      const k = eo(clamp(lt / d));
+      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'neutral', armL: [28, 6], armR: [60, -6], look: [0.25, 0], blink: bio(t), talk: 0.14 * Math.abs(Math.sin(t * 6.5)) }));
+      pStand(cBea, -2.15, -5.25, 166, STAND({ mood: 'neutral', armL: [26, 60], armR: [26, 60], look: [0, -0.2], blink: bio(t, 0.3) }));
+      pStand(cClara, -1.5, -5.4, 176, STAND({ mood: 'neutral', armL: POSE.down, armR: POSE.down, look: [0, -0.2], blink: bio(t, 0.6) }));
+      pStand(cOllie, -0.6, -5.5, 180, STAND({ mood: 'neutral', armL: POSE.down, armR: POSE.down, look: [0, -0.4] }));
+      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', look: [0.2, 0] })); pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', look: [-0.2, 0] }));
+      cK1Tray.visible = true; cK2Tray.visible = true;
+      shoot(CANT.scene, V3(1.5, 1.56, -2.2), V3(1.2, 1.47, -2.0), V3(0.7, 1.56, -6.5), V3(0.62, 1.55, -6.55), k, { ...LOOKS.room, fov: 38 }, t);
+      blit(); vignette2D(0.18, '10,14,18');
     } });
-    cue(st + 0.12, 'whoosh', { gain: 0.35, dur: 1.4 }); cue(st + 0.5, 'birds', { gain: 0.28, dur: 1.8 }); }
+    cue(st + 0.05, 'whoosh', { gain: 0.3, dur: 0.9 }); cue(st + 0.4, 'chirp', { gain: 0.28, dur: 1.3 }); }
 
-  // ── S01 · "The school believes it. So does your body." ──
+  // S01 — "Whatever you can't pay for, it takes off your house."
   { const st = cut(1);
-    add({ id: 'S01', at: st, note: 'fridge close-up: a signed NOTE FROM HOME, the blank reason waiting; push in', draw(lt, d, t, blit) {
-      hide(FR_ALL); frStack.visible = false; frUnsigned.visible = false; frSigned.visible = true;
-      const k = eo(clamp(lt / d));
-      shoot(FR, V3(0.14, 2.0, 3.5), V3(-0.04, 1.95, 2.55), V3(0, 1.9, 0), V3(0, 1.9, 0), k, { ...LOOKS.paper, fov: 34, minD: 0.8 }, t);
-      blit(); vignette2D(0.16, '20,14,4');
+    add({ id: 'S01', at: st, note: 'close on the till: the NO MONEY sign, then tilt up to the chalk debt wall behind the counter', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 16); CANT.winMat.color.set('#FFFFFF');
+      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'neutral', armR: [62, -6], armL: [28, 6], look: [0.2, 0], blink: bio(t) }));
+      const k = eio(clamp(lt / d));
+      shoot(CANT.scene, V3(1.78, 1.5, -4.15), V3(1.62, 1.64, -3.85), V3(1.25, 1.46, -6.15), V3(1.45, 1.95, -8.4), k, { ...LOOKS.room, fov: 38 }, t);
+      blit(); vignette2D(0.16, '10,14,18');
     } });
-    cue(st + 0.1, 'slide', { gain: 0.3 }); cue(Wd('body', 1), 'thud', { gain: 0.35 }); }
+    cue(st + 0.05, 'tock', { gain: 0.35 }); cue(Wd('takes', 1), 'pop', { gain: 0.35 }); }
 
-  // ── S02 · "Write 'bad cold', and you get the cold before the register." ──
-  { const st = cut(2), tr = Wd('register', 2);
-    add({ id: 'S02', at: st, note: 'the Year Seven maths room: Tess at her desk mid-sneeze, the register on the teacher desk, the class looking round', draw(lt, d, t, blit) {
-      hide(CLS_ALL); clsReset();
-      const k = eo(clamp(lt / d)), sn = clamp((t - (tr - 0.55)) / 0.16) * (1 - clamp((t - (tr - 0.36)) / 0.3));
-      clsTess.at(-0.35, -0.04, -2.98).turn(0).set(SIT({ mood: 'worried', armL: [108 + 26 * sn, -34], armR: [50, 8], head: [0, 10 + 14 * sn, 3], sweat: sn, look: [0, 0.1], blink: sn > 0.3 ? 1 : bio(t) }));
-      clsFill(t);
-      const ll = Wd('bad', 2);
-      clsDanny.at(1.35, -0.04, -3.28).turn(-12).set(SIT({ look: [-0.5, 0], mood: t > ll ? 'worried' : 'neutral' }));
-      clsSam.at(-1.95, -0.04, -3.48).turn(12).set(SIT({ look: [0.5, 0], mood: 'worried' }));
-      shoot(CLS.scene, V3(0.55, 1.65, 0.9), V3(-0.05, 1.35, -0.6), V3(-0.3, 1.05, -3.2), V3(-0.35, 1.0, -3.0), k, { ...LOOKS.room, fov: 36 }, t);
-      blit();
-      puffs2D(t, { x: 0.42, y: 0.42, n: 10, a: 0.5, spread: 0.11, rise: 0.16, seed: 4 });
+  // S02 — "You find out at home time."
+  { const st = cut(2);
+    add({ id: 'S02', at: st, note: 'school gate at home time: the bell has gone, children spill through the open gate toward camera; Bea and Ollie come through together', draw(lt, d, t, blit) {
+      hide(GATE_ALL); const k = eo(clamp(lt / d)), kk = eio(clamp(lt / d));
+      pStand(gBea, 0.15, lerp(1.4, 2.6, kk), 2, { legs: 'walk', phase: lt * 6.4, mood: 'happy', armL: POSE.forward, armR: POSE.forward, look: [0, 0], blink: bio(t) });
+      pStand(gOllie, 0.62, lerp(1.1, 2.35, kk), 2, { legs: 'walk', phase: lt * 6.8 + 1, mood: 'neutral', armL: POSE.forward, armR: POSE.forward, look: [0, 0] });
+      gKids.forEach((p, i) => { p.group.visible = true; p.at(-1.5 + i * 0.95, 0, lerp(-1.2, 1.5, clamp((lt + i * 0.2) / d))).turn(4 - i * 4); p.set({ legs: 'walk', phase: lt * 6.2 + i, mood: 'happy', blink: bio(t, i * 0.4), armL: POSE.forward, armR: POSE.forward }); });
+      shoot(GATE.scene, V3(1.9, 2.2, 8.2), V3(1.1, 1.5, 6.2), V3(0, 1.35, 0.5), V3(0.1, 1.05, 1.8), k, { ...LOOKS.day, fov: 40 }, t);
+      blit(); softSun(0.28, 0.84, 0.1);
     } });
-    cue(st + 0.25, 'inhale', { gain: 0.45, dur: 0.5 }); cue(tr - 0.2, 'pop', { gain: 0.45 }); }
+    cue(st + 0.02, 'ding', { gain: 0.35 }); cue(st + 0.25, 'steps', { gain: 0.3, dur: 1.0 }); cue(st + 0.4, 'chirp', { gain: 0.25, dur: 1.0 }); }
 
-  // ── S03 · "Write 'dodgy knee', and you get the limp before the bell." ──
+  // S03 — "The dinner lady writes every debt on the wall behind her."
   { const st = cut(3);
-    add({ id: 'S03', at: st, note: 'corridor: Tess limps toward camera holding her right knee, other kids streaming past the lockers', draw(lt, d, t, blit) {
-      hide(COR_ALL); const k = eo(clamp(lt / d));
-      const z = lerp(-6.3, -4.2, k), x = 0.35;
-      corTess.at(x, 0, z).turn(2).set({ legs: 'walk', phase: lt * 4.6, mood: 'worried', armL: [22, -8], armR: [64, -24], lean: 7, look: [0, 0.15], blink: bio(t), head: [0, 8, 4] });
-      corSam.at(-1.55, 0, lerp(-7.6, -4.9, k)).turn(4).set({ legs: 'walk', phase: lt * 6 + 1, mood: 'neutral', armL: POSE.down, armR: POSE.down, look: [0.3, 0] });
-      corPriya.at(1.75, 0, lerp(-8.2, -5.4, k)).turn(-6).set({ legs: 'walk', phase: lt * 6 + 2, mood: 'neutral', look: [-0.3, 0] });
-      corCallum.at(0.95, 0, lerp(-9.2, -6.9, k)).turn(-8).set({ legs: 'walk', phase: lt * 5.4 + 0.6, mood: 'neutral', look: [0, 0] });
-      shoot(COR.scene, V3(0.65, 1.5, 0.5), V3(0.3, 1.22, -1.1), V3(0.3, 0.95, -4.6), V3(0.35, 0.92, -4.3), k, { ...LOOKS.room, fov: 38 }, t);
-      blit();
-    } });
-    cue(st + 0.15, 'steps', { gain: 0.3, dur: 1.2 }); cue(Wd('bell', 3), 'ding', { gain: 0.25 }); }
-
-  // ── S04 · "But a note only works with a parent's signature. Sign it, and any reason becomes a note from home." ──
-  { const st = cut(4), tSign = Wd('Sign', 5);
-    add({ id: 'S04', at: st, note: 'fridge close-up: the blank note with no signature; as the line says "sign it", the red signature and the SIGNED stamp land; camera pushes in on the signature', draw(lt, d, t, blit) {
-      hide(FR_ALL); frStack.visible = false;
-      const signed = t >= tSign;
-      frUnsigned.visible = !signed; frSigned.visible = signed;
-      const k = eo(clamp(lt / d)), k2 = eio(clamp((t - tSign + 0.15) / 1.3));
-      shoot(FR, V3(0.16, 2.0, 3.5), V3(0.28, 1.72, 2.35), V3(0, 1.9, 0), V3(0.24, 1.54, 0), k * 0.45 + k2 * 0.55, { ...LOOKS.paper, fov: 34, minD: 0.8 }, t);
-      blit(); vignette2D(0.16, '20,14,4');
-    } });
-    cue(st + 0.05, 'slide', { gain: 0.3 }); cue(tSign, 'stamp', { gain: 0.7 }); cue(tSign + 0.12, 'ding', { gain: 0.3 }); }
-
-  // ── S05 · "It stays true until the hand that signed it writes another one. That's the rule." ──
-  { const st = cut(6), tr = Wd('rule', 7);
-    add({ id: 'S05', at: st, note: 'the kitchen: Mum beside the fridge, hand on the magnet, Tess under her arm; the signed notes stay put; push in as the rule lands', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false; KIT.door.userData.setOpen(0); kitClock.userData.set(8, 5);
+    add({ id: 'S03', at: st, note: 'Okafor behind the counter, back half-turned, chalking a new row on the wall; slow push past the till toward the board', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 20); CANT.winMat.color.set('#FFFFFF');
       const k = eo(clamp(lt / d));
-      kitMum.at(1.02, 0, -4.62).turn(14).set(STAND({ mood: 'happy', armL: [76, -18], armR: POSE.down, talk: 0, look: [0.25, 0.1], blink: bio(t), bob: 0.02 + 0.015 * Math.sin(t * 3) }));
-      kitTess.at(0.36, 0, -4.2).turn(-12).set(STAND({ mood: 'neutral', armL: POSE.hips, armR: [76, 14], talk: 0, look: [0.5, 0.15], blink: bio(t, 0.4) }));
-      shoot(KIT.scene, V3(-0.1, 1.6, 2.9), V3(0.45, 1.4, 1.6), V3(0.72, 1.18, -4.9), V3(1.1, 1.28, -5.3), k, { ...LOOKS.room, fov: 38 }, t);
-      blit();
-      if (t > tr - 0.5) sparkles2D(t, { x: 0.7, y: 0.36, n: 8, spread: 0.06, dy: 0.06, a: 0.55 * clamp((t - (tr - 0.5)) / 0.5), seed: 7, col: '255,220,140' });
+      cOkafor.hold('R', chalkA);
+      pStand(cOkafor, -0.85, -8.2, 146, STAND({ mood: 'determined', armR: [148 + 8 * Math.sin(t * 9), -10 + 8 * Math.sin(t * 5)], armL: POSE.down, head: [0, -10, 0], look: [0, 0.2], blink: bio(t) }));
+      shoot(CANT.scene, V3(0.75, 1.56, -4.05), V3(0.15, 1.5, -4.6), V3(-0.25, 1.9, -8.5), V3(-0.35, 2.0, -8.55), k, { ...LOOKS.room, fov: 32 }, t);
+      blit(); vignette2D(0.18, '10,14,18');
     } });
-    cue(st + 0.1, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(tr - 0.05, 'tock', { gain: 0.6 }); }
+    cue(st + 0.05, 'tock', { gain: 0.3 }); cue(Wd('writes', 3), 'slide', { gain: 0.3 }); cue(Wd('wall', 3), 'tock', { gain: 0.25 }); }
 
-  // ── S06 · "Danny in my maths class wrote 'dentist appointment' in October." ──
+  // S04 — "When you pay, she rubs it off. All that's left is a white square."
+  { const st = cut(4), trub = Wd('pay', 4) + 0.25, tws = Wd('white', 5);
+    add({ id: 'S04', at: st, note: 'wall close-up: DANNY P. / 2 PUDDINGS is wiped away as the line says "rubs it off", leaving a clean white square; push in on the square', draw(lt, d, t, blit) {
+      resetWall(0, false); wlCloth.visible = false;
+      const k = eo(clamp(lt / d)), k2 = eio(clamp((t - tws + 0.25) / 0.9));
+      const wiped = t >= trub;
+      wlWall.rowChalk[1][0].visible = !wiped; wlWall.rowChalk[1][1].visible = !wiped;
+      const ws = wlWall.rowWhite[1]; ws.visible = wiped;
+      const pop = 1 + 0.35 * (1 - clamp((t - trub) / 0.3));
+      ws.scale.setScalar(pop);
+      shoot(WL, V3(-0.62, 2.98, 6.9), V3(-0.42, 2.9, 4.35), V3(-0.86, 2.86, 0), mix(V3(-0.86, 2.86, 0), V3(-0.33, 2.84, 0), k2), k * 0.4 + k2 * 0.6, { ...LOOKS.wall, fov: 34 }, t);
+      blit(); vignette2D(0.2, '6,10,8');
+    } });
+    cue(st + 0.05, 'slide', { gain: 0.3 }); cue(trub, 'pop', { gain: 0.4 }); cue(tws, 'ding', { gain: 0.25 }); }
+
+  // S05 — "One white square on that wall is older than the school. Someone's pencilled Rule 13 in the corner."
+  { const st = cut(6), tpen = L(7) - 0.06;
+    add({ id: 'S05', at: st, note: 'wall close-up drifting down to the old yellowed white square in the lower corner; push in as the pencilled Rule 13 comes up, camera creeping to its corner', draw(lt, d, t, blit) {
+      resetWall(0); wlCloth.visible = false;
+      const k = eo(clamp(lt / d)), k2 = eio(clamp((t - tpen) / 1.3));
+      shoot(WL, V3(1.78, 1.78, 4.7), V3(1.34, 1.1, 3.32), V3(1.32, 1.18, 0), mix(V3(1.32, 1.18, 0), V3(1.35, 0.86, 0), k2), k * 0.5 + k2 * 0.5, { ...LOOKS.wall, fov: 32 }, t);
+      blit(); vignette2D(0.22, '6,10,8');
+      if (t > tpen + 0.5) sparkles2D(t, { x: 0.6, y: 0.55, n: 6, spread: 0.05, dy: 0.04, a: 0.4 * clamp((t - tpen - 0.5) / 0.6), seed: 9, col: '255,232,170' });
+    } });
+    cue(L(6), 'tock', { gain: 0.3 }); cue(tpen, 'slide', { gain: 0.25 }); }
+
+  // S06 — "Nobody rubs that one off."
   { const st = cut(8);
-    add({ id: 'S06', at: st, note: 'the maths room: Danny two desks back has his hand up, very pleased with himself; Tess turns in her seat', draw(lt, d, t, blit) {
-      hide(CLS_ALL); clsReset(); clsSheet.visible = true;
+    add({ id: 'S06', at: st, note: 'the old Rule 13 square: a wiping cloth drifts in from the right, hovers at the corner, then withdraws without touching it', draw(lt, d, t, blit) {
+      resetWall(0); wlCloth.visible = true;
       const k = eo(clamp(lt / d));
-      clsFill(t);
-      clsTess.at(-0.35, -0.04, -2.98).turn(0).set(SIT({ mood: 'neutral', look: [0.4, 0], armL: [50, -6], armR: [50, 8] }));
-      clsDanny.at(1.35, -0.04, -3.28).turn(-4).set(SIT({ mood: 'grin', armR: [126, -10], armL: [52, 8], look: [0, 0.1], talk: 0, blink: bio(t, 0.6), bob: 0.02 }));
-      clsTeacher.at(-2.7, 0, -5.9).turn(26).set(STAND({ mood: 'neutral', armR: [70, 10], look: [0.5, 0] }));
-      shoot(CLS.scene, V3(0.25, 1.5, 0.55), V3(0.72, 1.32, -0.5), V3(1.15, 1.05, -3.3), V3(1.32, 1.08, -3.28), k, { ...LOOKS.room, fov: 36 }, t);
+      const kin = eio(clamp(lt / 0.45)), kout = eio(clamp((lt - 0.62) / 0.5));
+      wlCloth.position.set(lerp(2.7, 1.86, kin) + kout * 1.15, 0.87 + 0.04 * Math.sin(lt * 11), 0.1);
+      shoot(WL, V3(1.46, 1.16, 3.3), V3(1.4, 1.02, 3.12), V3(1.33, 0.87, 0), V3(1.3, 0.86, 0), k, { ...LOOKS.wall, fov: 32 }, t);
+      blit(); vignette2D(0.22, '6,10,8');
+    } });
+    cue(st + 0.08, 'whoosh', { gain: 0.2, dur: 0.5 }); }
+
+  // S07 — "That's the rule."
+  { const st = cut(9);
+    add({ id: 'S07', at: st, note: 'the wall in one slow pull-back: the old square with Rule 13 in the corner, OLLIE\'s five chalk rows above it, the whole board of debts', draw(lt, d, t, blit) {
+      resetWall(0); wlCloth.visible = false;
+      const k = eio(clamp(lt / d));
+      shoot(WL, V3(1.5, 1.12, 3.9), V3(1.3, 1.45, 5.4), V3(1.25, 0.9, 0), V3(1.15, 1.65, 0), k, { ...LOOKS.wall, fov: 34 }, t);
+      blit(); vignette2D(0.2, '6,10,8');
+    } });
+    cue(st + 0.05, 'tock', { gain: 0.4 }); }
+
+  // ---------------------------------------------------------------------------------------------------------
+  //  EXAMPLES — Clara, Marcus (lines 10-17)
+  // ---------------------------------------------------------------------------------------------------------
+
+  // S08 — "Clara in my class never has money for chips."
+  { const st = cut(10);
+    add({ id: 'S08', at: st, note: 'table 1: Clara sits with an empty plate and turns out her pockets, worried; Bea beside her; two kids eating behind them', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 35); CANT.winMat.color.set('#FFFFFF');
+      const k = eo(clamp(lt / d)), kp = eio(clamp(lt / 1.0));
+      cEmptyTray.visible = true;
+      pSit(cClara, -2.82, -0.04, -4.02, 0, SIT({ mood: 'sad', armL: [34 + 26 * kp, -8 - 26 * kp], armR: [34 + 26 * kp, 8 + 26 * kp], look: [0, 0.4], blink: bio(t), head: [0, 8, -4 + 6 * Math.sin(lt * 3)] }));
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'worried', armL: [50, -6], armR: [50, 8], look: [-0.4, 0.1], blink: bio(t, 0.4) }));
+      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [58, -4], armR: [70, 10], look: [0, 0.2], blink: bio(t) })); pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [64, 8], look: [0, 0.2] }));
+      cK1Tray.visible = true; cK2Tray.visible = true;
+      shoot(CANT.scene, V3(-1.0, 1.44, -0.55), V3(-1.72, 1.2, -1.6), V3(-2.68, 0.98, -3.95), V3(-2.74, 0.96, -3.96), k, { ...LOOKS.room, fov: 34 }, t);
+      blit(); vignette2D(0.16, '10,14,18');
+    } });
+    cue(st + 0.05, 'chirp', { gain: 0.25, dur: 1.0 }); cue(Wd('never', 10), 'pop', { gain: 0.25 }); }
+
+  // S09 — "Last Monday she got four chips and paid for none."
+  { const st = cut(11), tf = Wd('four', 11), tn = Wd('none', 11);
+    add({ id: 'S09', at: st, note: 'close-up: Clara\'s tray with exactly four chips in front of her; as "paid for none" lands, tilt up to her worried face', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 36); CANT.winMat.color.set('#FFFFFF');
+      cClaraTray.visible = true;
+      const k = eo(clamp(lt / d)), kt = eio(clamp((t - tn + 0.15) / 0.6));
+      pSit(cClara, -2.82, -0.04, -4.02, 0, SIT({ mood: 'worried', armL: [64, -10], armR: [64, 10], look: [0, 0.3], blink: bio(t) }));
+      shoot(CANT.scene, V3(-1.9, 1.32, -2.25), V3(-2.42, 1.16, -2.92), V3(-2.66, 0.9, -3.5), mix(V3(-2.66, 0.9, -3.5), V3(-2.7, 1.02, -3.98), kt), k * 0.55 + kt * 0.45, { ...LOOKS.room, fov: 36 }, t);
       blit();
+      if (t > tf - 0.1 && t < tf + 0.7) sparkles2D(t, { x: 0.47, y: 0.52, n: 7, spread: 0.09, dy: 0.07, a: 0.6 * clamp((t - tf + 0.1) / 0.2), seed: 5, col: '255,214,120' });
     } });
-    cue(st + 0.1, 'whoosh', { gain: 0.25, dur: 0.6 }); cue(st + 0.4, 'tock', { gain: 0.25 }); }
+    cue(st + 0.05, 'slide', { gain: 0.25 }); cue(tf, 'pop', { gain: 0.35 }); cue(Wd('none', 11), 'tock', { gain: 0.3 }); }
 
-  // ── S07 · "His jaw locked open at the first bell." ──
-  { const st = cut(9), tb = Wd('bell', 9);
-    add({ id: 'S07', at: st, note: 'snap close-up on Danny: jaw wide open, hands flying to his face, eyes round; the class turns as one', draw(lt, d, t, blit) {
-      hide(CLS_ALL); clsReset();
-      const k = eio(clamp(lt / d)), jolt = clamp((t - (tb - 0.45)) / 0.12);
-      clsTess.at(-0.35, -0.04, -2.98).turn(20).set(SIT({ mood: 'shock', look: [0.5, 0], armL: [60, -10], armR: [60, 10], blink: 0 }));
-      clsDanny.at(1.35, -0.04, -3.28).turn(-8).set(SIT({ mood: 'shock', talk: 0.85 + 0.15 * Math.sin(t * 22), armL: [96 + 8 * jolt, -46], armR: [96 + 8 * jolt, 46], look: [0, 0], blink: 0, head: [0, -8, 0], sweat: 0.8 * clamp((t - tb + 0.9) / 0.5), bob: 0.03 * jolt }));
-      clsSam.at(-1.95, -0.04, -3.48).turn(10).set(SIT({ mood: 'shock', look: [0.6, 0], blink: 0 }));
-      shoot(CLS.scene, V3(1.02, 1.38, -1.15), V3(1.3, 1.32, -1.95), V3(1.36, 1.2, -3.28), V3(1.36, 1.22, -3.28), k, { ...LOOKS.room, fov: 30, minD: 0.7 }, t);
-      blit(); vignette2D(0.24, '0,0,0');
+  // S10 — "She got home and there were four tiles missing from her roof."
+  { const st = cut(12), tm = Wd('missing', 12);
+    add({ id: 'S10', at: st, note: 'Clara\'s roof against the sky: four tiles are gone, dark holes in the tiles; light rain starts; slow push in', draw(lt, d, t, blit) {
+      const k = eo(clamp(lt / d));
+      shoot(RF.scene, V3(0.7, 3.3, 6.6), V3(0.25, 4.25, 4.9), V3(0, 4.25, -1.5), V3(0, 4.7, -2.1), k, { ...LOOKS.day, fov: 38 }, t);
+      blit(); softSun(0.2, 0.78, 0.08); puffs2D(t, { x: 0.2, y: 0.25, n: 5, a: 0.4, spread: 0.16, rise: 0.05, col: '255,255,255', seed: 3 });
+      rain2D(t, { x0: 0.05, y0: 0.08, x1: 0.95, y1: 0.7, n: 50, a: 0.45 * clamp((t - tm + 0.3) / 0.5) });
     } });
-    cue(st + 0.08, 'inhale', { gain: 0.4, dur: 0.35 }); cue(tb - 0.25, 'zip', { gain: 0.35, dur: 0.3 }); cue(tb, 'thud', { gain: 0.55 }); }
+    cue(st + 0.05, 'whoosh', { gain: 0.25, dur: 0.6 }); cue(tm, 'rain', { gain: 0.4, dur: 1.6 }); }
 
-  // ── S08 · "He's been in that waiting room every Tuesday since. His teeth are perfect. He still has to go." ──
-  { const st = cut(10), tp = Wd('perfect', 11);
-    add({ id: 'S08', at: st, note: 'dentist waiting room: Danny sits between a granny and a small kid under the TUESDAY calendar; push in on his perfect teeth as they sparkle', draw(lt, d, t, blit) {
-      hide(WAIT_ALL); const k = eo(clamp(lt / d)), k2 = eio(clamp((t - tp + 0.35) / 1.2));
-      waitDanny.at(-0.79, -0.018, -4.72).turn(0).set(SIT({ mood: t > tp - 0.15 ? 'grin' : 'neutral', armL: [46, -6], armR: [46, 6], look: [0.08, 0.05], blink: bio(t, 0.2), talk: 0.55 * clamp((t - tp) / 0.3) * (t < tp + 1.2 ? 1 : 0) }));
-      waitGranny.at(0.33, -0.018, -4.73).turn(0).set(SIT({ mood: 'neutral', armL: [64, -6], armR: [64, 6], look: [0, 0.15], blink: bio(t, 0.5) }));
-      waitKidC.at(1.45, -0.018, -4.74).turn(0).set(SIT({ mood: 'happy', armL: [48, -6], armR: [48, 6], look: [-0.4, 0] }));
-      shoot(WAIT.scene, V3(0.35, 1.38, 0.9), V3(-0.62, 1.28, -1.5), V3(-0.4, 1.08, -4.8), V3(-0.79, 1.1, -4.72), k * 0.4 + k2 * 0.6, { ...LOOKS.room, fov: 36 }, t);
-      blit();
-      sparkles2D(t, { x: 0.42, y: 0.56, n: 12, spread: 0.09, dy: 0.06, a: clamp((t - tp + 0.2) / 0.3), seed: 3, col: '255,244,210' });
-    } });
-    cue(st + 0.1, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(st + 0.35, 'tock', { gain: 0.45 }); cue(tp, 'ding', { gain: 0.45 }); cue(tp + 0.1, 'sparkle', { gain: 0.3, dur: 0.9 }); }
-
-  // ── S09 · "The head teacher keeps a 1987 note pinned to her door." ──
-  { const st = cut(12);
-    add({ id: 'S09', at: st, note: 'corridor: the head teacher stands beside her door, pointing up at the yellowed 1987 note pinned there; slow push toward the door', draw(lt, d, t, blit) {
-      hide(COR_ALL); const k = eo(clamp(lt / d));
-      corHead.at(-1.55, 0, -8.85).turn(18).set(STAND({ mood: 'neutral', armL: [112, 12], armR: POSE.down, look: [-0.3, 0.15], blink: bio(t), talk: 0 }));
-      shoot(COR.scene, V3(-0.35, 1.78, -1.9), V3(-1.65, 1.66, -4.7), V3(-2.3, 1.62, -9.6), V3(-2.42, 1.62, -9.7), k, { ...LOOKS.room, fov: 34, minD: 0.9 }, t);
-      blit(); vignette2D(0.2, '0,0,0');
-    } });
-    cue(st + 0.1, 'whoosh', { gain: 0.32, dur: 0.8 }); }
-
-  // ── S10 · "Please excuse the whole school. Snow day." ──
+  // S11 — "Her dad couldn't work out where the rain was getting in."
   { const st = cut(13);
-    add({ id: 'S10', at: st, note: 'close on the 1987 note: yellowed paper, red pin, "Please excuse the whole school. Snow day."; slow push in', draw(lt, d, t, blit) {
-      hide(COR_ALL); const k = eo(clamp(lt / d));
-      shoot(COR.scene, V3(-2.2, 1.8, -6.7), V3(-2.32, 1.7, -7.15), V3(-2.42, 1.6, -9.8), V3(-2.42, 1.6, -9.8), k, { ...LOOKS.paper, fov: 31, minD: 0.8 }, t);
-      blit(); vignette2D(0.22, '10,8,0');
+    add({ id: 'S11', at: st, note: 'Clara\'s hallway: rain drips through the ceiling into a bucket; her dad scratches his head staring up at the ceiling, Clara holding the bucket, baffled', draw(lt, d, t, blit) {
+      const k = eo(clamp(lt / d));
+      pStand(clDad, -0.62, -2.55, 8, STAND({ mood: 'worried', armR: [140, -24], armL: POSE.hips, head: [-6, -24, 4], look: [0, -0.8], blink: bio(t) }));
+      pStand(clClara, 0.86, -2.1, -10, STAND({ mood: 'worried', armL: [40, -6], armR: [86 + 5 * Math.sin(t * 8), 10], head: [4, 6, -6], look: [0, 0.4], blink: bio(t, 0.5) }));
+      shoot(CLH.sc, V3(2.3, 1.55, 2.9), V3(1.6, 1.36, 1.5), V3(-0.15, 1.3, -2.45), V3(0.05, 1.26, -2.45), k, { ...LOOKS.room, fov: 40 }, t);
+      blit();
+      rain2D(t, { x0: 0.51, y0: 0.02, x1: 0.73, y1: 0.69, n: 26, a: 0.75 });
+      // ripples in the bucket
+      for (let i = 0; i < 3; i++) { const ph = ((t * 1.8 + i / 3) % 1); ctx.save(); ctx.strokeStyle = `rgba(190,225,250,${(0.6 * (1 - ph)).toFixed(3)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(W * 0.62, H * 0.705, 14 + 70 * ph, 5 + 18 * ph, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+      vignette2D(0.2, '10,14,22');
     } });
-    cue(st + 0.05, 'slide', { gain: 0.3 }); cue(Wd('snow', 13), 'ding', { gain: 0.25 }); }
+    cue(st + 0.05, 'rain', { gain: 0.45, dur: 1.9 }); cue(Wd('rain', 13), 'plop', { gain: 0.45 }); }
 
-  // ── S11 · "It still works. In June, every kid in town got a snow day." ──
-  { const st = cut(14), tSnow = Wd('snow', 14);
-    add({ id: 'S11', at: st, note: 'the same school gates in June, buried in snow: five kids jump and run in the drifts, snow falling hard', draw(lt, d, t, blit) {
-      hide(SN_ALL); const k = eo(clamp(lt / d));
-      snKids.forEach((p, i) => { const ph = lt * (2.2 + i * 0.17) + i; p.at(-2.3 + i * 1.05, 0.05 + 0.16 * Math.abs(Math.sin(ph)), 0.9 - (i % 2) * 0.5).turn(-16 + i * 8).set({ legs: 'jump', phase: ph, mood: 'grin', armL: [128 + 20 * Math.sin(ph), -26], armR: [128 - 20 * Math.sin(ph), 26], talk: 0.6 + 0.4 * Math.abs(Math.sin(ph)), blink: 0, look: [0, 0.15], bob: 0 }); });
-      snTess.at(0.2, 0, 2.1).turn(-8).set(STAND({ mood: 'laugh', armL: [118, -24], armR: [118, 24], look: [0, -0.15], blink: 0, talk: 0.5, bob: 0.04 * Math.abs(Math.sin(lt * 5)) }));
-      shoot(SN.sc, V3(0.9, 3.7, 8.8), V3(0.2, 2.5, 6.4), V3(0.0, 1.35, 0.6), V3(0.0, 1.25, 0.4), k, { ...LOOKS.snow, fov: 40 }, t);
-      blit(); snow2D(t, { n: 150, a: 0.95 }); vignette2D(0.12, '30,40,60');
+  // S12 — "Marcus Odey owed the canteen for a whole month."
+  { const st = cut(14);
+    add({ id: 'S12', at: st, note: 'wall close-up: MARCUS ODEY / 30 DAYS on the top row of the chalk debt wall; slow push in on the row', draw(lt, d, t, blit) {
+      resetWall(0); wlCloth.visible = false;
+      const k = eo(clamp(lt / d));
+      shoot(WL, V3(-1.88, 3.3, 8.7), V3(-1.85, 3.15, 7.95), V3(-1.85, 3.08, 0), V3(-1.85, 3.08, 0), k, { ...LOOKS.wall, fov: 32 }, t);
+      blit(); vignette2D(0.2, '6,10,8');
     } });
-    cue(st + 0.08, 'whoosh', { gain: 0.35, dur: 0.8 }); cue(st + 0.3, 'cheer', { gain: 0.28, dur: 1.3 }); cue(tSnow, 'sparkle', { gain: 0.25, dur: 1.0 }); }
+    cue(st + 0.02, 'tock', { gain: 0.3 }); cue(Wd('whole', 14), 'tock', { gain: 0.35 }); }
 
-  // ── S12 · "The caretaker shovelled it in his shorts." ──
-  { const st = cut(15);
-    add({ id: 'S12', at: st, note: 'the caretaker in shorts and a cap digs a path out of the snow, shovel swinging, breath steaming; kids play behind him', draw(lt, d, t, blit) {
-      hide(SN_ALL); const k = eo(clamp(lt / d)), sw = Math.sin(lt * 4.2);
-      snCaretaker.at(0.55, 0, 1.5).turn(0).set(STAND({ mood: 'grin', armL: [56 + 34 * sw, -18], armR: [56 - 34 * sw, 18], lean: 6 + 6 * sw, look: [0, 0.1], blink: bio(t), talk: 0, head: [0, 6, 0] }));
-      snShovel.visible = true; snShovel.position.set(0.55 + 0.62, 0.66 + 0.05 * sw, 1.1 + 0.34 * sw); snShovel.rotation.set(0.9 + 0.35 * sw, 0.1, -0.35 - 0.3 * sw);
-      snKids[0].at(-1.8, 0, 0.7).turn(18).set({ legs: 'walk', phase: lt * 5, mood: 'laugh', armL: POSE.forward, armR: POSE.forward, blink: 0, talk: 0.5 });
-      snKids[3].at(-0.9, 0.05 + 0.1 * Math.abs(Math.sin(lt * 6)), 0.2).turn(-8).set({ legs: 'jump', phase: lt * 6, mood: 'grin', armL: [120, -24], armR: [120, 24], blink: 0 });
-      shoot(SN.sc, V3(1.2, 1.75, 5.6), V3(0.75, 1.4, 4.5), V3(0.4, 1.0, 1.4), V3(0.45, 1.0, 1.5), k, { ...LOOKS.snow, fov: 36 }, t);
-      blit(); snow2D(t, { n: 120, a: 0.85 }); vignette2D(0.14, '30,40,60');
-      puffs2D(t, { x: 0.5, y: 0.55, n: 8, a: 0.35, spread: 0.09, rise: 0.14, col: '245,250,255', seed: 9 });
+  // S13 — "His house shrank to one room."
+  { const st = cut(15), tsh = Wd('shrank', 15);
+    add({ id: 'S13', at: st, note: 'a little house on its lawn squeezes inward with a wobble and a puff of dust until it is one tiny room', draw(lt, d, t, blit) {
+      const k = eo(clamp(lt / d)), ks = eio(clamp((t - tsh + 0.18) / 1.1));
+      SHRINK.house.scale.set(lerp(1, 0.42, ks), lerp(1, 0.62, ks), lerp(1, 0.62, ks));
+      SHRINK.house.position.y = 0.04 * Math.sin(ks * 22) * (1 - ks);
+      shoot(SHRINK.scene, V3(1.6, 1.75, 5.4), V3(1.1, 1.35, 4.4), V3(0, 1.3, -3.4), V3(0, 1.05, -3.5), k, { ...LOOKS.day, fov: 38 }, t);
+      blit(); puffs2D(t, { x: 0.5, y: 0.6, n: 12, a: 0.55 * clamp((t - tsh + 0.3) / 0.5), spread: 0.2, rise: 0.1, col: '228,214,186', seed: 4 });
     } });
-    cue(st + 0.1, 'whoosh', { gain: 0.35, dur: 0.6 }); cue(st + 0.55, 'whoosh', { gain: 0.35, dur: 0.6 }); cue(st + 0.5, 'chirp', { gain: 0.2 }); }
+    cue(st + 0.05, 'rumble', { gain: 0.42, dur: 1.3 }); cue(tsh + 0.5, 'thud', { gain: 0.4 }); }
 
-  // ── S13 · "Then there was Callum's note. Year Ten." ──
+  // S14 — "His family share one chair."
   { const st = cut(16);
-    add({ id: 'S13', at: st, note: 'the canteen hatch: Callum, Year Ten, tall in his hoodie, walks up holding a note out in front of him; his mum behind the hatch', draw(lt, d, t, blit) {
-      hide(CANT_ALL); const k = eo(clamp(lt / d));
-      cantMum.at(0.05, 0, -6.05).turn(0).set(STAND({ mood: 'happy', armL: [74, -12], armR: [64, 12], look: [0.35, 0.05], blink: bio(t), talk: 0 }));
-      const x = lerp(3.9, 1.95, k);
-      cantCallum.at(x, 0, -5.15).turn(-8).set({ legs: 'walk', phase: lt * 5.2, mood: 'neutral', armL: POSE.down, armR: [86, 12], look: [0, 0], talk: 0, blink: bio(t) });
-      cantNote.visible = true; cantNote.position.set(x - 0.12, 1.3, -4.72); cantNote.rotation.set(-0.06, -0.1, 0.03);
-      shoot(CANT, V3(4.6, 1.65, 0.9), V3(2.7, 1.5, -0.3), V3(3.0, 1.25, -5.25), V3(1.85, 1.25, -5.2), k, { ...LOOKS.day, fov: 38 }, t);
-      blit(); vignette2D(0.14, '0,0,0');
-    } });
-    cue(st + 0.1, 'steps', { gain: 0.28, dur: 1.0 }); cue(st + 0.4, 'whoosh', { gain: 0.25, dur: 0.5 }); }
-
-  // ── S14 · "Please excuse Callum, his mum's in hospital." ──
-  { const st = cut(17);
-    add({ id: 'S14', at: st, note: 'close-up on Callum note held up to camera: NOTE FROM HOME, "Please excuse Callum, his mum is in hospital." signed; slow push', draw(lt, d, t, blit) {
-      hide(CANT_ALL); const k = eo(clamp(lt / d));
-      cantCallum.at(1.72, 0, -5.45).turn(-4).set(STAND({ mood: 'neutral', armR: [84, 14], armL: POSE.down, look: [0, 0] }));
-      cantMum.at(0.05, 0, -6.05).turn(0).set(STAND({ mood: 'happy', look: [0.5, 0], blink: bio(t) }));
-      cantNote.visible = true; cantNote.position.set(1.62, 1.28, -4.72); cantNote.rotation.set(-0.02, 0.04, -0.015);
-      shoot(CANT, V3(1.66, 1.36, -1.8), V3(1.64, 1.32, -2.3), V3(1.62, 1.28, -4.72), V3(1.62, 1.28, -4.72), k, { ...LOOKS.paper, fov: 31, minD: 0.7 }, t);
-      blit(); vignette2D(0.18, '10,6,0');
-    } });
-    cue(st + 0.05, 'slide', { gain: 0.3 }); cue(Wd('hospital', 17), 'thud', { gain: 0.3 }); }
-
-  // ── S15 · "He only wanted to miss a maths test." ──
-  { const st = cut(18);
-    add({ id: 'S15', at: st, note: 'the maths room: Callum (too tall for the desk) slumped over the test paper, chin on hand, bored out of his skull', draw(lt, d, t, blit) {
-      hide(CLS_ALL); clsReset();
+    add({ id: 'S14', at: st, note: 'Marcus\'s one room: the whole family of five crowded around a single wooden chair; his little sister sits in it, the rest stand', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
-      clsFill(t);
-      clsTess.group.visible = false; clsCallum.group.visible = true;
-      clsCallum.at(-0.35, -0.04, -2.98).turn(0).set(SIT({ mood: 'sleepy', armL: [58, -34], armR: [52, 6], head: [16, 6, 9], look: [0, 0.2], blink: bio(t, 0.7), talk: 0 }));
-      shoot(CLS.scene, V3(0.45, 1.55, 0.5), V3(-0.15, 1.38, -0.55), V3(-0.3, 1.1, -3.0), V3(-0.35, 1.12, -3.0), k, { ...LOOKS.room, fov: 36 }, t);
+      pSit(mSis, 0.15, 0.14, -1.72, 0, SIT({ mood: 'neutral', armL: [48, -6], armR: [48, 8], look: [0, 0], blink: bio(t) }));
+      pStand(mMum, -0.2, -2.85, 5, STAND({ mood: 'sad', armL: POSE.down, armR: [28, 6], look: [0.1, 0.2], blink: bio(t, 0.3) }));
+      pStand(mDad, 0.62, -2.9, -5, STAND({ mood: 'sad', armL: POSE.down, armR: POSE.down, look: [-0.1, 0.2], blink: bio(t, 0.6) }));
+      pStand(mMarcus, -0.62, -2.0, 16, STAND({ mood: 'sad', armL: POSE.down, armR: POSE.down, look: [0.3, 0.1], blink: bio(t, 0.2) }));
+      pStand(mBro, 0.9, -2.08, -16, STAND({ mood: 'sad', armL: POSE.down, armR: POSE.down, look: [-0.3, 0.1], blink: bio(t, 0.8) }));
+      shoot(MARC.sc, V3(0.12, 1.6, 2.0), V3(0.05, 1.3, 1.4), V3(0.1, 1.0, -2.0), V3(0.08, 0.98, -2.0), k, { ...LOOKS.room, fov: 54 }, t);
+      blit(); vignette2D(0.26, '8,8,14');
+    } });
+    cue(st + 0.25, 'tock', { gain: 0.3 }); cue(Wd('one', 16), 'pop', { gain: 0.35 }); }
+
+  // S15 — "His little sister carries her toothbrush in her coat."
+  { const st = cut(17), tt = Wd('toothbrush', 17);
+    add({ id: 'S15', at: st, note: 'close on Marcus\'s little sister in the chair: she pulls a blue toothbrush out of her coat pocket and holds it up with a proud grin', draw(lt, d, t, blit) {
+      const k = eo(clamp(lt / d)), kt = eio(clamp((t - tt + 0.12) / 0.45));
+      mPocket.visible = true; mTooth.visible = t >= tt - 0.12;
+      mTooth.position.set(0.32 - 0.04 * kt, 0.68 + 0.1 * kt, -1.56 + 0.12 * kt); mTooth.rotation.z = -0.25 - 0.25 * kt;
+      pSit(mSis, 0.15, 0.14, -1.72, 0, SIT({ mood: kt > 0.5 ? 'grin' : 'happy', armL: [48, -6], armR: [48 + 46 * kt, 8 - 10 * kt], look: [0, -0.1], blink: bio(t) }));
+      mMum.at(-0.2, 0, -2.85).turn(5).set(STAND({ mood: 'sad', blink: bio(t) })); mDad.at(0.62, 0, -2.9).turn(-5).set(STAND({ mood: 'sad', blink: bio(t) })); mMarcus.at(-0.62, 0, -2.0).turn(16).set(STAND({ mood: 'sad', blink: bio(t) })); mBro.at(0.9, 0, -2.08).turn(-16).set(STAND({ mood: 'sad', blink: bio(t) }));
+      shoot(MARC.sc, V3(0.62, 1.06, 0.78), V3(0.44, 0.95, 0.12), V3(0.32, 0.8, -1.72), V3(0.33, 0.82, -1.72), k, { ...LOOKS.room, fov: 34 }, t);
       blit();
+      if (t > tt + 0.15) sparkles2D(t, { x: 0.6, y: 0.48, n: 8, spread: 0.06, dy: 0.06, a: 0.55 * clamp((t - tt - 0.15) / 0.3), seed: 6, col: '190,230,255' });
+      vignette2D(0.24, '8,8,14');
     } });
-    cue(st + 0.12, 'tock', { gain: 0.3 }); cue(st + 0.5, 'whoosh', { gain: 0.22, dur: 0.5 }); }
+    cue(st + 0.05, 'slide', { gain: 0.25 }); cue(tt, 'pop', { gain: 0.4 }); cue(tt + 0.1, 'ding', { gain: 0.2 }); }
 
-  // ── S16 · "At ten past ten, an ambulance pulled up at the canteen." ──
-  { const st = cut(19), tt = Wd('ten', 19);
-    add({ id: 'S16', at: st, note: 'outside the canteen: an ambulance swings in past the serving hatch and stops, beacons up; the wall clock reads 10:10; Callum stands frozen with his note', draw(lt, d, t, blit) {
-      hide(CANT_ALL); const k = eo(clamp(lt / d)), ka = eio(clamp(lt / (d * 0.55)));
-      cantAmb.visible = true; cantAmb.position.set(lerp(6.2, 1.3, ka), 0, lerp(3.6, -1.6, ka)); cantAmb.rotation.y = lerp(-0.9, -0.32, ka);
-      cantMum.at(0.05, 0, -6.05).turn(0).set(STAND({ mood: 'shock', armL: [40, -18], armR: [40, 18], look: [0.6, 0], blink: 0 }));
-      cantCallum.at(1.35, 0, -5.1).turn(-26).set(STAND({ mood: 'shock', armR: [70, 12], armL: POSE.down, look: [0.55, 0.05], blink: 0 }));
-      cantNote.visible = true; cantNote.position.set(1.12, 1.24, -4.72); cantNote.rotation.set(-0.08, -0.32, 0.05);
-      shoot(CANT, V3(0.5, 2.1, 5.4), V3(0.8, 1.8, 4.0), V3(1.1, 1.3, -3.6), V3(1.05, 1.25, -3.4), k, { ...LOOKS.day, fov: 42 }, t);
-      blit(); softSun(0.2, 0.15, 0.1); vignette2D(0.14, '0,0,0');
+  // ---------------------------------------------------------------------------------------------------------
+  //  THE TURN — Bea, Ollie, Mum (lines 18-23)
+  // ---------------------------------------------------------------------------------------------------------
+
+  // S16 — "But me?"
+  { const st = cut(18), tm = Wd('me', 18);
+    add({ id: 'S16', at: st, note: 'the school gate: Bea stops, turns square to camera with one eyebrow up, half a smile - "But me?"; snap push-in', draw(lt, d, t, blit) {
+      hide(GATE_ALL); const k = eo(clamp(lt / d));
+      pStand(gBea, 0.3, 2.2, 0, STAND({ mood: t > tm ? 'smug' : 'neutral', armL: [30, -8], armR: [30, 8], head: [0, 0, t > tm ? 5 : 0], look: [0, 0], blink: bio(t), talk: t > tm - 0.05 ? talk(t) : 0 }));
+      shoot(GATE.scene, V3(0.55, 1.3, 5.9), V3(0.36, 1.17, 4.55), V3(0.3, 1.1, 2.2), V3(0.3, 1.1, 2.2), k, { ...LOOKS.day, fov: 32 }, t);
+      blit(); softSun(0.22, 0.84, 0.1);
     } });
-    cue(st + 0.12, 'alarm', { gain: 0.42, dur: 1.5 }); cue(tt - 0.05, 'whoosh', { gain: 0.4, dur: 0.5 }); cue(tt + 0.15, 'thud', { gain: 0.45 }); }
+    cue(st + 0.02, 'whoosh', { gain: 0.3, dur: 0.5 }); cue(tm, 'heartbeat', { gain: 0.5 }); }
 
-  // ── S17 · "Callum's mum runs the canteen." ──
-  { const st = cut(20);
-    add({ id: 'S17', at: st, note: 'the canteen hatch: Callum mum leans out of the serving hatch and waves, cheerful, apron on, ambulance parked to the side', draw(lt, d, t, blit) {
-      hide(CANT_ALL); const k = eo(clamp(lt / d));
-      cantAmb.visible = true; cantAmb.position.set(3.1, 0, -2.6); cantAmb.rotation.y = -0.45;
-      cantMum.at(0.05, 0, -6.02).turn(0).set(STAND({ mood: 'happy', armL: [70, -10], armR: [132 + 16 * Math.sin(t * 9), 24], look: [0, 0], blink: bio(t), talk: 0, bob: 0.025 }));
-      cantCallum.at(-1.5, 0, -4.9).turn(10).set(STAND({ mood: 'worried', look: [0.5, 0] }));
-      shoot(CANT, V3(0.35, 1.65, 2.4), V3(0.2, 1.48, 1.5), V3(-0.15, 1.25, -5.4), V3(-0.2, 1.25, -5.2), k, { ...LOOKS.day, fov: 38 }, t);
-      blit(); vignette2D(0.16, '0,0,0');
+  // S17 — "I'm Bea. I'm eleven. Year Seven."
+  { const st = cut(19);
+    add({ id: 'S17', at: st, note: 'Bea front and centre at the gate: she waves hello, then hooks her thumbs into her backpack straps; TOWN SCHOOL behind her', draw(lt, d, t, blit) {
+      hide(GATE_ALL); const k = eo(clamp(lt / d)), tw = Wd('eleven', 19);
+      const wave = eio(clamp((lt - 0.1) / 0.3)) * (1 - eio(clamp((t - tw + 0.05) / 0.3)));
+      pStand(gBea, 0.3, 2.2, 0, STAND({ mood: 'happy', armR: [lerp(30, 150 + 12 * Math.sin(t * 9), wave), lerp(8, 18, wave)], armL: [30, -8], head: [0, 0, 3], look: [0, 0], blink: bio(t), talk: say(19, t) }));
+      shoot(GATE.scene, V3(0.95, 1.36, 6.3), V3(0.5, 1.2, 5.2), V3(0.3, 1.05, 2.2), V3(0.3, 1.08, 2.2), k, { ...LOOKS.day, fov: 34 }, t);
+      blit(); softSun(0.24, 0.84, 0.1);
     } });
-    cue(st + 0.08, 'ding', { gain: 0.3 }); }
+    cue(st + 0.05, 'pop', { gain: 0.3 }); cue(st + 0.25, 'chirp', { gain: 0.25, dur: 1.0 }); cue(Wd('eleven', 19), 'tock', { gain: 0.25 }); }
 
-  // ── S18 · "She's fine. Callum still had to sit the test." ──
+  // S18 — "I've got a little brother. Ollie. He's seven."
+  { const st = cut(20), to = Wd('Ollie', 20);
+    add({ id: 'S18', at: st, note: 'two-shot at the gate: Bea points a thumb at Ollie, who waves shyly with his too-long sleeve; the school behind them', draw(lt, d, t, blit) {
+      hide(GATE_ALL); const k = eo(clamp(lt / d));
+      pStand(gBea, 0.06, 2.3, 4, STAND({ mood: 'happy', armL: [30, -8], armR: [30, 34], look: [0.3, 0.05], blink: bio(t), talk: say(20, t) }));
+      pStand(gOllie, 0.84, 2.6, -4, STAND({ mood: t > to ? 'happy' : 'neutral', armL: POSE.down, armR: [t > to ? 128 + 12 * Math.sin(t * 8) : POSE.down[0], t > to ? 16 : 6], look: [0.25, 0.05], blink: bio(t, 0.4) }));
+      shoot(GATE.scene, V3(0.95, 1.28, 5.9), V3(0.55, 1.16, 5.0), V3(0.48, 0.95, 2.4), V3(0.48, 0.95, 2.4), k, { ...LOOKS.day, fov: 36 }, t);
+      blit(); softSun(0.22, 0.84, 0.1);
+      if (t > to + 0.15) sparkles2D(t, { x: 0.62, y: 0.44, n: 6, spread: 0.06, dy: 0.05, a: 0.45 * clamp((t - to - 0.15) / 0.3), seed: 4, col: '255,232,170' });
+    } });
+    cue(st + 0.03, 'chirp', { gain: 0.22, dur: 0.9 }); cue(to, 'pop', { gain: 0.35 }); }
+
+  // S19 — "Mum works nights at the hospital."
   { const st = cut(21);
-    add({ id: 'S18', at: st, note: 'canteen: Mum is fine and smiling at the hatch on the left; on the right Callum sits at a canteen table over a maths test paper, head on hand', draw(lt, d, t, blit) {
-      hide(CANT_ALL); const k = eo(clamp(lt / d));
-      cantAmb.visible = false;
-      cantMum.at(0.05, 0, -6.02).turn(0).set(STAND({ mood: 'happy', armL: [70, -10], armR: [128 + 10 * Math.sin(t * 7), 20], look: [0.45, 0.1], blink: bio(t), talk: 0 }));
-      cantCallum.at(4.35, -0.19, -4.62).turn(0).set(SIT({ mood: 'sleepy', armL: [58, -30], armR: [52, 6], head: [10, 6, 8], look: [0, 0.25], blink: bio(t, 0.4) }));
-      CANT.testSheet.visible = true; CANT.testSheet.position.set(4.35, 0.748, -4.0); CANT.testSheet.rotation.z = 0.12;
-      shoot(CANT, V3(2.0, 1.95, 6.9), V3(2.3, 1.82, 6.0), V3(2.05, 1.1, -5.0), V3(2.4, 1.05, -4.8), k, { ...LOOKS.day, fov: 48 }, t);
-      blit(); vignette2D(0.14, '0,0,0');
-    } });
-    cue(st + 0.1, 'tock', { gain: 0.35 }); cue(Wd('test', 21), 'pop', { gain: 0.3 }); }
-
-  // ── S19 · "But me?" ──
-  { const st = cut(22);
-    add({ id: 'S19', at: st, note: 'school gate, day: Tess stops on the path and turns to the camera, one eyebrow up', draw(lt, d, t, blit) {
-      hide(SC_ALL); const k = eo(clamp(lt / d));
-      scTess.at(0.65, 0, 2.15).turn(-6).set(STAND({ mood: 'neutral', armL: POSE.down, armR: POSE.hips, look: [0.1, 0.05], blink: 0, head: [6, 0, 0] }));
-      shoot(SC.sc, V3(0.45, 1.55, 5.6), V3(0.55, 1.38, 4.7), V3(0.65, 1.08, 2.1), V3(0.65, 1.08, 2.1), k, { ...LOOKS.day, fov: 34, minD: 0.8 }, t);
-      blit(); softSun(0.25, 0.85, 0.12);
-    } });
-    cue(st + 0.04, 'whoosh', { gain: 0.25, dur: 0.45 }); }
-
-  // ── S20 · "I'm Tess. I'm twelve. Year Seven." ──
-  { const st = cut(23), ty = Wd('Year', 23);
-    add({ id: 'S20', at: st, note: 'Tess, front and centre at the gate: she waves hello, then hooks her thumbs in her bag straps; school behind her, kids drifting in', draw(lt, d, t, blit) {
-      hide(SC_ALL); const k = eo(clamp(lt / d)), waveK = 1 - clamp((t - ty + 0.2) / 0.35);
-      scTess.at(0.65, 0, 2.15).turn(-4).set(STAND({ mood: 'happy', armL: POSE.down, armR: waveK > 0.05 ? [136 + 14 * Math.sin(t * 13), -28] : [72, -10], look: [0, 0], blink: bio(t, 0.3), talk: talk(t) * 0.9, bob: 0.025 }));
-      scSam.at(-1.5, 0, 0.8).turn(12).set({ legs: 'walk', phase: t * 5, mood: 'neutral', look: [0.2, 0] });
-      scPriya.at(2.3, 0, 0.4).turn(-14).set({ legs: 'walk', phase: t * 5 + 1.2, mood: 'happy', look: [-0.2, 0] });
-      scTeacher.at(-2.6, 0, -2.0).turn(10).set(STAND({ mood: 'happy', look: [0, 0], blink: bio(t) }));
-      shoot(SC.sc, V3(0.5, 1.42, 4.95), V3(0.25, 1.32, 4.05), V3(0.6, 1.04, 2.15), V3(0.6, 1.04, 2.15), k, { ...LOOKS.day, fov: 34, minD: 0.8 }, t);
-      blit(); softSun(0.24, 0.86, 0.1);
-    } });
-    cue(st + 0.06, 'chirp', { gain: 0.28 }); cue(st + 0.2, 'birds', { gain: 0.2, dur: 1.4 }); }
-
-  // ── S21 · "Mum's a nurse. She works nights. She's never here when I leave." ──
-  { const st = cut(24), tN = Wd('nights', 24), tL = Wd('leave', 25);
-    add({ id: 'S21', at: st, note: 'kitchen, early morning: Mum in her nurse coat slips out of the side door with her bag (clock 6:40), Tess sits alone at the table with her cereal', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false;
-      kitClock.userData.set(6, 40); KIT.door.userData.setOpen(0.55 + 0.3 * clamp(lt / 1.2));
+    add({ id: 'S19', at: st, note: 'night: TOWN HOSPITAL with its lit windows and 7:00 on the clock; Mum in her dark coat walks out of the glowing doors, tired', draw(lt, d, t, blit) {
       const k = eo(clamp(lt / d));
-      const mx = lerp(-2.35, -3.55, clamp((lt - 0.1) / d));
-      kitMum.at(mx, 0, -4.45).turn(-86).set({ legs: 'walk', phase: lt * 5.5, mood: 'sleepy', armL: POSE.down, armR: [40, 10], look: [0, 0.05], blink: bio(t, 0.3), talk: 0, lean: 4 });
-      kitTess.at(-1.2, 0.022, -3.95).turn(10).set(SIT({ mood: 'sleepy', armL: [58, -10], armR: [58, 10], head: [0, 8, 4], look: [0, 0.2], blink: bio(t, 0.6), talk: 0 }));
-      shoot(KIT.scene, V3(1.25, 1.55, 1.9), V3(0.15, 1.35, 1.05), V3(-1.15, 1.08, -3.8), V3(-1.45, 1.08, -3.85), k, { ...LOOKS.room, fov: 40 }, t);
-      blit(); cold2D(0.12 + 0.12 * clamp((t - tN) / 0.8));
+      pStand(hMum, 0.1, lerp(-1.1, -0.2, k), 0, { legs: 'walk', phase: lt * 5.2, mood: 'sleepy', armL: POSE.down, armR: [12, 8], look: [0, 0], blink: 0, lean: 3 });
+      shoot(HOSP.scene, V3(1.35, 1.5, 6.8), V3(0.9, 1.32, 5.5), V3(0.2, 1.45, -1.0), V3(0.12, 1.32, -0.6), k, { ...LOOKS.night, fov: 46 }, t);
+      blit(); cold2D(0.16);
     } });
-    cue(st + 0.08, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(st + 0.35, 'tock', { gain: 0.3 }); cue(tL - 0.05, 'tock', { gain: 0.35 }); }
+    cue(st + 0.03, 'whoosh', { gain: 0.28, dur: 0.8 }); cue(st + 0.3, 'steps', { gain: 0.24, dur: 1.0 }); }
 
-  // ── S22 · "So on Sundays she signs ten blank notes. She leaves them on the fridge under the magnet." ──
-  { const st = cut(26), tm = Wd('magnet', 27);
-    add({ id: 'S22', at: st, note: 'the fridge door fills the frame: ten blank signed notes in two columns under one red magnet; slow push toward the magnet', draw(lt, d, t, blit) {
-      hide(FR_ALL); frStack.visible = true;
-      const k = eo(clamp(lt / d));
-      shoot(FR, V3(0.1, 2.3, 4.4), V3(0.0, 2.2, 3.7), V3(0, 1.9, 0), V3(0, 2.3, 0), k, { ...LOOKS.paper, fov: 40, minD: 0.8 }, t);
-      blit(); vignette2D(0.16, '20,14,4');
-      sparkles2D(t, { x: 0.5, y: 0.3, n: 10, spread: 0.08, dy: 0.05, a: clamp((t - tm + 0.2) / 0.3), seed: 5, col: '255,236,170' });
+  // S20 — "She leaves before we wake up."
+  { const st = cut(22), tl = Wd('leaves', 22);
+    add({ id: 'S20', at: st, note: 'pre-dawn kitchen: two bowls set out on the table; the camera pans left to Mum at the side door in her coat, looking back over her shoulder before she goes', draw(lt, d, t, blit) {
+      KIT.clock.userData.set(5, 40); KIT.skyMat.color.set('#16203C'); KIT.lamp.intensity = 9;
+      const k = eo(clamp(lt / d)), kp = eio(clamp((t - tl + 0.2) / 0.75));
+      pStand(kMum, -2.92, -2.6, -90, STAND({ mood: t > tl ? 'sad' : 'sleepy', armR: [78, 0], armL: POSE.down, head: [48, 0, 0], look: [0.4, 0], blink: bio(t), bob: 0.02 }));
+      shoot(KIT.sc, V3(1.85, 1.32, 1.0), V3(1.05, 1.2, 0.15), V3(-0.5, 0.95, -3.7), mix(V3(-0.5, 0.95, -3.7), V3(-2.78, 1.12, -2.62), kp), k * 0.35 + kp * 0.65, { ...LOOKS.room, fov: 40 }, t);
+      blit(); vignette2D(0.32, '6,8,16');
     } });
-    cue(st + 0.08, 'slide', { gain: 0.35 }); cue(tm, 'ding', { gain: 0.35 }); cue(tm + 0.08, 'sparkle', { gain: 0.25, dur: 0.8 }); }
+    cue(st + 0.02, 'slide', { gain: 0.22 }); cue(tl, 'tock', { gain: 0.3 }); cue(tl + 0.1, 'heartbeat', { gain: 0.25 }); }
 
-  // ── S23 · "Just fill in the reason, love." ──
-  { const st = cut(28);
-    add({ id: 'S23', at: st, note: 'kitchen: Mum pats the stack of notes on the fridge and smiles down at Tess, who has her school bag on; the clock says Sunday morning', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false; kitClock.userData.set(8, 20); KIT.door.userData.setOpen(0);
-      const k = eo(clamp(lt / d));
-      kitMum.at(1.15, 0, -4.45).turn(6).set(STAND({ mood: 'happy', armL: POSE.down, armR: [96 + 6 * Math.sin(t * 6), 14], look: [0.2, 0.15], blink: bio(t), talk: talk(t), bob: 0.025 }));
-      kitTess.at(0.28, 0, -4.0).turn(-10).set(STAND({ mood: 'happy', armL: [56, -8], armR: [56, 8], look: [0.55, 0.15], blink: bio(t, 0.3), talk: 0 }));
-      shoot(KIT.scene, V3(0.25, 1.58, 1.75), V3(0.7, 1.36, 0.55), V3(0.82, 1.16, -4.35), V3(0.9, 1.16, -4.35), k, { ...LOOKS.room, fov: 38 }, t);
-      blit();
+  // S21 — "So I get Ollie to school. And I get him fed."
+  { const st = cut(23);
+    add({ id: 'S21', at: st, note: 'morning at the school gate: Bea walks Ollie in with their hands linked and backpacks on, both leaning into the walk', draw(lt, d, t, blit) {
+      hide(GATE_ALL); const k = eo(clamp(lt / d)), z = lerp(4.4, 3.15, k);
+      pStand(gBea, -0.27, z, 3, { legs: 'walk', phase: lt * 6.2, mood: 'determined', armL: [22, -30], armR: [34, 8], look: [0.2, 0], blink: bio(t), bob: 0 });
+      pStand(gOllie, 0.26, z + 0.08, 3, { legs: 'walk', phase: lt * 6.2 + 1.1, mood: 'neutral', armR: [22, 30], armL: [34, -8], look: [0, 0], blink: bio(t, 0.4), armL2: 0 });
+      shoot(GATE.scene, V3(0.7, 1.5, 7.3), V3(0.3, 1.24, 5.8), V3(0, 1.0, 3.4), V3(0, 1.0, 3.2), k, { ...LOOKS.day, fov: 38 }, t);
+      blit(); softSun(0.24, 0.84, 0.1);
+      // a hand-linked look: a tiny 2D highlight line is unnecessary; the two arms meet between them
     } });
-    cue(st + 0.06, 'pop', { gain: 0.3 }); cue(st + 0.3, 'tock', { gain: 0.3 }); }
+    cue(st + 0.03, 'steps', { gain: 0.3, dur: 1.2 }); cue(st + 0.3, 'birds', { gain: 0.22, dur: 1.4 }); }
 
-  // ── S24 · "An old yellowed note sits at the bottom. It says: 'Please excuse ______ for Rule 13.' The name is scribbled out." ──
-  { const st = cut(29), tR = Wd('Rule', 30);
-    add({ id: 'S24', at: st, note: 'the fridge door, low: the old yellowed note, the blank before "for Rule 13." scribbled out in black ink; slow push in on the scribble', draw(lt, d, t, blit) {
-      hide(FR_ALL); frOld.visible = true;
-      const k = eo(clamp(lt / d));
-      shoot(FR, V3(-0.05, 1.3, 3.1), V3(0.0, 1.08, 2.65), V3(0, 0.97, 0), V3(0, 0.93, 0), k, { ...LOOKS.paper, fov: 34, minD: 0.6 }, t);
-      blit(); vignette2D(0.26, '24,14,0');
-      if (t > tR - 0.2) cold2D(0.18 * clamp((t - (tR - 0.2)) / 0.5));
+  // S22 — "Since half term, Ollie cries at lunchtime."
+  { const st = cut(24);
+    add({ id: 'S22', at: st, note: 'table 1 at lunchtime: Ollie sits in front of a full tray of fish pie and peas, crying; Bea pats his back; two kids eat noisily at the next table', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 30); CANT.winMat.color.set('#FFFFFF');
+      cOllieTray.visible = true;
+      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'cry', tears: 1, tearPh: (t * 1.4) % 1, armL: [50, -8], armR: [50, 8], look: [0, 0.35], head: [0, 6, 0], blink: 0 }));
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'worried', armL: [50, -6], armR: [62 + 8 * Math.sin(t * 6), -16], look: [-0.55, 0.1], blink: bio(t) }));
+      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [60 + 22 * Math.abs(Math.sin(t * 5)), 8], look: [0, 0.2], blink: bio(t) }));
+      pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [58 + 18 * Math.abs(Math.sin(t * 5 + 1)), 8], look: [0, 0.2] }));
+      cK1Tray.visible = true; cK2Tray.visible = true;
+      shoot(CANT.scene, V3(-1.05, 1.4, -0.55), V3(-1.6, 1.2, -1.5), V3(-2.42, 0.94, -3.98), V3(-2.52, 0.94, -4.0), eo(clamp(lt / d)), { ...LOOKS.room, fov: 36 }, t);
+      blit(); vignette2D(0.16, '10,14,18');
     } });
-    cue(st + 0.06, 'slide', { gain: 0.3 }); cue(tR - 0.1, 'thud', { gain: 0.4 }); }
+    cue(st + 0.03, 'chirp', { gain: 0.32, dur: 1.4 }); cue(st + 0.2, 'heartbeat', { gain: 0.28 }); }
 
-  // ── S25 · "I've never asked. And Wren? Wren is my sister." ──
-  { const st = cut(31), tS = Wd('sister', 32);
-    add({ id: 'S25', at: st, note: 'kitchen: Wren sits in her high chair; Tess leans in and tickles her, grinning; the fridge behind them', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false; kitClock.userData.set(9, 15);
-      const k = eo(clamp(lt / d)), tk = 0.5 + 0.5 * Math.sin(lt * 7);
-      kitWren.at(0.75, 0.082, -3.2).turn(0).set({ legs: 'sit', mood: 'laugh', armL: [120 + 14 * tk, -30], armR: [120 - 14 * tk, 30], talk: 0.5, blink: 0, look: [-0.3, 0.1], bob: 0.02 * tk });
-      kitTess.at(-0.12, 0, -3.05).turn(42).set(STAND({ mood: 'grin', armL: POSE.down, armR: [88 + 6 * tk, -18], look: [0.15, 0.15], blink: bio(t, 0.2), talk: 0, lean: 6, head: [0, 8, 0] }));
-      shoot(KIT.scene, V3(-0.3, 1.52, 1.5), V3(0.05, 1.28, 0.45), V3(0.42, 0.82, -3.1), V3(0.5, 0.84, -3.12), k, { ...LOOKS.room, fov: 36 }, t);
-      blit();
+  // S23 — "Every lunchtime. Every single day."
+  { const st = cut(25);
+    add({ id: 'S23', at: st, note: 'same table: Ollie still crying, Bea pulls him close with an arm round his shoulders; a MON-FRI strip spins through the week at the top of frame', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 31); CANT.winMat.color.set('#FFFFFF');
+      cOllieTray.visible = true;
+      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'cry', tears: 1, tearPh: (t * 1.5) % 1, armL: [56, 6], armR: [56, -6], look: [0, 0.4], head: [0, 8, 0], blink: 0 }));
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'sad', armL: [50, -6], armR: [74, -30], look: [-0.6, 0.15], blink: bio(t), lean: 6 }));
+      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [60 + 22 * Math.abs(Math.sin(t * 5)), 8], look: [0, 0.2], blink: bio(t) }));
+      pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [58 + 18 * Math.abs(Math.sin(t * 5 + 1)), 8], look: [0, 0.2] }));
+      cK1Tray.visible = true; cK2Tray.visible = true;
+      shoot(CANT.scene, V3(-0.85, 1.42, -0.3), V3(-1.3, 1.22, -1.15), V3(-2.45, 0.95, -3.98), V3(-2.52, 0.94, -4.0), eo(clamp(lt / d)), { ...LOOKS.room, fov: 36 }, t);
+      blit(); dayTicker(t, st + 0.2, 4); vignette2D(0.16, '10,14,18');
     } });
-    cue(st + 0.08, 'chirp', { gain: 0.28 }); cue(tS + 0.05, 'boing', { gain: 0.22 }); }
+    cue(st + 0.05, 'tock', { gain: 0.3 }); cue(st + 0.35, 'chirp', { gain: 0.25, dur: 1.0 }); }
 
-  // ── S26 · "Ten months old. One tooth. She laughs at the ceiling light." ──
-  { const st = cut(33), tT = Wd('tooth', 33);
-    add({ id: 'S26', at: st, note: 'low close-up on Wren in the high chair, laughing up at the ceiling light, one tooth showing; camera tilts up toward the light', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false;
-      const k = eo(clamp(lt / d)), lg = 0.4 + 0.6 * clamp((t - tT + 0.3) / 0.4);
-      kitWren.at(0.75, 0.082, -3.2).turn(0).set({ legs: 'sit', mood: 'laugh', armL: [128 + 10 * Math.sin(lt * 8), -28], armR: [128 - 10 * Math.sin(lt * 8), 28], talk: 0.55, blink: 0, look: [-0.35, -0.75], bob: 0.03 * Math.abs(Math.sin(lt * 6)), head: [-10, -26, 0] });
-      shoot(KIT.scene, V3(0.3, 0.98, -0.9), V3(0.5, 1.05, -1.55), V3(0.74, 0.82, -3.2), V3(0.72, 1.95, -3.45), clamp((lt / d - 0.55) / 0.45), { ...LOOKS.room, fov: 36, minD: 0.8 }, t);
-      blit();
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      const g = ctx.createRadialGradient(W * 0.5, H * 0.06, 10, W * 0.5, H * 0.06, W * 0.62);
-      g.addColorStop(0, `rgba(255,236,180,${(0.6 * lg).toFixed(3)})`); g.addColorStop(0.4, `rgba(255,214,140,${(0.22 * lg).toFixed(3)})`); g.addColorStop(1, 'rgba(255,200,120,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
-      sparkles2D(t, { x: 0.5, y: 0.16, n: 12, spread: 0.16, dy: 0.08, a: lg, seed: 8, col: '255,240,190' });
+  // S24 — "He doesn't like the noise. Or the fish pie."
+  { const st = cut(26), tf = Wd('fish', 26);
+    add({ id: 'S24', at: st, note: 'close on Ollie\'s tray: grey fish pie and bright peas, steam curling up; as "Or the fish pie" lands the camera tilts up to his crying face', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 32); CANT.winMat.color.set('#FFFFFF');
+      cOllieTray.visible = true;
+      const k = eo(clamp(lt / d)), kt = eio(clamp((t - tf + 0.2) / 0.65));
+      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'cry', tears: 1, tearPh: (t * 1.4) % 1, armL: [50, -8], armR: [50, 8], look: [0, 0.5], head: [5 * Math.sin(t * 8), 8, 0], blink: 0 }));
+      shoot(CANT.scene, V3(-1.8, 1.3, -1.9), V3(-2.3, 1.1, -2.75), V3(-2.62, 0.86, -3.52), mix(V3(-2.62, 0.86, -3.52), V3(-2.62, 0.98, -3.98), kt), k * 0.5 + kt * 0.5, { ...LOOKS.room, fov: 34 }, t);
+      blit(); puffs2D(t, { x: 0.48, y: 0.5, n: 8, a: 0.34, spread: 0.1, rise: 0.13, seed: 2, col: '236,236,230' }); vignette2D(0.16, '10,14,18');
     } });
-    cue(st + 0.1, 'boing', { gain: 0.28 }); cue(tT, 'sparkle', { gain: 0.35, dur: 1.0 }); }
+    cue(st + 0.03, 'chirp', { gain: 0.28, dur: 1.2 }); cue(tf, 'pop', { gain: 0.32 }); }
 
-  // ── S27 · "I'm not a bad kid. I'm just a kid who doesn't revise." ──
-  { const st = cut(34), tJ = Wd('just', 35);
-    add({ id: 'S27', at: st, note: 'Tess at the gate, day: she shrugs with both palms up, a little sheepish, then drops her hands and looks straight at camera', draw(lt, d, t, blit) {
-      hide(SC_ALL); const k = eo(clamp(lt / d)), sh = 1 - clamp((t - tJ + 0.25) / 0.35);
-      scTess.at(0.55, 0, 2.2).turn(0).set(STAND({ mood: t > tJ ? 'neutral' : 'worried', armL: sh > 0.05 ? [50 + 30 * sh, -52 * sh] : POSE.down, armR: sh > 0.05 ? [50 + 30 * sh, 52 * sh] : POSE.down, look: [0, 0.02], blink: bio(t, 0.1), talk: talk(t) * 0.9, bob: 0.02 }));
-      scTeacher.at(-2.4, 0, -1.8).turn(10).set(STAND({ mood: 'happy', look: [0, 0], blink: bio(t) }));
-      scSam.at(2.1, 0, 0.9).turn(-12).set(STAND({ mood: 'happy', look: [0, 0] }));
-      shoot(SC.sc, V3(0.42, 1.5, 5.2), V3(0.55, 1.3, 4.2), V3(0.55, 1.04, 2.2), V3(0.55, 1.04, 2.2), k, { ...LOOKS.day, fov: 34, minD: 0.8 }, t);
-      blit(); softSun(0.24, 0.86, 0.1);
+  // S25 — "He leaves his whole tray. Fish pie. Peas. The lot."
+  { const st = cut(27);
+    add({ id: 'S25', at: st, note: 'Ollie slides off his chair and walks out of frame left, leaving his whole tray untouched on table 1; Bea watches him go', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 33); CANT.winMat.color.set('#FFFFFF');
+      cOllieTray.visible = true;
+      const k = eio(clamp((lt - 0.3) / 1.35)), kw = eo(clamp(lt / d));
+      if (k <= 0.001) pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'cry', tears: 1, tearPh: (t * 1.4) % 1, armL: [50, -8], armR: [50, 8], look: [0, 0.4], blink: 0 }));
+      else pStand(cOllie, lerp(-2.82, -4.45, k), lerp(-4.02, -3.25, k), lerp(0, -72, k), { legs: 'walk', phase: lt * 6.6, mood: 'sad', tears: 1, tearPh: (t * 1.4) % 1, armL: POSE.down, armR: POSE.down, look: [0, 0], blink: 0 });
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'worried', armL: [50, -6], armR: [60, -14], look: [-0.6, 0.1], head: [-14, 4, 0], blink: bio(t) }));
+      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', look: [0, 0.2] })); pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', look: [0, 0.2] }));
+      cK1Tray.visible = true; cK2Tray.visible = true;
+      shoot(CANT.scene, V3(-1.05, 1.36, -0.85), V3(-1.45, 1.12, -1.95), V3(-2.45, 0.9, -3.6), V3(-2.62, 0.86, -3.52), kw, { ...LOOKS.room, fov: 36 }, t);
+      blit(); vignette2D(0.16, '10,14,18');
     } });
-    cue(st + 0.05, 'pop', { gain: 0.25 }); cue(tJ, 'whoosh', { gain: 0.22, dur: 0.4 }); }
+    cue(st + 0.35, 'steps', { gain: 0.28, dur: 1.1 }); cue(Wd('leaves', 27), 'slide', { gain: 0.22 }); cue(Wd('lot', 27), 'pop', { gain: 0.25 }); }
 
-  // ── S28 · "My first note was for cross-country. 'Tess has a bad knee.'" ──
-  { const st = cut(36), tk = Wd('knee', 36);
-    add({ id: 'S28', at: st, note: 'fridge close-up: NOTE FROM HOME — "Please excuse Tess from cross-country. Tess has a bad knee."; push in on the last line', draw(lt, d, t, blit) {
-      hide(FR_ALL); frKnee.visible = true;
-      const k = eo(clamp(lt / d));
-      shoot(FR, V3(0.08, 1.96, 4.1), V3(0.04, 1.82, 3.4), V3(0, 1.9, 0), V3(0, 1.72, 0), k, { ...LOOKS.paper, fov: 32, minD: 0.8 }, t);
-      blit(); vignette2D(0.18, '20,14,4');
+  // S26 — "It goes in the bin."
+  { const st = cut(28), tb = Wd('bin', 28);
+    add({ id: 'S26', at: st, note: 'a full tray tips over the rim of the grey bin and the whole lunch slides in with a clang', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 34); CANT.winMat.color.set('#FFFFFF');
+      const k = eo(clamp(lt / d)), kt = eio(clamp((lt - 0.06) / 0.62));
+      cBinTray.visible = true;
+      cBinTray.position.set(-2.95 + 0.3 * kt, 0.96 - 0.06 * kt, -5.06 + 0.26 * kt);
+      cBinTray.rotation.z = -1.2 * kt; cBinTray.rotation.x = 0.28 * kt;
+      if (cBinTray.children[1]) cBinTray.children[1].visible = kt < 0.52;
+      shoot(CANT.scene, V3(-1.55, 1.34, -3.3), V3(-2.0, 1.04, -4.2), V3(-2.95, 0.8, -5.06), V3(-2.98, 0.76, -5.06), k, { ...LOOKS.room, fov: 32 }, t);
+      blit(); puffs2D(t, { x: 0.44, y: 0.52, n: 8, a: 0.34 * clamp((t - tb + 0.2) / 0.2), spread: 0.1, rise: 0.12, seed: 8, col: '214,206,190' }); vignette2D(0.18, '10,14,18');
     } });
-    cue(st + 0.06, 'slide', { gain: 0.3 }); cue(tk, 'thud', { gain: 0.35 }); }
+    cue(st + 0.05, 'slide', { gain: 0.25 }); cue(tb - 0.05, 'slam', { gain: 0.42 }); cue(tb + 0.1, 'thud', { gain: 0.3 }); }
 
-  // ── S29 · "I sat in the hall while my class ran in the rain. My knee ached all day." ──
-  { const st = cut(37), ta = Wd('ached', 38);
-    add({ id: 'S29', at: st, note: 'the school hall: Tess sits on a blue plastic chair hugging her knee, rain streaking the big window behind her; slow push in', draw(lt, d, t, blit) {
-      const k = eo(clamp(lt / d)), th = 0.4 + 0.6 * clamp((t - ta + 0.3) / 0.5);
-      hallTess.group.visible = true;
-      hallTess.at(-1.28, -0.018, -3.56).turn(14).set({ legs: 'sit', mood: 'sad', armL: [72 + 6 * th, -30], armR: [72 + 6 * th, 30], look: [-0.1, 0.2], blink: bio(t, 0.2), talk: 0, head: [0, 10, 0], tears: 0 });
-      shoot(HALL.scene, V3(0.15, 1.5, 1.1), V3(-0.65, 1.25, -0.2), V3(-0.85, 1.12, -3.6), V3(-1.1, 1.05, -3.58), k, { ...LOOKS.room, fov: 38 }, t);
-      blit(); rain2D(t, { x0: 0.3, y0: 0.13, x1: 0.68, y1: 0.47, n: 60, a: 0.55 }); cold2D(0.14);
+  // ---------------------------------------------------------------------------------------------------------
+  //  FRIDAY — called to the till (lines 29-35)
+  // ---------------------------------------------------------------------------------------------------------
+
+  // S27 — "Friday, the dinner lady calls me to the till."
+  { const st = cut(29), tc = Wd('calls', 29);
+    add({ id: 'S27', at: st, note: 'the canteen after lunch: Okafor at the till waves Bea over with two fingers; Bea walks up the aisle toward the counter, back to camera', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 50); CANT.winMat.color.set('#FFFFFF');
+      const k = eo(clamp(lt / d)), kw = eio(clamp(lt / 1.4));
+      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'neutral', armR: [tc - 0.2 < t ? 120 + 12 * Math.sin(t * 10) : 60, -10], armL: [28, 6], look: [-0.3, 0], blink: bio(t), talk: 0 }));
+      pStand(cBea, lerp(-1.05, -0.5, kw), lerp(-3.5, -4.95, kw), 180, { legs: 'walk', phase: lt * 6.2, mood: 'worried', armL: POSE.down, armR: POSE.down, look: [0, 0] });
+      shoot(CANT.scene, V3(2.35, 1.6, -1.6), V3(1.45, 1.34, -2.8), V3(0.15, 1.35, -6.35), V3(0.1, 1.38, -6.5), k, { ...LOOKS.room, fov: 36 }, t);
+      blit(); vignette2D(0.16, '10,14,18');
     } });
-    cue(st + 0.08, 'rain', { gain: 0.4, dur: 2.2 }); cue(st + 0.3, 'tock', { gain: 0.3 }); cue(ta - 0.05, 'heartbeat', { gain: 0.3, dur: 0.9 }); }
+    cue(st + 0.05, 'tock', { gain: 0.3 }); cue(st + 0.2, 'steps', { gain: 0.26, dur: 1.3 }); cue(tc, 'pop', { gain: 0.32 }); }
 
-  // ── S30 · "In November I wrote 'Tess has a sore throat'." ──
-  { const st = cut(39), tt = Wd('throat', 39);
-    add({ id: 'S30', at: st, note: 'fridge close-up: NOTE FROM HOME — "Please excuse Tess from school. Tess has a sore throat."; push in on the last line', draw(lt, d, t, blit) {
-      hide(FR_ALL); frThroat.visible = true;
-      const k = eo(clamp(lt / d));
-      shoot(FR, V3(0.08, 1.96, 4.1), V3(0.04, 1.82, 3.4), V3(0, 1.9, 0), V3(0, 1.72, 0), k, { ...LOOKS.paper, fov: 32, minD: 0.8 }, t);
-      blit(); vignette2D(0.18, '20,14,4');
+  // S28 — "She's got a stub of chalk in her hand. She points it at the wall."
+  { const st = cut(30), tch = Wd('chalk', 30), tp = Wd('points', 30);
+    add({ id: 'S28', at: st, note: 'Okafor behind the till lifts a stub of chalk, then points it up at the debt wall; the camera follows her chalk to the board', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 51); CANT.winMat.color.set('#FFFFFF');
+      const k = eo(clamp(lt / d)), kp = eio(clamp((t - tp + 0.12) / 0.8)), kc = eio(clamp((t - tch + 0.15) / 0.5));
+      cOkafor.hold('R', chalkA);
+      pStand(cOkafor, 0.55, -7.15, lerp(4, 34, kp), STAND({ mood: 'neutral', armR: [lerp(40, 118, kc) + 32 * kp, lerp(-2, -8, kc) + 8 * kp], armL: [28, 6], head: [-8 * kp, 0, 0], look: [0.2, 0], blink: bio(t) }));
+      shoot(CANT.scene, V3(1.05, 1.5, -5.0), V3(-0.25, 1.56, -4.25), V3(0.55, 1.46, -6.95), mix(V3(0.55, 1.46, -6.95), V3(0.85, 1.95, -8.45), kp), k * 0.35 + kp * 0.65, { ...LOOKS.room, fov: 32 }, t);
+      blit(); vignette2D(0.16, '10,14,18');
     } });
-    cue(st + 0.06, 'slide', { gain: 0.3 }); cue(tt, 'gulp', { gain: 0.4 }); }
+    cue(st + 0.03, 'slide', { gain: 0.25 }); cue(tch, 'pop', { gain: 0.35 }); cue(tp, 'whoosh', { gain: 0.25, dur: 0.5 }); }
 
-  // ── S31 · "The school believed it. So did my throat. I croaked for a week. 'You've gone quiet,' said Mum. 'Just a sore throat,' I said. She didn't ask." ──
-  { const st = cut(40), tQ = Wd('quiet', 41), tJ = Wd('Just', 42), tA = Wd('ask', 42);
-    add({ id: 'S31', at: st, note: 'kitchen: Tess stands by the counter croaking, hand at her throat; Mum beside her, tired from nights, looks at her then away; slow push', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false; kitClock.userData.set(15, 40);
-      const k = eo(clamp(lt / d));
-      const mTalk = t > tQ && t < tJ - 0.1, tTalk = t > tJ && t < tA - 0.05;
-      kitTess.at(-0.45, 0, -4.05).turn(4).set(STAND({ mood: 'sad', armL: POSE.down, armR: [t > tJ - 0.1 ? 58 : 112, 12], look: [0.35, 0.05], blink: bio(t, 0.2), talk: tTalk ? talk(t) * 0.8 : 0, head: [0, 4, 0], bob: 0.015 }));
-      kitMum.at(0.95, 0, -4.45).turn(-12).set(STAND({ mood: t > tQ ? 'worried' : 'neutral', armL: [56, -8], armR: [56, 8], look: t > tQ && t < tQ + 0.8 ? [-0.55, 0.05] : [-0.2, 0.1], blink: bio(t, 0.5), talk: mTalk ? talk(t) : 0, head: [0, 0, 0], bob: 0.015 }));
-      shoot(KIT.scene, V3(0.05, 1.6, 2.2), V3(0.1, 1.38, 1.0), V3(0.1, 1.16, -4.2), V3(0.28, 1.16, -4.2), k, { ...LOOKS.room, fov: 39 }, t);
-      blit();
+  // S29 — "Five rows. All under one name. OLLIE."
+  { const st = cut(31), tf = Wd('Five', 31), to = Wd('OLLIE', 31);
+    add({ id: 'S29', at: st, note: 'wall close-up: the name OLLIE over five chalk rows - MON TUE WED THU FRI, one lunch each - each row flashing as she counts them, then push on the name', draw(lt, d, t, blit) {
+      resetWall(0); wlCloth.visible = false;
+      for (let i = 0; i < 5; i++) { const lit = clamp(1 - Math.abs((t - (tf + 0.12 + i * 0.2)) / 0.16)); wlWall.rowsChalk[2 * i].material.emissiveIntensity = 0.34 + 1.1 * lit; wlWall.rowsChalk[2 * i + 1].material.emissiveIntensity = 0.34 + 1.1 * lit; }
+      const k = eo(clamp(lt / d)), ku = eio(clamp((t - to + 0.2) / 0.55));
+      shoot(WL, V3(1.5, 2.72, 5.0), V3(1.24, 2.5, 3.45), V3(1.25, 2.45, 0), mix(V3(1.25, 2.45, 0), V3(1.18, 2.72, 0), ku), k * 0.6 + ku * 0.4, { ...LOOKS.wall, fov: 34 }, t);
+      blit(); vignette2D(0.2, '6,10,8');
     } });
-    cue(st + 0.1, 'gulp', { gain: 0.35 }); cue(Wd('throat', 40) + 0.1, 'chirp', { gain: 0.18 }); cue(tQ - 0.05, 'tock', { gain: 0.3 }); cue(tA - 0.05, 'whoosh', { gain: 0.2, dur: 0.4 }); }
+    cue(st + 0.02, 'tock', { gain: 0.32 }); cue(to, 'pop', { gain: 0.4 }); }
 
-  // ── S32 · "On Friday, we had a maths test. I had not revised. Not one line." ──
-  { const st = cut(43), tr = Wd('revised', 44);
-    add({ id: 'S32', at: st, note: 'the maths room, Friday: MATHS TEST FRIDAY 10:30 on the board; Tess at her desk staring at the blank test paper, everyone else writing', draw(lt, d, t, blit) {
-      hide(CLS_ALL); clsReset();
-      const k = eo(clamp(lt / d));
-      clsFill(t);
-      clsTess.at(-0.35, -0.04, -2.98).turn(0).set(SIT({ mood: t > tr ? 'scared' : 'worried', armL: [56, -10], armR: [56, 10], look: [0, 0.35], blink: bio(t, 0.3), head: [0, 12, 0], sweat: 0.35 * clamp((t - tr) / 0.6), talk: 0 }));
-      clsDanny.at(1.35, -0.04, -3.28).turn(0).set(SIT({ mood: 'sleepy', armL: [58, -8], armR: [58, 8], look: [0, 0.35], head: [0, 10, 0] }));
-      shoot(CLS.scene, V3(0.2, 1.95, 0.2), V3(-0.25, 1.5, -0.7), V3(-0.25, 1.15, -3.3), V3(-0.35, 1.08, -3.05), k, { ...LOOKS.room, fov: 38 }, t);
-      blit(); cold2D(0.12);
+  // S30 — "That's a week of lunches, love," she says.
+  { const st = cut(32);
+    add({ id: 'S30', at: st, note: 'close-up on Okafor behind the counter: chalk in hand at her side, head tilted toward Bea, kind but firm; slow push-in', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 52); CANT.winMat.color.set('#FFFFFF');
+      cOkafor.hold('R', chalkA);
+      pStand(cOkafor, 0.5, -7.15, 0, STAND({ mood: 'neutral', armR: [42, 2], armL: [26, 6], head: [-15, 2, -3], look: [-0.4, 0.02], blink: bio(t, 0.2), talk: say(32, t) }));
+      shoot(CANT.scene, V3(0.4, 1.5, -5.1), V3(0.5, 1.45, -5.5), V3(0.5, 1.42, -7.15), V3(0.5, 1.42, -7.12), eo(clamp(lt / d)), { ...LOOKS.room, fov: 30 }, t);
+      blit(); vignette2D(0.18, '10,14,18');
     } });
-    cue(st + 0.08, 'tock', { gain: 0.45 }); cue(st + 0.4, 'tock', { gain: 0.35 }); cue(tr, 'heartbeat', { gain: 0.4, dur: 1.3 }); }
+    cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('week', 32), 'tock', { gain: 0.25 }); }
 
-  // ── S33 · "I stood at the fridge with a pen." ──
+  // S31 — "I haven't got any money," I say.
+  { const st = cut(33);
+    add({ id: 'S31', at: st, note: 'reverse close-up on Bea in front of the counter, hands tight on her backpack straps, eyes wide and worried', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 53); CANT.winMat.color.set('#FFFFFF');
+      pStand(cBea, -0.52, -5.28, 157, STAND({ mood: 'worried', armL: [30, -10], armR: [30, 10], look: [0.2, 0.08], head: [0, 3, 0], blink: bio(t, 0.5), talk: say(33, t) }));
+      shoot(CANT.scene, V3(0.2, 1.42, -7.3), V3(0.08, 1.36, -6.88), V3(-0.48, 1.23, -5.3), V3(-0.48, 1.24, -5.3), eo(clamp(lt / d)), { ...LOOKS.room, fov: 30 }, t);
+      blit(); vignette2D(0.2, '10,14,18');
+    } });
+    cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('money', 33), 'heartbeat', { gain: 0.3 }); }
+
+  // S32 — "I know," she says. "The canteen doesn't take money."
+  { const st = cut(34);
+    add({ id: 'S32', at: st, note: 'close-up on Okafor leaning over the counter toward Bea, chalk raised, tapping the words "doesn\'t take money" softly', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 54); CANT.winMat.color.set('#FFFFFF');
+      cOkafor.hold('R', chalkA);
+      const kn = eio(clamp((lt) / 0.5));
+      pStand(cOkafor, 0.5, -7.1, 2, { legs: 'stand', mood: 'neutral', armR: [lerp(46, 84, kn) + 5 * Math.sin(t * 7), -4], armL: [60, 10], head: [8, -3, 0], look: [-0.35, 0.05], blink: bio(t, 0.3), talk: say(34, t), lean: 10, bob: 0 });
+      shoot(CANT.scene, V3(0.5, 1.46, -5.2), V3(0.48, 1.4, -5.68), V3(0.5, 1.4, -7.02), V3(0.5, 1.4, -7.02), eo(clamp(lt / d)), { ...LOOKS.room, fov: 30 }, t);
+      blit(); vignette2D(0.18, '10,14,18');
+    } });
+    cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('money', 34), 'tock', { gain: 0.32 }); }
+
+  // S33 — "I didn't understand. Not then."
+  { const st = cut(35);
+    add({ id: 'S33', at: st, note: 'Bea looks to Okafor, then up at the wall behind her, then straight to camera, baffled; slow push-in on her face', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(0); CANT.clock.userData.set(12, 55); CANT.winMat.color.set('#FFFFFF');
+      const k = eio(clamp(lt / d)), ka = eio(clamp(lt / 0.7)), kb = eio(clamp((lt - 0.82) / 0.4));
+      pStand(cBea, -0.52, -5.28, 157, STAND({ mood: 'worried', armL: [30, -10], armR: [30, 10], head: [14 - 28 * ka + 28 * kb, 2, 2 + 5 * kb], look: [0.3 - 0.7 * ka + 0.4 * kb, 0], blink: t > 0.6 && t < 0.72 ? 1 : bio(t) }));
+      shoot(CANT.scene, V3(0.2, 1.4, -7.25), V3(0.02, 1.34, -6.85), V3(-0.48, 1.22, -5.3), V3(-0.48, 1.22, -5.3), k, { ...LOOKS.room, fov: 29 }, t);
+      blit(); vignette2D(0.22, '10,14,18');
+    } });
+    cue(st + 0.02, 'heartbeat', { gain: 0.38 }); cue(st + 0.9, 'tock', { gain: 0.22 }); }
+
+  // ---------------------------------------------------------------------------------------------------------
+  //  HOME TIME — the door is gone (lines 36-47)
+  // ---------------------------------------------------------------------------------------------------------
+
+  // S34 — "I walked Ollie home at quarter past three."
+  { const st = cut(36);
+    add({ id: 'S34', at: st, note: 'the sunny street at home time: Bea and Ollie walk toward camera along the pavement, backpacks on, Bea keeping him close', draw(lt, d, t, blit) {
+      const k = eo(clamp(lt / d)), z = lerp(-6.9, -5.65, k);
+      wBea.at(-5.25, 0.12, z).turn(0).set({ legs: 'walk', phase: lt * 6.0, mood: 'neutral', armL: [24, -24], armR: [30, 6], look: [0.1, 0], blink: bio(t) });
+      wOllie.at(-4.7, 0.12, z + 0.16).turn(0).set({ legs: 'walk', phase: lt * 6.0 + 1.2, mood: 'neutral', armR: [22, 26], armL: [34, -6], look: [0, 0], blink: bio(t, 0.4) });
+      shoot(ST.scene, V3(-4.3, 1.38, -1.7), V3(-4.2, 1.34, -1.05), V3(-5.05, 0.98, -6.1), V3(-5.08, 0.98, -6.0), k, { ...LOOKS.day, fov: 38 }, t);
+      blit(); softSun(0.24, 0.84, 0.1);
+    } });
+    cue(st + 0.03, 'steps', { gain: 0.28, dur: 1.2 }); cue(st + 0.3, 'birds', { gain: 0.22, dur: 1.4 }); }
+
+  // S35 — "I knew before I reached our gate."
+  { const st = cut(37), tk = Wd('knew', 37);
+    add({ id: 'S35', at: st, note: 'at the gate: Bea slows, stops, and looks up at the house; her face drops; Ollie stops beside her, unsure', draw(lt, d, t, blit) {
+      setHouse(HS, { door: true, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
+      pStand(sBea, 0.16, lerp(6.3, 6.05, k), 8, { legs: 'walk', phase: lt * 4.6, mood: t > tk - 0.15 ? 'worried' : 'neutral', armL: POSE.down, armR: POSE.down, head: [0, -8 + 8 * k, 0], look: [0, -0.2], blink: bio(t) });
+      pStand(sOllie, 0.8, lerp(6.45, 6.25, k), 4, { legs: 'walk', phase: lt * 4.8 + 1, mood: 'neutral', armL: POSE.down, armR: POSE.down, head: [0, -6, 0], look: [0, -0.2] });
+      shoot(HS.scene, V3(0.6, 1.42, 8.35), V3(0.32, 1.3, 7.75), V3(0.32, 1.12, 6.05), V3(0.3, 1.1, 6.0), k, { ...LOOKS.day, fov: 32 }, t);
+      blit(); softSun(0.22, 0.84, 0.1);
+    } });
+    cue(st + 0.02, 'steps', { gain: 0.22, dur: 0.8 }); cue(tk, 'heartbeat', { gain: 0.42 }); }
+
+  // S36 — "Our front door was gone."
+  { const st = cut(38);
+    add({ id: 'S36', at: st, note: 'wide of the house from the road: the front door has vanished - a bare, open doorway with the warm hall inside; Bea and Ollie stand tiny at the gate, backs to us', draw(lt, d, t, blit) {
+      setHouse(HS, { door: false, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
+      shoot(HS.scene, V3(0.85, 1.5, 9.85), V3(0.45, 1.36, 7.9), V3(0.1, 1.75, 0.2), V3(0.08, 1.72, 0.2), k, { ...LOOKS.day, fov: 38 }, t);
+      blit(); vignette2D(0.12, '10,14,18');
+    } });
+    cue(st + 0.02, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(Wd('gone', 38), 'heartbeat', { gain: 0.48 }); }
+
+  // S37 — "Just a doorway. Open."
+  { const st = cut(39);
+    add({ id: 'S37', at: st, note: 'closer on the empty doorway: no door, no frame - just an open rectangle of warm hallway in the brick; slow push', draw(lt, d, t, blit) {
+      setHouse(HS, { door: false, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
+      shoot(HS.scene, V3(0.62, 1.46, 5.55), V3(0.3, 1.34, 4.0), V3(0, 1.42, 0.3), V3(0, 1.4, 0.1), k, { ...LOOKS.day, fov: 34 }, t);
+      blit(); vignette2D(0.16, '10,14,18');
+    } });
+    cue(st + 0.02, 'heartbeat', { gain: 0.4 }); cue(st + 0.45, 'tock', { gain: 0.25 }); }
+
+  // S38 — "You could see our hall. Our stairs. Our kitchen."
+  { const st = cut(40);
+    add({ id: 'S38', at: st, note: 'the camera walks up to and into the open doorway: the hall floor, the stairs climbing at the back, the fridge and the warm kitchen glow are all on show to the street', draw(lt, d, t, blit) {
+      setHouse(HS, { door: false, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
+      shoot(HS.scene, V3(0.46, 1.46, 5.7), V3(0.12, 1.4, 3.05), V3(0.05, 1.32, -1.9), V3(0.05, 1.3, -2.3), k, { ...LOOKS.day, fov: 36 }, t);
+      blit(); vignette2D(0.16, '10,14,18');
+    } });
+    cue(st + 0.02, 'whoosh', { gain: 0.24, dur: 0.9 }); cue(st + 0.2, 'heartbeat', { gain: 0.32 }); cue(Wd('stairs', 40), 'tock', { gain: 0.25 }); }
+
+  // S39 — "Anyone on the road could see right in."
+  { const st = cut(41);
+    add({ id: 'S39', at: st, note: 'from inside the dark hall looking out through the open doorway: a neighbour walks past on the road, slows, turns and stares straight in', draw(lt, d, t, blit) {
+      setHouse(HS, { door: false, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
+      const kw = clamp(lt / 2.2);
+      pStand(sNeigh, lerp(3.1, 0.7, kw), 10.5, lerp(-95, 182, eio(clamp((lt - 0.75) / 0.45))), { legs: lt < 0.75 ? 'walk' : 'stand', phase: lt * 5.6, mood: lt > 0.75 ? 'shock' : 'neutral', armL: POSE.down, armR: POSE.down, look: [0, 0], head: [0, -6, 0], blink: 0 });
+      shoot(HS.scene, V3(-0.05, 1.5, -3.12), V3(0.0, 1.42, -2.35), V3(0.15, 1.3, 6.5), V3(0.1, 1.3, 6.5), k, { ...LOOKS.day, fov: 48 }, t);
+      blit(); vignette2D(0.24, '8,10,14');
+    } });
+    cue(st + 0.1, 'steps', { gain: 0.28, dur: 0.9 }); cue(Wd('road', 41), 'heartbeat', { gain: 0.4 }); }
+
+  // S40 — Ollie said, "Is it broken?"
+  { const st = cut(42), tq = Wd('broken', 42);
+    add({ id: 'S40', at: st, note: 'close on Ollie at the gate: he tilts his head at the doorway and tugs Bea\'s sleeve, worried - "Is it broken?"; Bea\'s shoulder in the left foreground', draw(lt, d, t, blit) {
+      setHouse(HS, { door: false, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
+      pStand(sBea, 0.26, 6.62, 4, STAND({ mood: 'worried', armL: POSE.down, armR: POSE.down, look: [0.4, -0.1] }));
+      pStand(sOllie, 0.84, 6.78, 10, STAND({ mood: 'worried', armL: [58, -18], armR: POSE.down, head: [-8, 10, -8], look: [0, -0.15], blink: bio(t, 0.5), talk: say(42, t) }));
+      shoot(HS.scene, V3(0.28, 1.02, 8.55), V3(0.26, 0.96, 7.95), V3(0.84, 0.95, 6.78), V3(0.84, 0.95, 6.76), k, { ...LOOKS.day, fov: 30 }, t);
+      blit(); softSun(0.18, 0.84, 0.1);
+    } });
+    cue(st + 0.02, 'heartbeat', { gain: 0.32 }); cue(tq, 'pop', { gain: 0.36 }); }
+
+  // S41 — "Then the kitchen window went. One brick. Then another."
+  { const st = cut(43), t1 = Wd('One', 43), t2 = Wd('another', 43) - 0.14, t3 = Wd('another', 43);
+    add({ id: 'S41', at: st, note: 'the kitchen window: three loose bricks burst out of the wall one after another, tumbling toward camera, and the glass is gone - a jagged hole behind them', draw(lt, d, t, blit) {
+      setHouse(HS, { door: false, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
+      HS.glass.visible = t < t3; HS.broke.visible = t >= t3;
+      HS.bricks.forEach((b, i) => {
+        const ti = i === 0 ? t1 : i === 1 ? t2 : t3, kb = clamp((t - ti + 0.04) / 0.5);
+        if (kb > 0) { b.visible = kb < 1; b.position.set(b.userData.base.x + (0.55 + 0.32 * i) * kb * 3.2, b.userData.base.y + (0.95 + 0.22 * i) * kb * 2.4, b.userData.base.z + 0.9 * kb * 3.6); b.rotation.set(kb * 3.4, kb * 1.6, kb * 4.2); }
+        else { b.visible = true; b.position.copy(b.userData.base); b.rotation.set(0, 0, 0); }
+      });
+      shoot(HS.scene, V3(1.2, 1.5, 6.85), V3(1.3, 1.43, 6.05), V3(2.45, 1.72, 0.2), V3(2.55, 1.72, 0.2), k, { ...LOOKS.day, fov: 34 }, t);
+      blit(); puffs2D(t, { x: 0.72, y: 0.44, n: 12, a: 0.55 * clamp((t - t1 + 0.3) / 0.2), spread: 0.15, rise: 0.12, seed: 6, col: '222,206,184' }); softSun(0.18, 0.84, 0.1);
+    } });
+    cue(t1, 'pop', { gain: 0.4 }); cue(t2, 'pop', { gain: 0.4 }); cue(t3, 'thud', { gain: 0.4 }); cue(st + 0.02, 'whoosh', { gain: 0.25, dur: 0.5 }); }
+
+  // S42 — "Mum finishes at seven."
+  { const st = cut(44), t7 = Wd('seven', 44);
+    add({ id: 'S42', at: st, note: 'the hospital doors slide open at seven; Mum steps out into the cold night, one hand holding her collar closed, worn out', draw(lt, d, t, blit) {
+      HOSP.clock.userData.set(7, 0); const k = eo(clamp(lt / d));
+      pStand(hMum, 0.12, lerp(-0.5, 0.4, k), 0, { legs: 'walk', phase: lt * 5.2, mood: 'sleepy', armL: POSE.down, armR: [12, 8], look: [0, 0], blink: 0, lean: 3 });
+      shoot(HOSP.scene, V3(1.3, 1.5, 6.6), V3(0.95, 1.34, 5.6), V3(0.15, 1.42, -0.9), V3(0.12, 1.34, -0.5), k, { ...LOOKS.night, fov: 44 }, t);
+      blit(); cold2D(0.18);
+    } });
+    cue(t7, 'ding', { gain: 0.35 }); cue(st + 0.1, 'steps', { gain: 0.24, dur: 0.9 }); cue(st + 0.04, 'whoosh', { gain: 0.25, dur: 0.7 }); }
+
+  // S43 — "She'd come home to a house with no door."
   { const st = cut(45);
-    add({ id: 'S33', at: st, note: 'kitchen: Tess at the fridge door, pen in hand, the blank note under the magnet; side-on shot from the kitchen', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(8, 45); KIT.door.userData.setOpen(0);
+    add({ id: 'S43', at: st, note: 'dusk: Mum walks up the path from the gate toward the house - and the doorway ahead of her is dark and empty; slow push after her', draw(lt, d, t, blit) {
+      setHouse(HN, { door: false, broken: true }); hide(HN_ALL); const k = eo(clamp(lt / d));
+      pStand(hnMum, 0.55, lerp(5.7, 4.3, k), 180, { legs: 'walk', phase: lt * 5.2, mood: 'sleepy', armL: POSE.down, armR: [42, 4], look: [0, 0], blink: 0 });
+      shoot(HN.scene, V3(1.6, 1.72, 9.7), V3(1.1, 1.5, 8.3), V3(-0.1, 1.45, 0.9), V3(-0.1, 1.5, 0.7), k, { ...LOOKS.night, fov: 40 }, t);
+      blit(); vignette2D(0.2, '8,10,20');
+    } });
+    cue(st + 0.02, 'steps', { gain: 0.28, dur: 1.2 }); cue(st + 0.05, 'whoosh', { gain: 0.22, dur: 1.0 }); }
+
+  // S44 — "She'd think someone had broken in."
+  { const st = cut(46);
+    add({ id: 'S44', at: st, note: 'Mum frozen on the step facing the doorway, one hand flying to her mouth, eyes wide in shock; the empty doorway frames her like a wound in the house', draw(lt, d, t, blit) {
+      setHouse(HN, { door: false, broken: true }); hide(HN_ALL); const k = eo(clamp(lt / d)), kh = eio(clamp(lt / 0.4));
+      pStand(hnMum, 0, 1.55, 0, STAND({ mood: 'shock', armR: [lerp(40, 136, kh), -20], armL: [30, 12], head: [0, 4, 0], look: [0, 0.1], blink: 0, lean: -3 }));
+      shoot(HN.scene, V3(0.45, 1.36, 4.7), V3(0.22, 1.28, 3.65), V3(0, 1.27, 1.4), V3(0, 1.27, 1.4), k, { ...LOOKS.night, fov: 32 }, t);
+      blit(); cold2D(0.32);
+    } });
+    cue(st + 0.02, 'heartbeat', { gain: 0.55 }); cue(st + 0.04, 'whoosh', { gain: 0.25, dur: 0.5 }); }
+
+  // S45 — "She'd think it was her fault for working."
+  { const st = cut(47);
+    add({ id: 'S45', at: st, note: 'close-up on Bea at the gate: eyes brimming, tears sliding, jaw set - she is thinking about what Mum will think; slow push-in', draw(lt, d, t, blit) {
+      setHouse(HS, { door: false, broken: true }); hide(HS_ALL); const k = eo(clamp(lt / d));
+      pStand(sBea, 0.35, 6.4, 0, STAND({ mood: 'sad', tears: 1, tearPh: (t * 1.1) % 1, armL: [30, -14], armR: [30, 14], look: [0, 0.1], head: [0, 4, 0], blink: 0 }));
+      shoot(HS.scene, V3(0.48, 1.26, 8.0), V3(0.37, 1.16, 7.4), V3(0.35, 1.1, 6.4), V3(0.35, 1.1, 6.4), k, { ...LOOKS.day, fov: 28 }, t);
+      blit(); cold2D(0.16);
+    } });
+    cue(st + 0.02, 'heartbeat', { gain: 0.46 }); cue(st + 0.5, 'tock', { gain: 0.2 }); }
+
+  // ---------------------------------------------------------------------------------------------------------
+  //  BACK TO SCHOOL — the plan (lines 48-58)
+  // ---------------------------------------------------------------------------------------------------------
+
+  // S46 — "I told Ollie to wait by the gate. I ran back to school."
+  { const st = cut(48), tr = Wd('ran', 48);
+    add({ id: 'S46', at: st, note: 'wide: Ollie waits by the gate, back to us, staring at the broken house; Bea sprints past him down the path and out toward the road, running for school', draw(lt, d, t, blit) {
+      setHouse(HS, { door: false, broken: true }); hide(HS_ALL); const k = eo(clamp(lt / d)), kr = eio(clamp((t - L(48) + 0.05) / 1.9));
+      pStand(sOllie, 0.02, 6.95, 195, STAND({ mood: 'sad', armL: POSE.down, armR: POSE.down, head: [0, -8, 0], look: [0, -0.2], blink: bio(t) }));
+      pStand(sBea, lerp(0.25, 0.26, kr), lerp(1.5, 7.35, kr), 0, { legs: 'run', phase: lt * 13, mood: 'determined', armL: [40, -10], armR: [40, 10], look: [0, 0], lean: 9, bob: 0.03 });
+      shoot(HS.scene, V3(0.5, 1.52, 9.3), V3(0.42, 1.38, 8.55), V3(0.25, 1.3, 2.8), V3(0.28, 1.2, 3.8), k, { ...LOOKS.day, fov: 48 }, t);
+      blit(); softSun(0.18, 0.84, 0.1);
+    } });
+    cue(st + 0.05, 'steps', { gain: 0.34, dur: 1.4 }); cue(tr, 'whoosh', { gain: 0.32, dur: 0.9 }); cue(st + 0.02, 'heartbeat', { gain: 0.36 }); }
+
+  // S47 — "The canteen was empty. The dinner lady was wiping down the tables."
+  { const st = cut(49);
+    add({ id: 'S47', at: st, note: 'evening canteen: chairs down, lights low, tables empty; Okafor wipes table 1 in slow circles with a cloth; Bea comes in from the right, breathless, and stops', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 5); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
+      const k = eo(clamp(lt / d)), kw = eio(clamp((lt - 0.2) / 1.6));
+      eOkafor.hold('R', ragB);
+      pStand(eOkafor, -1.32, -3.3, -112, { legs: 'stand', mood: 'neutral', armR: [82 + 14 * Math.sin(t * 7), -8 + 12 * Math.cos(t * 7)], armL: [52, 10], look: [0, 0.5], head: [0, 14, 0], blink: bio(t), lean: 14, bob: 0 });
+      shoot(CANTE.scene, V3(-0.1, 1.5, 1.0), V3(-0.5, 1.34, 0.2), V3(-1.45, 1.02, -3.5), V3(-1.42, 1.0, -3.5), k, { ...LOOKS.eve, fov: 44 }, t);
+      blit(); vignette2D(0.22, '8,10,18');
+    } });
+    cue(st + 0.02, 'whoosh', { gain: 0.3, dur: 0.9 }); cue(st + 0.25, 'slide', { gain: 0.22 }); cue(st + 0.5, 'slide', { gain: 0.18 }); }
+
+  // S48 — "Please," I said. "How do I pay for Ollie's lunches?"
+  { const st = cut(50);
+    add({ id: 'S48', at: st, note: 'close on Bea at the counter: hands clasped tight, leaning in, pleading with Okafor off-screen; evening light', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 10); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
+      pStand(eBea, -0.65, -5.3, 155, STAND({ mood: 'worried', armL: [70, -14], armR: [70, 14], look: [0.2, 0.02], head: [0, 4, 0], blink: bio(t, 0.6), talk: say(50, t), lean: 5 }));
+      shoot(CANTE.scene, V3(0.28, 1.42, -7.25), V3(0.08, 1.36, -6.85), V3(-0.62, 1.23, -5.3), V3(-0.62, 1.23, -5.3), eo(clamp(lt / d)), { ...LOOKS.eve, fov: 30 }, t);
+      blit(); vignette2D(0.24, '8,10,18');
+    } });
+    cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('Please', 50), 'heartbeat', { gain: 0.4 }); }
+
+  // S49 — She said, "What's left on his plates?"
+  { const st = cut(51);
+    add({ id: 'S49', at: st, note: 'close on Okafor behind the counter, cloth in hand, head tilted, asking quietly; deep evening canteen behind her', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 11); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
+      eOkafor.hold('R', ragB);
+      pStand(eOkafor, 0.15, -7.1, 2, STAND({ mood: 'neutral', armR: [42, 2], armL: [28, 6], head: [6, 2, -4], look: [-0.3, 0.05], blink: bio(t, 0.3), talk: say(51, t) }));
+      shoot(CANTE.scene, V3(0.35, 1.46, -5.28), V3(0.3, 1.4, -5.68), V3(0.18, 1.4, -7.05), V3(0.18, 1.4, -7.05), eo(clamp(lt / d)), { ...LOOKS.eve, fov: 30 }, t);
+      blit(); vignette2D(0.24, '8,10,18');
+    } });
+    cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('plates', 51), 'tock', { gain: 0.25 }); }
+
+  // S50 — I said, "Everything. He doesn't eat any of it."
+  { const st = cut(52);
+    add({ id: 'S50', at: st, note: 'close on Bea, hands opening out, blurting it: everything; her eyes shine', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 12); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
+      const k = eio(clamp(lt / 0.5));
+      pStand(eBea, -0.65, -5.3, 157, STAND({ mood: 'worried', armL: [lerp(68, 60, k), lerp(-12, 26, k)], armR: [lerp(68, 60, k), lerp(12, 26, k)], look: [0.2, 0.05], head: [0, 3, 0], blink: bio(t, 0.4), talk: say(52, t) }));
+      shoot(CANTE.scene, V3(0.26, 1.42, -7.28), V3(0.04, 1.34, -6.88), V3(-0.62, 1.22, -5.3), V3(-0.62, 1.22, -5.3), eo(clamp(lt / d)), { ...LOOKS.eve, fov: 30 }, t);
+      blit(); vignette2D(0.24, '8,10,18');
+    } });
+    cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('Everything', 52), 'pop', { gain: 0.3 }); }
+
+  // S51 — "Then it's all still owing," she said.
+  { const st = cut(53), to = Wd('owing', 53);
+    add({ id: 'S51', at: st, note: 'Okafor turns and lifts her chalk toward the debt wall behind her; the camera follows the chalk up to OLLIE\'s rows; evening canteen', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 13); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
+      const k = eo(clamp(lt / d)), kp = eio(clamp((t - L(53) - 0.25) / 0.8));
+      eOkafor.hold('R', chalkB);
+      pStand(eOkafor, 0.15, -7.1, lerp(2, 32, kp), STAND({ mood: 'neutral', armR: [lerp(44, 120, kp) + 28 * kp, lerp(-2, -8, kp) + 8 * kp], armL: [30, 6], head: [-6 * kp, 0, 0], look: [0.2, 0], blink: bio(t), talk: say(53, t) }));
+      shoot(CANTE.scene, V3(0.65, 1.46, -4.95), V3(-0.1, 1.54, -4.45), V3(0.18, 1.44, -7.0), mix(V3(0.18, 1.44, -7.0), V3(0.8, 1.95, -8.45), kp), k * 0.35 + kp * 0.65, { ...LOOKS.eve, fov: 32 }, t);
+      blit(); vignette2D(0.22, '8,10,18');
+    } });
+    cue(st + 0.02, 'pop', { gain: 0.25 }); cue(to, 'tock', { gain: 0.34 }); cue(st + 0.3, 'whoosh', { gain: 0.22, dur: 0.5 }); }
+
+  // S52 — "The canteen only charges for what's left."
+  { const st = cut(54);
+    add({ id: 'S52', at: st, note: 'Okafor leans her forearms on the counter, chalk held up between two fingers like a teacher; slow push-in', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 14); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
+      eOkafor.hold('R', chalkB);
+      const k = eo(clamp(lt / d)), kl = eio(clamp(lt / 0.5));
+      pStand(eOkafor, 0.15, -7.1, 4, { legs: 'stand', mood: 'neutral', armL: [40, 16], armR: [lerp(48, 68, kl) + 6 * Math.sin(t * 6), -6], head: [4, -2, 0], look: [-0.3, 0.05], blink: bio(t, 0.3), talk: say(54, t), lean: 11, bob: 0 });
+      shoot(CANTE.scene, V3(0.3, 1.42, -5.35), V3(0.22, 1.36, -5.72), V3(0.15, 1.34, -7.0), V3(0.15, 1.34, -7.0), k, { ...LOOKS.eve, fov: 30 }, t);
+      blit(); vignette2D(0.24, '8,10,18');
+    } });
+    cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('left', 54), 'tock', { gain: 0.3 }); }
+
+  // S53 — "Not what's gone. What's left."
+  { const st = cut(55), tl = Wd('left', 55);
+    add({ id: 'S53', at: st, note: 'close on Bea as the words land: her eyes flick aside, then back; her jaw sets - she has understood', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 15); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
+      const ka = eio(clamp((lt - 0.15) / 0.5)), kb = eio(clamp((t - tl + 0.2) / 0.4));
+      pStand(eBea, -0.65, -5.3, 157, STAND({ mood: t > tl ? 'determined' : 'worried', armL: [30, -10], armR: [30, 10], head: [-8 + 16 * ka + 8 * kb, 2, 0], look: [-0.5 + 0.7 * ka, 0.15], blink: bio(t, 0.2) }));
+      shoot(CANTE.scene, V3(0.25, 1.4, -7.3), V3(0.02, 1.32, -6.88), V3(-0.63, 1.22, -5.3), V3(-0.63, 1.22, -5.3), eo(clamp(lt / d)), { ...LOOKS.eve, fov: 29 }, t);
+      blit(); vignette2D(0.24, '8,10,18');
+    } });
+    cue(st + 0.02, 'heartbeat', { gain: 0.36 }); cue(tl, 'tock', { gain: 0.36 }); }
+
+  // S54 — "I looked at the dinner hall. Four hundred kids eat in there."
+  { const st = cut(56);
+    add({ id: 'S54', at: st, note: 'Bea walks out from the counter into the empty hall and stops, looking across the rows of tables; the camera rises behind her', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 20); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
+      const k = eo(clamp(lt / d)), kw = eio(clamp(lt / 1.6));
+      pStand(eBea, 0.0, lerp(-3.55, -2.3, kw), 0, { legs: kw < 0.95 ? 'walk' : 'stand', phase: lt * 5.6, mood: 'worried', armL: POSE.down, armR: POSE.down, head: [16 * Math.sin(lt * 2.6), 0, 0], look: [0.4 * Math.sin(lt * 2.6), 0], blink: bio(t) });
+      shoot(CANTE.scene, V3(0.45, 1.72, -4.3), V3(-0.55, 2.5, -2.75), V3(-0.6, 1.18, -2.3), V3(-2.25, 0.86, -0.95), k, { ...LOOKS.eve, fov: 42 }, t);
+      blit(); vignette2D(0.26, '8,10,18');
+    } });
+    cue(st + 0.02, 'whoosh', { gain: 0.3, dur: 0.9 }); cue(Wd('hundred', 56), 'tock', { gain: 0.3 }); }
+
+  // S55 — "Four hundred plates."
+  { const st = cut(57);
+    add({ id: 'S55', at: st, note: 'high overhead of the hall: every table is covered with trays and plates, rows of them waiting; slow drift forward', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 22); CANTE.wall.group.visible = true; eDirty.visible = true;
       const k = eo(clamp(lt / d));
-      const wp = 0.5 + 0.5 * Math.sin(lt * 10);
-      kitTess.at(1.08, 0, -4.86).turn(142).set(STAND({ mood: 'determined', armL: POSE.down, armR: [86 + 5 * wp, 8], look: [0, 0.15], blink: bio(t, 0.6), talk: 0, head: [0, 4, 0] }));
-      kitMum.group.visible = false;
-      KIT.pen.visible = true; KIT.pen.position.set(1.63 + 0.03 * wp, 1.34, -5.43); KIT.pen.rotation.set(1.2, 0.2, 0.5);
-      shoot(KIT.scene, V3(3.4, 1.55, -2.9), V3(3.05, 1.45, -3.4), V3(0.98, 1.16, -5.25), V3(1.02, 1.22, -5.4), k, { ...LOOKS.room, fov: 36, minD: 0.8 }, t);
-      blit(); vignette2D(0.2, '0,0,0');
+      shoot(CANTE.scene, V3(0.45, 1.5, -1.6), V3(-0.3, 1.3, -2.2), V3(-2.1, 0.84, -3.3), V3(-2.3, 0.82, -3.35), k, { ...LOOKS.eve, fov: 44 }, t);
+      blit(); vignette2D(0.24, '8,10,18');
     } });
-    cue(st + 0.08, 'slide', { gain: 0.35 }); cue(st + 0.3, 'tock', { gain: 0.25 }); }
+    cue(st + 0.02, 'pop', { gain: 0.45 }); cue(st + 0.05, 'whoosh', { gain: 0.25, dur: 0.5 }); }
 
-  // ── S34 · I wrote: "Please excuse Tess from the maths test at ten thirty." ──
-  { const st = cut(46), tt = Wd('thirty', 46);
-    add({ id: 'S34', at: st, note: 'fridge close-up: the note reading "Please excuse Tess from the maths test at ten thirty."; the red pen moves across it as the line is spoken', draw(lt, d, t, blit) {
-      hide(FR_ALL); frMineA.visible = true; frPen.visible = true;
-      const k = eo(clamp(lt / d)), kk = clamp((t - L(46)) / (tt - L(46)));
-      frPen.position.set(lerp(0.32, -0.28, kk), lerp(1.7, 1.82, kk) + 0.05 * Math.sin(kk * 26), 0.09); frPen.rotation.set(0.4, 0.2, -0.8);
-      shoot(FR, V3(0.06, 1.96, 4.0), V3(0.02, 1.88, 3.3), V3(0, 1.88, 0), V3(0, 1.8, 0), k, { ...LOOKS.paper, fov: 33, minD: 0.7 }, t);
-      blit(); vignette2D(0.18, '20,14,4');
+  // S56 — She slid a tray along the counter. "Better get clearing," she said.
+  { const st = cut(58), tbt = Wd('Better', 58);
+    add({ id: 'S56', at: st, note: 'a grey tray slides along the steel counter from Okafor\'s hand toward Bea; the camera tilts up from the tray to Okafor as she nods at it - "Better get clearing"', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 25); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0); eSlideTray.visible = true;
+      const k = eo(clamp(lt / d)), ks = eio(clamp((t - L(58) - 0.05) / 0.8)), kt = eio(clamp((t - tbt + 0.25) / 0.6));
+      eSlideTray.position.set(lerp(0.82, 0.12, ks), 1.115, -6.0);
+      pStand(eOkafor, 0.2, -7.1, 4, STAND({ mood: 'neutral', armR: [lerp(58, 82, ks), -8], armL: [lerp(40, 76, ks), 8], head: [0, 6, 0], look: [-0.2, 0.3], blink: bio(t), talk: say(58, t) }));
+      pStand(eBea, -0.75, -5.28, 172, STAND({ mood: 'worried', armL: [56, -8], armR: [56, 8], look: [0, 0.5], head: [0, 6, 0], blink: bio(t) }));
+      shoot(CANTE.scene, V3(0.4, 1.4, -4.3), V3(0.15, 1.44, -4.6), V3(0.42, 1.18, -6.05), mix(V3(0.42, 1.18, -6.05), V3(0.12, 1.42, -7.0), kt), k * 0.4 + kt * 0.6, { ...LOOKS.eve, fov: 40 }, t);
+      blit(); vignette2D(0.24, '8,10,18');
     } });
-    cue(st + 0.05, 'slide', { gain: 0.35 }); cue(st + 0.25, 'tock', { gain: 0.22 }); cue(Wd('ten', 46), 'tock', { gain: 0.22 }); }
+    cue(st + 0.05, 'slide', { gain: 0.45 }); cue(tbt, 'tock', { gain: 0.3 }); cue(tbt + 0.05, 'pop', { gain: 0.28 }); }
 
-  // ── S35 · Then: "Wren has a bad cough and kept Tess awake all night." ──
-  { const st = cut(47), tW = Wd('Wren', 47);
-    add({ id: 'S35', at: st, note: 'fridge close-up: the same note now carries a second paragraph — "Wren has a bad cough and kept Tess awake all night."; camera drifts down to the new words', draw(lt, d, t, blit) {
-      hide(FR_ALL); frMineB.visible = true; frPen.visible = true;
-      const k = eo(clamp(lt / d)), kk = clamp((t - tW) / (Le(47) - tW));
-      frPen.position.set(lerp(-0.3, 0.3, kk), 1.58 + 0.04 * Math.sin(kk * 30), 0.09); frPen.rotation.set(0.4, 0.2, -0.8);
-      shoot(FR, V3(-0.02, 1.96, 4.1), V3(0.02, 1.78, 3.45), V3(0, 1.88, 0), V3(0, 1.7, 0), k, { ...LOOKS.paper, fov: 33, minD: 0.7 }, t);
-      blit(); vignette2D(0.18, '20,14,4');
-    } });
-    cue(st + 0.05, 'slide', { gain: 0.35 }); cue(tW, 'tock', { gain: 0.25 }); cue(Wd('cough', 47) || st, 'gulp', { gain: 0.25 }); }
+  // ---------------------------------------------------------------------------------------------------------
+  //  CLEARING — tables 1 to 9 (lines 59-72)
+  // ---------------------------------------------------------------------------------------------------------
 
-  // ── S36 · "I handed it in. The secretary stamped it and smiled. 'Off you go, Tess. Look after that little sister.'" ──
-  { const st = cut(48), tStamp = Wd('stamped', 48), tGo = Wd('Off', 49);
-    add({ id: 'S36', at: st, note: 'school office: Tess at the counter with her back to us, the secretary behind the glass lifts the rubber stamp and brings it down — STAMP — then beams at Tess', draw(lt, d, t, blit) {
-      hide(OFF_ALL); offNote.visible = true; OFF.stamp.visible = true;
-      const k = eo(clamp(lt / d));
-      const lift = clamp((t - (tStamp - 0.42)) / 0.2) * (1 - clamp((t - (tStamp - 0.06)) / 0.1));
-      OFF.stamp.position.set(0.75, 1.14 + 0.24 * lift, -4.18);
-      offSec.at(0.55, 0, -5.35).turn(4).set(STAND({ mood: t > tStamp ? 'happy' : 'neutral', armL: POSE.down, armR: [74 + 22 * lift, 14], look: [-0.15, 0.3], blink: bio(t, 0.3), talk: t > tGo ? talk(t) * 0.9 : 0, bob: 0.02 }));
-      offTess.at(-0.15, 0, -2.7).turn(170).set(STAND({ mood: 'worried', armL: POSE.down, armR: [74, -10], look: [0, 0], blink: bio(t), talk: 0, bob: 0.015 }));
-      shoot(OFF.scene, V3(1.35, 1.74, 0.8), V3(1.05, 1.58, 0.0), V3(0.45, 1.28, -4.6), V3(0.48, 1.3, -4.9), k, { ...LOOKS.room, fov: 38 }, t);
-      blit(); vignette2D(0.16, '0,0,0');
-    } });
-    cue(st + 0.08, 'whoosh', { gain: 0.3, dur: 0.5 }); cue(tStamp - 0.06, 'stamp', { gain: 0.78 }); cue(tGo - 0.05, 'chirp', { gain: 0.2 }); }
-
-  // ── S37 · "At ten thirty-two, my phone buzzed." ──
-  { const st = cut(50), tB = Wd('buzzed', 50);
-    add({ id: 'S37', at: st, note: 'corridor close-up: Tess pulls her phone out of her blazer; the lock screen lights up — FRIDAY 12, 10:32, MUM, Voice note, with the red mic dot; the phone buzzes in her hand', draw(lt, d, t, blit) {
-      hide(COR_ALL); const k = eo(clamp(lt / d)), bz = t > tB - 0.5 ? Math.sin((t - tB + 0.5) * 46) * Math.exp(-Math.max(0, t - tB + 0.5) * 2.2) : 0;
-      corTess.at(0.3, 0, -4.2).turn(0).set(STAND({ mood: 'neutral', armL: POSE.down, armR: [92, -6], look: [0.05, 0.3], blink: bio(t, 0.2), talk: 0 }));
-      corPhone.visible = true; corPhone.position.set(0.47 + 0.012 * bz, 1.02, -3.6); corPhone.rotation.set(0, -0.08 + 0.05 * bz, 0.04 * bz); corPhone.scale.setScalar(2.3); corPhone.userData.setScreen('lock', 'mum');
-      shoot(COR.scene, V3(0.5, 1.16, -2.35), V3(0.46, 1.08, -2.9), V3(0.47, 1.03, -3.6), V3(0.47, 1.03, -3.6), k, { ...LOOKS.room, fov: 34, minD: 0.4 }, t);
-      blit(); vignette2D(0.24, '0,0,0');
-    } });
-    cue(tB - 0.42, 'tock', { gain: 0.3 }); cue(tB - 0.38, 'tock', { gain: 0.3 }); cue(tB - 0.05, 'ding', { gain: 0.35 }); }
-
-  // ── S38 · "A voice note from Mum. Behind her voice, a cough. Small and rough. Going on, and on." ──
-  { const st = cut(51), tC = Wd('cough', 51), tOn = Wd('on', 52);
-    add({ id: 'S38', at: st, note: 'extreme close-up on the phone: the voice note playing, waveform bars jumping, 0:07 / 0:14; the phone shakes a little at each cough behind Mum voice', draw(lt, d, t, blit) {
-      hide(COR_ALL); const k = eo(clamp(lt / d));
-      const jit = t > tC ? Math.sin((t - tC) * 38) * Math.exp(-Math.max(0, t - tC) * 4) * 0.012 + (t > tOn ? Math.sin((t - tOn) * 34) * Math.exp(-Math.max(0, t - tOn) * 3) * 0.012 : 0) : 0;
-      corTess.at(0.3, 0, -4.2).turn(0).set(STAND({ mood: 'worried', armL: POSE.down, armR: [92, -6], look: [0.05, 0.3], blink: bio(t), talk: 0 }));
-      corPhone.visible = true; corPhone.position.set(0.44 + jit, 1.05 + 0.4 * jit, -3.55); corPhone.rotation.set(0, -0.06, 0.03 + jit * 2); corPhone.scale.setScalar(3.3); corPhone.userData.setScreen('play', 'mum');
-      shoot(COR.scene, V3(0.46, 1.1, -2.95), V3(0.45, 1.07, -3.12), V3(0.44, 1.05, -3.55), V3(0.44, 1.05, -3.55), k, { ...LOOKS.room, fov: 34, minD: 0.35 }, t);
-      blit(); vignette2D(0.26, '0,0,0');
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 3; i++) { const ph = ((t * 1.3 + i * 0.4) % 1); ctx.strokeStyle = `rgba(255,214,120,${(0.35 * (1 - ph)).toFixed(3)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.44, (60 + 280 * ph) * (W / 1080), 0, 7); ctx.stroke(); }
-      ctx.restore();
-    } });
-    cue(st + 0.08, 'pop', { gain: 0.3 }); cue(tC, 'gulp', { gain: 0.35 }); cue(tOn, 'gulp', { gain: 0.3 }); cue(tOn + 0.45, 'gulp', { gain: 0.25 }); }
-
-  // ── S39 · "Tess." Mum sounded frightened. "Wren hasn't stopped since ten." "It sounds like it's coming from the bottom of a note." ──
-  { const st = cut(53), tH = Wd('hasn', 53), tB = Wd('bottom', 54);
-    add({ id: 'S39', at: st, note: 'corridor: Tess has the phone pressed to her ear, frozen; kids blur past behind her; the colour drains from the frame as Mum says it sounds like it is coming from the bottom of a note', draw(lt, d, t, blit) {
-      hide(COR_ALL); const k = eo(clamp(lt / d));
-      corTess.at(0.3, 0, -4.25).turn(0).set(STAND({ mood: t > tH - 0.1 ? 'scared' : 'worried', armL: [54, -6], armR: [t > tH - 0.3 ? 126 : 92, -14], look: [0, 0.05], blink: 0, talk: 0, head: [0, 0, 0], sweat: 0.4 * clamp((t - tB) / 0.6) }));
-      corPhone.visible = true; corPhone.position.set(0.55, 1.1, -4.02); corPhone.rotation.set(0, -0.4, 0.1); corPhone.scale.setScalar(1.6); corPhone.userData.setScreen('play', 'mum');
-      corSam.at(-1.5, 0, -7.6).turn(4).set({ legs: 'walk', phase: lt * 6, mood: 'neutral', look: [0, 0] });
-      corPriya.at(1.65, 0, -7.2).turn(-6).set({ legs: 'walk', phase: lt * 6 + 1, mood: 'neutral', look: [0, 0] });
-      shoot(COR.scene, V3(-0.5, 1.42, -1.5), V3(-0.1, 1.28, -2.5), V3(0.28, 1.08, -4.25), V3(0.3, 1.1, -4.25), k, { ...LOOKS.room, fov: 34, minD: 0.7 }, t);
-      blit(); cold2D(0.12 + 0.42 * clamp((t - tB + 0.2) / 0.9)); vignette2D(0.24, '0,0,10');
-    } });
-    cue(st + 0.05, 'whoosh', { gain: 0.3, dur: 0.4 }); cue(tB - 0.05, 'heartbeat', { gain: 0.45, dur: 1.3 }); cue(tH, 'tock', { gain: 0.25 }); }
-
-  // ── S40 · "I went cold. The school believed the note. So did Wren's body." ──
-  { const st = cut(55), tW = Wd('Wren', 57);
-    add({ id: 'S40', at: st, note: 'kitchen: Tess stands rigid with her arms hugged round herself, cold blue; behind her Wren in the high chair coughs and shakes', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false; kitClock.userData.set(10, 50);
-      const k = eo(clamp(lt / d)), cg = 0.45 + 0.35 * Math.abs(Math.sin(t * 9));
-      kitTess.at(0.5, 0, -4.3).turn(4).set(STAND({ mood: 'scared', armL: [70, -42], armR: [70, 42], look: [0.05, 0.15], blink: 0, talk: 0, head: [0, 8, 0], bob: 0.012 }));
-      kitWren.at(0.75, 0.082, -3.2).turn(0).set({ legs: 'sit', mood: 'sad', armL: [70 + 20 * cg, -30], armR: [70 + 20 * cg, 30], talk: t > tW - 0.2 ? 0.55 + 0.45 * Math.abs(Math.sin(t * 17)) : 0, blink: bio(t), look: [0, 0.1], bob: 0.03 * cg, head: [0, 8, 0] });
-      shoot(KIT.scene, V3(0.25, 1.5, 1.5), V3(0.55, 1.24, 0.1), V3(0.72, 0.98, -3.6), V3(0.62, 0.95, -3.5), k, { ...LOOKS.room, fov: 36 }, t);
-      blit(); cold2D(0.62); puffs2D(t, { x: 0.56, y: 0.42, n: 8, a: 0.4 * clamp((t - tW + 0.2) / 0.3), spread: 0.07, rise: 0.13, col: '235,242,255', seed: 12 });
-    } });
-    cue(st + 0.06, 'heartbeat', { gain: 0.5, dur: 1.6 }); cue(tW - 0.05, 'gulp', { gain: 0.4 }); cue(tW + 0.35, 'gulp', { gain: 0.35 }); }
-
-  // ── S41 · "I got home by ten past twelve." ──
-  { const st = cut(58);
-    add({ id: 'S41', at: st, note: 'kitchen, lunchtime: the side door swings open and Tess bursts in, bag still on; across the room Mum stands facing her with Wren on her hip; the wall clock reads 12:10', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 10); KIT.door.userData.setOpen(0.55 + 0.35 * clamp(lt / 0.8));
-      const k = eo(clamp(lt / d));
-      const tx = lerp(-2.6, -1.8, clamp(lt / d));
-      kitTess.at(tx, 0, -4.2).turn(104).set({ legs: 'walk', phase: lt * 7, mood: 'scared', armL: POSE.forward, armR: POSE.forward, look: [0, 0.05], blink: 0, talk: 0, lean: 5 });
-      kitMum.at(1.1, 0, -4.2).turn(-62).set(STAND({ mood: 'worried', armL: [78, -32], armR: [78, 32], look: [0, 0.1], blink: bio(t), talk: 0 }));
-      putHipG(kitWren, kitMum, 1.1, -4.2, -62, 1, 0.42, 0.05, 168);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: talk(t) * 0.8, armL: [80, -20], armR: [80, 20], look: [0, 0], blink: bio(t, 0.3), bob: 0.03 * Math.abs(Math.sin(t * 15)) });
-      shoot(KIT.scene, V3(0.05, 1.72, 3.6), V3(-0.15, 1.52, 2.6), V3(-0.45, 1.12, -4.4), V3(-0.5, 1.12, -4.5), k, { ...LOOKS.room, fov: 50 }, t);
-      blit(); vignette2D(0.16, '0,0,10');
-    } });
-    cue(st + 0.06, 'whoosh', { gain: 0.38, dur: 0.6 }); cue(st + 0.12, 'tock', { gain: 0.4 }); cue(st + 0.2, 'gulp', { gain: 0.3 }); }
-
-  // ── S42 · "Wren was coughing into Mum's shoulder." ──
+  // S57 — "I started at table one."
   { const st = cut(59);
-    add({ id: 'S42', at: st, note: 'close two-shot: Wren held at Mum hip, face buried in her shoulder, coughing in little jerks; Mum pats her back, eyes on Tess off-screen', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 10);
-      const k = eo(clamp(lt / d)), cg = Math.abs(Math.sin(t * 15));
-      kitMum.at(0.95, 0, -4.3).turn(12).set(STAND({ mood: 'worried', armL: [78, -36], armR: [78, 36], look: [-0.35, 0.15], blink: bio(t, 0.3), talk: 0, bob: 0.012 + 0.012 * cg, head: [0, 6, 0] }));
-      putHipG(kitWren, kitMum, 0.95, -4.3, 12, 1, 0.43, 0.05, 168);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0.5 + 0.5 * cg, armL: [84, -16], armR: [84, 16], look: [0, 0], blink: 1, bob: 0.035 * cg, head: [0, 16, 0] });
-      shoot(KIT.scene, V3(0.15, 1.36, -1.2), V3(0.62, 1.22, -2.1), V3(1.03, 1.26, -4.3), V3(1.05, 1.24, -4.3), k, { ...LOOKS.room, fov: 34, minD: 0.7 }, t);
-      blit(); vignette2D(0.2, '0,0,10');
-    } });
-    cue(st + 0.06, 'gulp', { gain: 0.42 }); cue(st + 0.42, 'gulp', { gain: 0.4 }); cue(Wd('shoulder', 59), 'gulp', { gain: 0.35 }); }
-
-  // ── S43 · "Mum listened to her chest with her stethoscope." ──
-  { const st = cut(60);
-    add({ id: 'S43', at: st, note: 'kitchen: Mum holds the stethoscope bell to Wren chest while Wren sits on her hip; Tess hovers at the left, hands clasped, watching', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 12); KIT.highChair.visible = false;
+    add({ id: 'S57', at: st, note: 'evening hall: Bea stands at table 1 with a tray in her hands, four dirty trays waiting in front of her; she squares up to it', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 30); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0); eDirty.visible = true;
+      eBea.hold('R', stackTray);
       const k = eo(clamp(lt / d));
-      kitMum.at(0.95, 0, -4.3).turn(8).set(STAND({ mood: 'worried', armL: [74, -26], armR: [78, 36], look: [0.25, 0.25], blink: bio(t, 0.3), talk: 0, head: [0, 8, 0], bob: 0.015 }));
-      putHipG(kitWren, kitMum, 0.95, -4.3, 8, 1, 0.43, 0.05, 172);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0.35 + 0.25 * Math.sin(t * 9), armL: [70, -14], armR: [70, 14], look: [0, 0], blink: bio(t), bob: 0.02 * Math.abs(Math.sin(t * 11)) });
-      kitSteth.visible = true; kitSteth.position.set(1.06, 0.93, -4.0); kitSteth.rotation.set(0.15, 0.25, 0.8); kitSteth.scale.setScalar(1.3);
-      kitTess.at(-0.32, 0, -3.95).turn(24).set(STAND({ mood: 'scared', armL: [70, 6], armR: [70, -6], look: [0.5, 0.05], blink: bio(t, 0.4), talk: 0, bob: 0.012 }));
-      shoot(KIT.scene, V3(0.42, 1.58, -0.7), V3(0.48, 1.5, -1.15), V3(0.9, 1.24, -4.3), V3(0.95, 1.25, -4.3), k, { ...LOOKS.room, fov: 36, minD: 0.7 }, t);
-      blit(); vignette2D(0.2, '0,0,10');
+      pStand(eBea, -1.44, -2.86, -100, STAND({ mood: 'determined', armR: [62, -8], armL: [40, 10], look: [0.1, 0.4], blink: bio(t), lean: 4 }));
+      shoot(CANTE.scene, V3(-0.25, 1.55, -0.45), V3(-0.95, 1.38, -1.45), V3(-2.2, 0.95, -3.45), V3(-2.2, 0.94, -3.45), k, { ...LOOKS.eve, fov: 36 }, t);
+      blit(); vignette2D(0.24, '8,10,18');
     } });
-    cue(st + 0.08, 'inhale', { gain: 0.3, dur: 0.4 }); cue(st + 0.4, 'heartbeat', { gain: 0.32, dur: 1.2 }); }
+    cue(st + 0.03, 'steps', { gain: 0.28, dur: 0.8 }); cue(Wd('one', 59), 'pop', { gain: 0.32 }); }
 
-  // ── S44 · "Nothing in her chest," she said. "It's a note cough." ──
-  { const st = cut(61);
-    add({ id: 'S44', at: st, note: 'close on Mum and Wren: Mum straightens up from listening, stethoscope in hand, and says it quietly — nothing in her chest, it is a note cough', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 12); KIT.highChair.visible = false;
+  // S58 — "Cold peas. Pizza crusts. A mountain of sweetcorn."
+  { const st = cut(60), tpe = Wd('peas', 60), tpy = Wd('Pizza', 60), tm = Wd('mountain', 60);
+    add({ id: 'S58', at: st, note: 'close-up on a plate scraped onto a tray: cold peas, a pizza crust, and a wobbling mountain of sweetcorn; the camera pushes in on the corn', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 31); CANTE.wall.group.visible = true; eMush.visible = true;
       const k = eo(clamp(lt / d));
-      kitMum.at(0.95, 0, -4.3).turn(8).set(STAND({ mood: 'worried', armL: [72, -24], armR: [70, 34], look: [0.12, 0.2], blink: bio(t, 0.3), talk: talk(t), head: [0, 4, 0], bob: 0.02 }));
-      putHipG(kitWren, kitMum, 0.95, -4.3, 8, 1, 0.43, 0.05, 172);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [76, -18], armR: [76, 18], look: [0, 0], blink: bio(t), bob: 0.01 });
-      kitSteth.visible = true; kitSteth.position.set(0.86, 0.86, -4.06); kitSteth.rotation.set(0.1, 0.2, 1.1); kitSteth.scale.setScalar(1.2);
-      kitTess.group.visible = false;
-      shoot(KIT.scene, V3(0.45, 1.58, -0.7), V3(0.5, 1.5, -1.15), V3(1.0, 1.26, -4.3), V3(1.0, 1.26, -4.3), k, { ...LOOKS.room, fov: 34, minD: 0.7 }, t);
-      blit(); vignette2D(0.2, '0,0,10');
+      eMush.rotation.y = 0.02 * Math.sin(t * 5);
+      shoot(CANTE.scene, V3(-1.5, 1.24, -1.85), V3(-1.82, 1.05, -2.42), V3(-2.64, 0.86, -3.48), V3(-2.62, 0.86, -3.46), k, { ...LOOKS.eve, fov: 32 }, t);
+      blit(); puffs2D(t, { x: 0.46, y: 0.47, n: 6, a: 0.22, spread: 0.08, rise: 0.09, seed: 5, col: '240,234,214' }); vignette2D(0.22, '8,10,18');
+      if (t > tm - 0.1) sparkles2D(t, { x: 0.55, y: 0.48, n: 7, spread: 0.06, dy: 0.05, a: 0.5 * clamp((t - tm + 0.1) / 0.2), seed: 3, col: '255,220,110' });
     } });
-    cue(st + 0.05, 'tock', { gain: 0.3 }); cue(Wd('cough', 61), 'thud', { gain: 0.35 }); }
+    cue(tpe, 'plop', { gain: 0.35 }); cue(tpy, 'pop', { gain: 0.3 }); cue(tm, 'ding', { gain: 0.25 }); cue(st + 0.02, 'slide', { gain: 0.22 }); }
 
-  // night props created on first use: a red pen for Mum's note at the hatch, and Tess's phone
-  let gnPen = null, kitPenRed = null;
-  const makeGnPen = () => { const p = P.makePen('#B22A20'); p.visible = false; GN.sc.add(p); return p; };
-  const gnPhone = P.makePhone('lock', 'mum'); gnPhone.visible = false; GN.sc.add(gnPhone);
-
-  // ── S45 · "Then she looked at me. 'What did you write?'" ──
-  { const st = cut(62), tW = Wd('What', 62);
-    add({ id: 'S45', at: st, note: 'kitchen, close on Mum: Wren on her hip, Mum lifts her head and looks straight across at Tess, stethoscope still in her hand; camera pushes in', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 12); KIT.highChair.visible = false;
+  // S59 — "A half-eaten sausage the size of my thumb."
+  { const st = cut(61), tt = Wd('thumb', 61);
+    add({ id: 'S59', at: st, note: 'extreme close-up: a tiny half-eaten sausage on a plate, a thumb propped beside it for scale - the sausage is smaller; slow push', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 32); CANTE.wall.group.visible = true; eSaus.visible = true;
       const k = eo(clamp(lt / d));
-      kitMum.at(0.95, 0, -4.3).turn(8).set(STAND({ mood: t > tW - 0.1 ? 'sad' : 'worried', armL: [72, -24], armR: [70, 34], look: [lerp(0.1, -0.45, clamp((t - tW + 0.5) / 0.4)), 0.12], blink: bio(t, 0.2), talk: t > tW + 0.35 ? talk(t) * 0.9 : 0, head: [lerp(0, -14, clamp((t - tW + 0.5) / 0.4)), 2, 0], bob: 0.018 }));
-      putHipG(kitWren, kitMum, 0.95, -4.3, 8, 1, 0.42, 0.05, 172);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [74, -18], armR: [74, 18], look: [0, 0], blink: bio(t), bob: 0.012 });
-      kitSteth.visible = true; kitSteth.position.set(0.86, 0.86, -4.06); kitSteth.rotation.set(0.1, 0.2, 1.1); kitSteth.scale.setScalar(1.2);
-      shoot(KIT.scene, V3(0.45, 1.58, -0.7), V3(0.5, 1.5, -1.15), V3(0.95, 1.27, -4.3), V3(0.97, 1.27, -4.3), k, { ...LOOKS.room, fov: 34, minD: 0.7 }, t);
-      blit(); vignette2D(0.22, '0,0,10');
+      shoot(CANTE.scene, V3(-1.5, 1.3, -0.7), V3(-1.8, 1.06, -1.35), V3(-2.02, 0.86, -3.44), V3(-2.02, 0.86, -3.44), k, { ...LOOKS.eve, fov: 30 }, t);
+      blit(); vignette2D(0.22, '8,10,18');
+      if (t > tt - 0.15) sparkles2D(t, { x: 0.6, y: 0.5, n: 6, spread: 0.05, dy: 0.04, a: 0.45 * clamp((t - tt + 0.15) / 0.2), seed: 8, col: '255,232,180' });
     } });
-    cue(st + 0.06, 'whoosh', { gain: 0.25, dur: 0.5 }); cue(tW, 'tock', { gain: 0.35 }); }
+    cue(st + 0.02, 'slide', { gain: 0.2 }); cue(tt, 'pop', { gain: 0.36 }); cue(st + 0.4, 'tock', { gain: 0.25 }); }
 
-  // ── S46 · "I told her. Every word." ──
-  { const st = cut(63), tE = Wd('Every', 63);
-    add({ id: 'S46', at: st, note: 'kitchen, close on Tess: she looks down at her socks, then up at Mum, and says it all in a rush, hands twisting together', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 12); KIT.highChair.visible = false;
+  // S60 — "I cleared every plate in that hall."
+  { const st = cut(62);
+    add({ id: 'S60', at: st, note: 'tracking shot: Bea moves down the aisle between the tables scraping plates into a tray, the dirty tables stretching ahead of her', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(16, 35); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0); eDirty.visible = true;
+      eBea.hold('L', stackTray);
+      const k = eo(clamp(lt / d)), kw = eio(clamp(lt / 1.5));
+      pStand(eBea, lerp(-1.3, -1.52, kw), lerp(-1.45, -3.05, kw), -100, { legs: 'walk', phase: lt * 6.8, mood: 'determined', armR: [72 + 8 * Math.sin(t * 9), -10], armL: [62, 10], look: [0, 0.4], lean: 6 });
+      shoot(CANTE.scene, V3(0.4, 1.68, 0.4), V3(0.15, 1.82, -1.5), V3(-1.9, 0.98, -2.2), V3(-1.9, 0.92, -3.1), k, { ...LOOKS.eve, fov: 40 }, t);
+      blit(); vignette2D(0.24, '8,10,18');
+      if (lt > 0.2) { ctx.save(); ctx.globalAlpha = 0.25; for (let i = 0; i < 6; i++) { const y = (0.35 + i * 0.09 + (lt * 0.5) % 0.09) * H; ctx.fillStyle = '#F3EAD8'; ctx.fillRect(W * 0.07, y, W * (0.1 + 0.05 * (i % 3)), 5); } ctx.restore(); }
+    } });
+    cue(st + 0.1, 'steps', { gain: 0.34, dur: 1.2 }); cue(st + 0.25, 'slide', { gain: 0.24 }); }
+
+  // S61 — "It took from four o'clock until dark."
+  { const st = cut(63);
+    add({ id: 'S61', at: st, note: 'the canteen wall clock: hands spin from four o\'clock to seven as the room dims around it and stars come up over the windows', draw(lt, d, t, blit) {
+      canteReset(); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
+      const k = eio(clamp(lt / d));
+      CANTE.clock.userData.set(4 + 3 * k, k * 180);
+      CANTE.lamp.intensity = lerp(20, 11, k); CANTE.dir.intensity = lerp(0.6, 0.28, k); CANTE.hemi.intensity = lerp(0.4, 0.2, k);
+      shoot(CANTE.scene, V3(-2.35, 1.98, -4.25), V3(-2.85, 1.86, -5.15), V3(-3.3, 2.68, -8.9), V3(-3.28, 2.66, -8.9), k, { ...LOOKS.eve, fov: 30 }, t);
+      blit(); ctx.fillStyle = `rgba(8,12,30,${(0.34 * k).toFixed(3)})`; ctx.fillRect(0, 0, W, H); stars2D(t, 0.7 * k); vignette2D(0.26, '8,10,18');
+    } });
+    cue(st + 0.02, 'tock', { gain: 0.35 }); cue(st + 0.3, 'whoosh', { gain: 0.25, dur: 1.1 }); }
+
+  // S62 — "My stomach hurt. My hands went sticky."
+  { const st = cut(64), tst = Wd('sticky', 64);
+    add({ id: 'S62', at: st, note: 'close on Bea standing by the tables: one hand pressed to her stomach, the other held up, fingers sticking together; tired and queasy', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(18, 20); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
       const k = eo(clamp(lt / d));
-      kitTess.at(-0.42, 0, -4.0).turn(10).set(STAND({ mood: t > tE ? 'sad' : 'scared', armL: [56, 6], armR: [56, -6], look: [0.05, lerp(0.35, 0.0, clamp((t - tE + 0.4) / 0.5))], blink: bio(t, 0.3), talk: talk(t) * 0.95, head: [0, lerp(12, 0, clamp((t - tE + 0.4) / 0.5)), 0], bob: 0.014 }));
-      shoot(KIT.scene, V3(-0.45, 1.42, -1.25), V3(-0.44, 1.4, -1.65), V3(-0.42, 1.12, -4.0), V3(-0.42, 1.13, -4.0), k, { ...LOOKS.room, fov: 34, minD: 0.7 }, t);
-      blit(); vignette2D(0.22, '0,0,10');
+      pStand(eBea, -1.86, -2.62, 8, { legs: 'stand', mood: 'sad', armL: [70, -30], armR: [70 + 4 * Math.sin(t * 9), 20 + 3 * Math.cos(t * 9)], head: [0, 10, -5], look: [0, 0.2], blink: bio(t), lean: 6, bob: 0.02 });
+      shoot(CANTE.scene, V3(-0.45, 1.45, -0.05), V3(-1.0, 1.15, -0.75), V3(-1.88, 0.84, -2.66), V3(-1.88, 0.8, -2.64), k, { ...LOOKS.eve, fov: 34 }, t);
+      blit(); vignette2D(0.26, '8,10,18');
+      if (t > tst - 0.1) sparkles2D(t, { x: 0.3, y: 0.56, n: 6, spread: 0.035, dy: 0.03, a: 0.35, seed: 12, col: '200,230,255' });
     } });
-    cue(st + 0.05, 'heartbeat', { gain: 0.3, dur: 1.0 }); }
+    cue(st + 0.02, 'heartbeat', { gain: 0.45 }); cue(tst, 'gulp', { gain: 0.32 }); }
 
-  // ── S47 · "Mum shut her eyes. 'I signed it. You wrote the reason.'" ──
-  { const st = cut(64), tSig = Wd('signed', 64);
-    add({ id: 'S47', at: st, note: 'kitchen, close on Mum: she shuts her eyes and holds Wren a little tighter; Wren rests her head on her shoulder; camera steady push', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 13); KIT.highChair.visible = false;
-      const k = eo(clamp(lt / d)), shut = clamp((t - (L(64) + 0.3)) / 0.3) * (1 - clamp((t - tSig + 0.5) / 0.4) * 0 + 0);
-      kitMum.at(0.95, 0, -4.3).turn(6).set(STAND({ mood: 'sad', armL: [76, -30], armR: [78, 34], look: [0, 0.15], blink: shut > 0.5 ? 1 : bio(t, 0.2), talk: t > tSig - 0.05 ? talk(t) * 0.85 : 0, head: [0, 8, 0], bob: 0.016 }));
-      putHipG(kitWren, kitMum, 0.95, -4.3, 6, 1, 0.43, 0.05, 168);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [84, -18], armR: [84, 18], look: [0, 0], blink: 1, head: [-10, 12, 0], bob: 0.008 });
-      kitSteth.visible = false;
-      shoot(KIT.scene, V3(0.45, 1.58, -0.7), V3(0.5, 1.5, -1.15), V3(0.98, 1.27, -4.3), V3(0.98, 1.27, -4.3), k, { ...LOOKS.room, fov: 34, minD: 0.7 }, t);
-      blit(); vignette2D(0.24, '0,0,10');
+  // S63 — "Then I got to table nine."
+  { const st = cut(65), tn = Wd('nine', 65);
+    add({ id: 'S63', at: st, note: 'wide: Bea, tray in hand, walks across to table 9 by the wall; one full tray sits alone on it; she slows as she sees whose it is', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(18, 30); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0); eFull.visible = true; eCard.visible = true;
+      const k = eo(clamp(lt / d)), kw = eio(clamp(lt / 1.0));
+      eBea.hold('L', stackTray);
+      pStand(eBea, lerp(0.55, 1.55, kw), lerp(-1.35, -2.9, kw), 140, { legs: 'walk', phase: lt * 6.2, mood: 'worried', armR: POSE.down, armL: [62, 10], look: [0.2, 0.3], lean: 4 });
+      shoot(CANTE.scene, V3(-0.55, 1.55, -0.95), V3(0.35, 1.35, -1.85), V3(1.35, 1.0, -2.7), V3(2.0, 0.94, -3.4), k, { ...LOOKS.eve, fov: 36 }, t);
+      blit(); vignette2D(0.24, '8,10,18');
     } });
-    cue(st + 0.05, 'whoosh', { gain: 0.22, dur: 0.5 }); cue(tSig - 0.05, 'tock', { gain: 0.35 }); }
+    cue(st + 0.03, 'steps', { gain: 0.3, dur: 0.9 }); cue(tn, 'heartbeat', { gain: 0.42 }); }
 
-  // ── S48 · "'Can I write that she's better?'" ──
-  { const st = cut(65), tC = Wd('Can', 65);
-    add({ id: 'S48', at: st, note: 'kitchen, close on Tess: she leans forward, hands open and hopeful, eyes wide', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 13); KIT.highChair.visible = false;
+  // S64 — "Ollie's tray. Still whole."
+  { const st = cut(66);
+    add({ id: 'S64', at: st, note: 'close-up on the tray at table 9: full plate of fish pie and peas, untouched, a little OLLIE card beside it; steam rising; slow push-in', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(18, 31); CANTE.wall.group.visible = true; eFull.visible = true; eCard.visible = true;
       const k = eo(clamp(lt / d));
-      kitTess.at(-0.42, 0, -4.0).turn(10).set(STAND({ mood: 'worried', armL: [62, -22], armR: [62, 22], look: [0.05, 0], blink: bio(t, 0.2), talk: talk(t) * 0.95, lean: 5, bob: 0.02 }));
-      shoot(KIT.scene, V3(-0.45, 1.44, -1.25), V3(-0.44, 1.42, -1.65), V3(-0.42, 1.12, -4.0), V3(-0.42, 1.13, -4.0), k, { ...LOOKS.room, fov: 34, minD: 0.7 }, t);
-      blit(); vignette2D(0.2, '0,0,10');
+      shoot(CANTE.scene, V3(1.2, 1.5, -1.0), V3(0.95, 1.3, -1.65), V3(2.45, 0.88, -3.12), V3(2.4, 0.85, -3.05), k, { ...LOOKS.eve, fov: 40 }, t);
+      blit(); puffs2D(t, { x: 0.48, y: 0.5, n: 8, a: 0.32, spread: 0.09, rise: 0.13, seed: 6, col: '238,236,228' }); vignette2D(0.24, '8,10,18');
     } });
-    cue(st + 0.04, 'whoosh', { gain: 0.22, dur: 0.4 }); }
+    cue(st + 0.02, 'heartbeat', { gain: 0.38 }); cue(st + 0.1, 'pop', { gain: 0.22 }); }
 
-  // ── S49 · "'No.' Mum shook her head. 'It has to be the hand that signed it.'" ──
-  { const st = cut(66), tNo = Wd('No', 66), tHand = Wd('hand', 66);
-    add({ id: 'S49', at: st, note: 'kitchen, two-shot: Mum shakes her head, Wren on her hip; Tess at the left, arms dropping; the fridge with the signed note behind them', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 14); KIT.highChair.visible = false;
-      const k = eo(clamp(lt / d)), shk = t > tNo - 0.05 && t < tNo + 0.75 ? Math.sin((t - tNo) * 15) : 0;
-      kitMum.at(0.95, 0, -4.3).turn(-4).set(STAND({ mood: 'sad', armL: [74, -28], armR: [76, 32], look: [-0.4, 0.1], blink: bio(t, 0.3), talk: t > tHand - 0.3 ? talk(t) * 0.85 : t > tNo - 0.02 && t < tNo + 0.3 ? 0.6 : 0, head: [shk * 16, 6, 0], bob: 0.015 }));
-      putHipG(kitWren, kitMum, 0.95, -4.3, -4, 1, 0.42, 0.05, 172);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [76, -16], armR: [76, 16], look: [-0.2, 0], blink: bio(t), bob: 0.02 * Math.abs(shk) });
-      kitTess.at(-0.42, 0, -4.0).turn(12).set(STAND({ mood: 'sad', armL: [50, 4], armR: [50, -4], look: [0.35, 0], blink: bio(t, 0.4), talk: 0, head: [0, 10 + 4 * Math.abs(shk), 0], bob: 0.01 }));
-      shoot(KIT.scene, V3(0.12, 1.62, 1.7), V3(0.18, 1.46, 1.0), V3(0.28, 1.15, -4.2), V3(0.3, 1.15, -4.2), k, { ...LOOKS.room, fov: 38 }, t);
-      blit(); vignette2D(0.2, '0,0,10');
+  // S65 — "Fish pie. Peas. The lot."
+  { const st = cut(67);
+    add({ id: 'S65', at: st, note: 'extreme close-up, pushing in on the untouched fish pie and bright peas; steam curls across the lens', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(18, 32); CANTE.wall.group.visible = true; eFull.visible = true;
+      const k = eo(clamp(lt / d));
+      shoot(CANTE.scene, V3(1.6, 1.25, -1.7), V3(1.3, 1.05, -2.1), V3(2.36, 0.86, -3.2), V3(2.34, 0.85, -3.15), k, { ...LOOKS.eve, fov: 30 }, t);
+      blit(); puffs2D(t, { x: 0.46, y: 0.48, n: 10, a: 0.4, spread: 0.1, rise: 0.16, seed: 9, col: '238,236,228' }); vignette2D(0.24, '8,10,18');
     } });
-    cue(tNo, 'tock', { gain: 0.45 }); cue(tNo + 0.25, 'tock', { gain: 0.3 }); cue(tHand - 0.1, 'thud', { gain: 0.3 }); }
+    cue(st + 0.02, 'heartbeat', { gain: 0.34 }); cue(Wd('lot', 67), 'gulp', { gain: 0.4 }); }
 
-  // ── S50 · "'Then write it!'" ──
-  { const st = cut(67), tTh = Wd('Then', 67);
-    add({ id: 'S50', at: st, note: 'kitchen, close on Tess: she throws her hands out, determined, almost shouting; snap push on the word', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 14); KIT.highChair.visible = false;
-      const k = eio(clamp(lt / d)), thr = clamp((t - (tTh - 0.1)) / 0.18);
-      kitTess.at(-0.42, 0, -4.0).turn(10).set(STAND({ mood: t > tTh - 0.05 ? 'determined' : 'sad', armL: [lerp(52, 78, thr), lerp(4, -44, thr)], armR: [lerp(52, 78, thr), lerp(-4, 44, thr)], look: [0.05, 0], blink: 0, talk: t > tTh - 0.05 ? talk(t) : 0, lean: 4 * thr, bob: 0.022 }));
-      shoot(KIT.scene, V3(-0.45, 1.44, -1.25), V3(-0.44, 1.42, -1.65), V3(-0.42, 1.12, -4.0), V3(-0.42, 1.13, -4.0), k, { ...LOOKS.room, fov: 34, minD: 0.7 }, t);
-      blit(); vignette2D(0.22, '0,0,10');
+  // S66 — "I put my hand over it."
+  { const st = cut(68), th = Wd('hand', 68);
+    add({ id: 'S66', at: st, note: 'Bea sits down at table 9; as the line lands, her right arm comes up and her head bows over the tray, hiding it from view - her hand over it', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(18, 33); CANTE.wall.group.visible = true; eFull.visible = true; eCard.visible = true;
+      const km = eio(clamp((t - th + 0.25) / 0.55)), k = eo(clamp(lt / d));
+      pSit(eBea, 1.78, -0.04, -4.02, 8, SIT({ mood: 'sad', armL: [52, -6], armR: [lerp(42, 98, km), lerp(10, -14, km)], look: [0.3, 0.4], head: [0, 6 + 10 * km, 0], lean: 10 * km, blink: bio(t) }));
+      shoot(CANTE.scene, V3(1.2, 1.5, -1.0), V3(0.95, 1.32, -1.65), V3(2.4, 1.0, -3.2), V3(2.32, 1.05, -3.35), k, { ...LOOKS.eve, fov: 42 }, t);
+      blit(); vignette2D(0.26, '8,10,18');
     } });
-    cue(tTh - 0.05, 'pop', { gain: 0.45 }); cue(tTh + 0.05, 'whoosh', { gain: 0.3, dur: 0.4 }); }
+    cue(st + 0.02, 'whoosh', { gain: 0.2, dur: 0.5 }); cue(th, 'heartbeat', { gain: 0.4 }); }
 
-  // ── S51 · "Mum looked at the clock. Then at Wren. 'The office box. Before the caretaker locks the gate.'" ──
-  { const st = cut(68), tCl = Wd('clock', 68), tWr = Wd('Wren', 68), tBox = Wd('office', 69), tLock = Wd('locks', 69);
-    add({ id: 'S51', at: st, note: 'kitchen: Mum glances up at the wall clock (12:14), then down at Wren on her hip, then at Tess; the camera tilts up to include the clock, then settles back on the three of them', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 14); KIT.highChair.visible = false;
-      const k = eo(clamp(lt / d)), up = clamp((t - (tCl - 0.45)) / 0.3) * (1 - clamp((t - tWr + 0.2) / 0.35));
-      kitMum.at(0.95, 0, -4.3).turn(-6).set(STAND({ mood: 'sad', armL: [74, -28], armR: [76, 32], look: [lerp(-0.3, 0.3, up), lerp(0.08, -0.35, up)], blink: bio(t, 0.2), talk: t > tBox - 0.05 ? talk(t) * 0.9 : 0, head: [lerp(-8, 4, up), lerp(4, -16, up), 0], bob: 0.016 }));
-      putHipG(kitWren, kitMum, 0.95, -4.3, -6, 1, 0.42, 0.05, 168);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: t < 113 ? 0 : 0.15, armL: [78, -18], armR: [78, 18], look: [0, 0], blink: bio(t), bob: 0.012 });
-      kitTess.at(-0.42, 0, -4.0).turn(14).set(STAND({ mood: 'worried', armL: [52, 4], armR: [52, -4], look: [0.35, -0.1 * up], blink: bio(t, 0.4), talk: 0, bob: 0.014 }));
-      const tgt = mix(V3(0.25, 1.75, -5.54), V3(0.3, 1.16, -4.15), clamp((t - tWr + 0.2) / 0.7));
-      const tg0 = V3(0.28, 1.5, -4.3);
-      shoot(KIT.scene, V3(0.15, 1.66, 1.9), V3(0.15, 1.52, 1.3), tg0, tgt, k, { ...LOOKS.room, fov: 40, minD: 1.2 }, t);
-      blit(); vignette2D(0.18, '0,0,10');
-      if (t > tLock - 0.2) sparkles2D(t, { x: 0.5, y: 0.42, n: 8, spread: 0.08, dy: 0.05, a: 0.4 * clamp((t - (tLock - 0.2)) / 0.4), seed: 11, col: '255,220,140' });
+  // S67 — "I didn't want to. I did it anyway. Every bite."
+  { const st = cut(69), ta = Wd('anyway', 69), te = Wd('Every', 69);
+    add({ id: 'S67', at: st, note: 'close on Bea at table 9 eating the fish pie from the tray by her elbow: three slow forkfuls, face crumpling, jaw set, tears starting', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(18, 34); CANTE.wall.group.visible = true; eNear.visible = true; eCard.visible = true;
+      const k = eo(clamp(lt / d));
+      const cyc = ((lt - 0.05) % 0.6) / 0.6, up = cyc < 0.3 ? eio(clamp(cyc / 0.3)) : 1 - eio(clamp((cyc - 0.3) / 0.28));
+      const sad = t < ta, tears = t > ta + 0.35 ? 1 : 0;
+      eBea.hold('R', forkB);
+      pSit(eBea, 1.78, -0.04, -4.02, 8, SIT({ mood: sad ? 'sad' : 'determined', tears, tearPh: (t * 1.2) % 1, armL: [52, -6], armR: [lerp(50, 122, up), lerp(-4, -10, up)], look: [0.25, 0.3 - 0.2 * up], head: [0, 8 + 4 * up, 0], talk: up < 0.35 ? 0.35 + 0.3 * Math.abs(Math.sin(t * 10)) : 0, blink: up > 0.6 ? 1 : bio(t), lean: 3 }));
+      shoot(CANTE.scene, V3(1.9, 1.18, -2.22), V3(2.0, 1.05, -2.62), V3(1.82, 1.02, -3.96), V3(1.82, 1.02, -3.94), k, { ...LOOKS.eve, fov: 30 }, t);
+      blit(); vignette2D(0.28, '8,10,18');
     } });
-    cue(st + 0.05, 'tock', { gain: 0.4 }); cue(tCl - 0.1, 'whoosh', { gain: 0.25, dur: 0.4 }); cue(tBox - 0.05, 'tock', { gain: 0.45 }); cue(tLock, 'ding', { gain: 0.3 }); }
+    cue(st + 0.02, 'heartbeat', { gain: 0.3 }); cue(ta, 'pop', { gain: 0.28 }); cue(te + 0.2, 'gulp', { gain: 0.42 }); }
 
-  // ── S52 · "At eight that night, we stood at the school gate. The office light was still on." ──
-  { const st = cut(70), tL = Wd('light', 71);
-    add({ id: 'S52', at: st, note: 'night: the school gate under the lamp, the tall brick gatehouse on the right; one office window still glows warm; Mum, Tess and Wren stand small at the gate looking at it; slow crane push in', draw(lt, d, t, blit) {
-      hide(GN_ALL); const k = eo(clamp(lt / d)), lit = 0.6 + 0.4 * clamp((t - tL + 0.6) / 0.6);
-      gnMum.at(2.7, 0, 4.65).turn(10).set(STAND({ mood: 'worried', armL: [70, -24], armR: [74, 26], look: [-0.2, 0.1], blink: bio(t), talk: 0, bob: 0.015 }));
-      putHipG(gnWren, gnMum, 2.7, 4.65, 10, 1, 0.42, 0.05, 170);
-      gnWren.set({ legs: 'stand', mood: 'neutral', talk: 0, armL: [74, -16], armR: [74, 16], look: [0, 0], blink: bio(t), bob: 0.01 });
-      gnTess.at(1.88, 0, 4.9).turn(-6).set(STAND({ mood: 'worried', armL: POSE.down, armR: POSE.down, look: [0.1, 0.15], blink: bio(t, 0.4), talk: 0, bob: 0.016 }));
-      shoot(GN.sc, V3(1.5, 2.05, 9.7), V3(1.95, 1.75, 8.2), V3(2.4, 1.62, 3.9), V3(2.7, 1.45, 3.7), k, { ...LOOKS.night, fov: 40, exposure: 1.5, vignette: 0.22 }, t);
-      blit(); vignette2D(0.3, '0,0,8');
+  // S68 — "The dinner lady watched me."
+  { const st = cut(70), tw = Wd('watched', 70);
+    add({ id: 'S68', at: st, note: 'the camera drifts from Bea eating at table 9 across the dark hall to Okafor, standing by the counter with her arms folded, watching her', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(18, 36); CANTE.wall.group.visible = true; eNear.visible = true;
+      eBea.hold('R', forkB);
+      const k = eo(clamp(lt / d)), kp = eio(clamp((lt - 0.32) / 0.72));
+      pSit(eBea, 1.78, -0.04, -4.02, 8, SIT({ mood: 'sad', tears: 1, tearPh: (t * 1.2) % 1, armL: [52, -6], armR: [70 + 10 * Math.sin(t * 6), -8], look: [0.2, 0.3], head: [0, 8, 0], blink: bio(t) }));
+      pStand(eOkafor, 0.72, -5.5, 42, STAND({ mood: 'neutral', armL: POSE.cross, armR: POSE.cross, look: [-0.15, 0.2], blink: bio(t, 0.5), bob: 0.01 }));
+      shoot(CANTE.scene, V3(1.12, 1.26, -2.3), V3(1.02, 1.26, -2.72), V3(1.85, 1.0, -3.95), mix(V3(1.85, 1.0, -3.95), V3(0.72, 1.34, -5.5), kp), k * 0.3 + kp * 0.7, { ...LOOKS.eve, fov: 34 }, t);
+      blit(); vignette2D(0.28, '8,10,18');
     } });
-    cue(st + 0.12, 'whoosh', { gain: 0.35, dur: 1.4 }); cue(st + 0.5, 'tock', { gain: 0.3 }); cue(tL - 0.1, 'ding', { gain: 0.28 }); }
+    cue(st + 0.02, 'heartbeat', { gain: 0.36 }); cue(tw, 'tock', { gain: 0.32 }); }
 
-  // ── S53 · "Under the brass hatch, the sign read NOTES FROM HOME." ──
-  { const st = cut(72), tSig = Wd('NOTES', 72);
-    add({ id: 'S53', at: st, note: 'night, close on the brass hatch in the gatehouse wall: the plate under the lamp reads OFFICE BOX · AFTER HOURS and the hatch itself is engraved NOTES FROM HOME; slow push in', draw(lt, d, t, blit) {
-      hide(GN_ALL); const k = eo(clamp(lt / d));
-      shoot(GN.sc, V3(2.55, 1.78, 6.2), V3(2.95, 1.62, 5.35), V3(3.28, 1.62, 3.36), V3(3.3, 1.56, 3.36), k, { ...LOOKS.night, fov: 34, minD: 0.8 }, t);
-      blit(); vignette2D(0.28, '0,0,8');
-      sparkles2D(t, { x: 0.46, y: 0.52, n: 8, spread: 0.1, dy: 0.06, a: 0.45 * clamp((t - tSig + 0.5) / 0.4), seed: 4, col: '255,226,150' });
+  // S69 — "Then she took out her chalk."
+  { const st = cut(71), tc = Wd('chalk', 71);
+    add({ id: 'S69', at: st, note: 'close on Okafor: her hand goes to her apron pocket, comes out with the stub of chalk and lifts it; her eyes stay on Bea; slow push-in', draw(lt, d, t, blit) {
+      canteReset(); CANTE.clock.userData.set(18, 37); CANTE.wall.group.visible = true;
+      const k = eo(clamp(lt / d)), kc = eio(clamp((t - tc + 0.3) / 0.5));
+      eOkafor.hold('R', t > tc - 0.25 ? chalkB : null);
+      pStand(eOkafor, 0.72, -5.5, 26, STAND({ mood: 'determined', armR: [lerp(36, 104, kc), -6], armL: [30, 8], head: [4, -3, 0], look: [-0.2, 0.1], blink: bio(t, 0.2), talk: 0 }));
+      shoot(CANTE.scene, V3(1.55, 1.42, -3.6), V3(1.15, 1.38, -4.35), V3(0.72, 1.34, -5.5), V3(0.72, 1.34, -5.5), k, { ...LOOKS.eve, fov: 30 }, t);
+      blit(); vignette2D(0.28, '8,10,18');
     } });
-    cue(st + 0.06, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(tSig - 0.1, 'ding', { gain: 0.35 }); }
+    cue(st + 0.02, 'heartbeat', { gain: 0.3 }); cue(tc, 'pop', { gain: 0.4 }); }
 
-  // ── S54 · "Mum wrote on her knee, Wren on her hip. Wren coughed at every line. I read it upside down." ──
-  { const st = cut(73), tW1 = Wd('Wren', 74), tC = Wd('coughed', 74);
-    add({ id: 'S54', at: st, note: 'night at the hatch: Mum holds the note flat on her raised knee and writes with a pen, Wren on her hip; the paper is tilted toward us; every few words Wren coughs and the page jumps', draw(lt, d, t, blit) {
-      hide(GN_ALL); gnBigA.visible = true; gnBigA.position.set(3.42, 1.12, 4.42); gnBigA.rotation.set(-0.62, 0.02, -0.03);
-      const k = eo(clamp(lt / d)), cg = clamp((t - (tC - 0.1)) / 0.15) * (1 - clamp((t - (tC + 0.35)) / 0.3)), cg2 = clamp((t - (L(74) + 0.1)) / 0.15) * (1 - clamp((t - (L(74) + 0.4)) / 0.3));
-      const c = Math.max(cg, cg2), wp = 0.5 + 0.5 * Math.sin(lt * 11);
-      gnMum.at(3.5, 0, 4.9).turn(-8).set(STAND({ mood: 'sad', armL: POSE.down, armR: [64 + 4 * wp, -6], look: [0, 0.35], blink: bio(t, 0.3), talk: 0, head: [0, 10, 0], bob: 0.012 + 0.02 * c }));
-      putHipG(gnWren, gnMum, 3.5, 4.9, -8, -1, 0.42, 0.04, 170);
-      gnWren.set({ legs: 'stand', mood: 'sad', talk: c > 0.2 ? 0.6 + 0.4 * Math.abs(Math.sin(t * 17)) : 0, armL: [84, -18], armR: [84, 18], look: [0, 0], blink: c > 0.2 ? 1 : bio(t), bob: 0.03 * c, sweat: 0.3 });
-      gnTess.at(2.55, 0, 5.1).turn(14).set(STAND({ mood: 'worried', armL: [70, -6], armR: [86, 8], look: [0.35, -0.1], blink: bio(t, 0.4), talk: 0, bob: 0.012 }));
-      gnTess.hold('R', gnPhone); gnPhone.visible = true;
-      const jig = 0.006 * Math.sin(lt * 30) * (0.4 + c);
-      shoot(GN.sc, V3(2.1 + jig, 1.72, 8.0), V3(2.55 + jig, 1.52, 7.3), V3(3.35, 1.2, 4.55), V3(3.4, 1.16, 4.5), k, { ...LOOKS.night, fov: 40, minD: 1.0, exposure: 1.2 }, t);
-      blit(); vignette2D(0.26, '0,0,8');
-      if (c > 0.15) puffs2D(t, { x: 0.66, y: 0.42, n: 7, a: 0.3 * c, spread: 0.05, rise: 0.09, col: '235,242,255', seed: 14 });
+  // S70 — "One by one, the rows under OLLIE went white."
+  { const st = cut(72), t0 = L(72) + 0.12;
+    add({ id: 'S70', at: st, note: 'wall close-up: under the name OLLIE, the five chalk rows (MON to FRI) flip to clean white squares one after another with little chalk puffs; slow push-in', draw(lt, d, t, blit) {
+      resetWall(0); wlCloth.visible = false;
+      let n = 0; for (let i = 0; i < 5; i++) { if (t >= t0 + i * 0.25) n = i + 1; }
+      setOllieWhite(wlWall, n);
+      for (let i = 0; i < n; i++) { const ti = t0 + i * 0.25; wlWall.rowsWhite[i].scale.setScalar(1 + 0.32 * (1 - clamp((t - ti) / 0.25))); }
+      const k = eo(clamp(lt / d));
+      shoot(WL, V3(1.12, 2.8, 6.35), V3(1.05, 2.5, 5.4), V3(1.06, 2.45, 0), V3(1.05, 2.38, 0), k, { ...LOOKS.wall, fov: 34 }, t);
+      blit(); puffs2D(t, { x: 0.5, y: 0.46, n: 12, a: 0.25 * clamp((t - t0) / 0.3), spread: 0.2, rise: 0.07, seed: 11, col: '240,236,222' }); vignette2D(0.2, '6,10,8');
     } });
-    cue(st + 0.06, 'tock', { gain: 0.25 }); cue(tC - 0.08, 'gulp', { gain: 0.4 }); cue(L(74) + 0.08, 'gulp', { gain: 0.35 }); }
+    cue(st + 0.02, 'whoosh', { gain: 0.28, dur: 0.7 });
+    for (let i = 0; i < 5; i++) cue(t0 + i * 0.25, 'pop', { gain: 0.22 + i * 0.03 });
+    cue(t0 + 4 * 0.25 + 0.05, 'ding', { gain: 0.3 }); }
 
-  // ── S55 · "'Wren has finished coughing. She will sleep tonight.'" ──
+  // ---------------------------------------------------------------------------------------------------------
+  //  HOME — the door comes back (lines 73-77)
+  // ---------------------------------------------------------------------------------------------------------
+
+  // S71 — "I ran home."
+  { const st = cut(73);
+    add({ id: 'S71', at: st, note: 'night street under the lamps: Bea runs toward camera along the pavement, arms pumping, backpack bouncing; tracking with her', draw(lt, d, t, blit) {
+      const k = eo(clamp(lt / d)), z = lerp(-1.5, 1.3, k);
+      rBea.at(-5.25, 0.12, z).turn(0).set({ legs: 'run', phase: lt * 13, mood: 'determined', armL: [42, -10], armR: [42, 10], look: [0, 0], lean: 9, blink: bio(t), bob: 0.03 });
+      shoot(STN.scene, V3(-4.35, 1.46, 4.7), V3(-4.15, 1.38, 3.7), V3(-5.1, 0.95, -0.6), V3(-5.1, 0.95, 0.3), k, { ...LOOKS.night, fov: 40 }, t);
+      blit(); vignette2D(0.26, '6,8,16');
+    } });
+    cue(st + 0.02, 'steps', { gain: 0.34, dur: 0.9 }); cue(st + 0.04, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(st + 0.02, 'heartbeat', { gain: 0.45 }); }
+
+  // S72 — "Our front door was back."
+  { const st = cut(74), tb = Wd('back', 74);
+    add({ id: 'S72', at: st, note: 'dusk, from the road: the whole front door is there again, green and shut, warm lamp glow on the step; slow push in on the door', draw(lt, d, t, blit) {
+      setHouse(HN, { door: true, broken: false }); hide(HN_ALL); const k = eo(clamp(lt / d));
+      shoot(HN.scene, V3(1.0, 1.45, 9.45), V3(0.6, 1.32, 8.0), V3(0.1, 1.62, 0.2), V3(0.1, 1.66, 0.2), k, { ...LOOKS.night, fov: 38 }, t);
+      blit(); vignette2D(0.18, '8,10,20');
+    } });
+    cue(st + 0.02, 'heartbeat', { gain: 0.35 }); cue(tb, 'ding', { gain: 0.32 }); cue(st + 0.04, 'whoosh', { gain: 0.24, dur: 0.7 }); }
+
+  // S73 — "The kitchen window. Back. Every curtain. Every brick."
   { const st = cut(75);
-    add({ id: 'S55', at: st, note: 'close on the note in Mum hand, lit by the lamp: NOTE FROM HOME, Friday 12 — "Wren has finished coughing. She will sleep tonight."; the pen touches the page; slow push', draw(lt, d, t, blit) {
-      hide(GN_ALL); gnBigA.visible = true; gnBigA.position.set(3.3, 1.42, 4.35); gnBigA.rotation.set(-0.1, 0.03, -0.02);
+    add({ id: 'S73', at: st, note: 'dusk, closer: the kitchen window is whole again, curtains behind the glass, every brick back in the wall; the camera tilts up the wall and sparkles catch the glass', draw(lt, d, t, blit) {
+      setHouse(HN, { door: true, broken: false }); hide(HN_ALL); const k = eo(clamp(lt / d));
+      shoot(HN.scene, V3(1.4, 1.5, 5.45), V3(1.78, 1.5, 4.4), V3(2.35, 1.72, 0.2), V3(2.42, 1.9, 0.2), k, { ...LOOKS.night, fov: 34 }, t);
+      blit(); sparkles2D(t, { x: 0.58, y: 0.42, n: 12, spread: 0.14, dy: 0.1, a: 0.65 * clamp((lt - 0.25) / 0.5), seed: 7, col: '255,226,150' }); vignette2D(0.18, '8,10,20');
+    } });
+    cue(st + 0.02, 'sparkle', { gain: 0.38 }); cue(st + 0.04, 'whoosh', { gain: 0.22, dur: 0.7 }); }
+
+  // S74 — "Ollie was sitting on the step."
+  { const st = cut(76);
+    add({ id: 'S74', at: st, note: 'dusk: Ollie sits on the front step with his backpack beside him, looking up the path; Bea walks in from the right and stops in front of him', draw(lt, d, t, blit) {
+      setHouse(HN, { door: true, broken: false }); hide(HN_ALL); const k = eo(clamp(lt / d));
+      pSit(hnOllie, 0.25, -0.185, 0.95, 10, SIT({ mood: 'sad', armL: [42, -6], armR: [42, 8], look: [0.15, 0.05], head: [0, 6, 0], blink: bio(t) }));
+      shoot(HN.scene, V3(1.02, 1.05, 3.4), V3(0.74, 0.95, 2.6), V3(0.22, 0.8, 1.0), V3(0.24, 0.76, 1.0), k, { ...LOOKS.night, fov: 36 }, t);
+      blit(); vignette2D(0.18, '8,10,20');
+    } });
+    cue(st + 0.15, 'pop', { gain: 0.25 }); cue(st + 0.02, 'heartbeat', { gain: 0.3 }); }
+
+  // S75 — He said, "I saw it come back."
+  { const st = cut(77), ts = Wd('saw', 77);
+    add({ id: 'S75', at: st, note: 'close two-shot on the step: Ollie looks up, smiles and points at the house - "I saw it come back"; Bea leans down toward him, hand on his shoulder, half laughing, half crying', draw(lt, d, t, blit) {
+      setHouse(HN, { door: true, broken: false }); hide(HN_ALL); const k = eo(clamp(lt / d)), kp = eio(clamp((lt - 0.1) / 0.5));
+      pSit(hnOllie, 0.34, -0.185, 0.98, 12, SIT({ mood: 'happy', armL: [42, -6], armR: [lerp(50, 128 + 6 * Math.sin(t * 7), kp), 4], look: [0.1, -0.15], head: [0, -4, 6], blink: bio(t), talk: say(77, t) }));
+      pStand(hnBea, -0.44, 1.62, -8, STAND({ mood: t > ts ? 'happy' : 'sad', tears: 1, tearPh: (t * 1.1) % 1, armL: [64, -26], armR: [36, 8], look: [0.4, 0.35], head: [0, 10, -4], blink: bio(t), lean: 11 }));
+      shoot(HN.scene, V3(0.48, 1.16, 4.45), V3(0.32, 1.02, 3.7), V3(-0.05, 0.86, 1.2), V3(-0.05, 0.86, 1.2), k, { ...LOOKS.night, fov: 46 }, t);
+      blit(); sparkles2D(t, { x: 0.6, y: 0.36, n: 8, spread: 0.08, dy: 0.06, a: 0.45 * clamp((t - ts + 0.2) / 0.4), seed: 5, col: '255,226,150' }); vignette2D(0.18, '8,10,20');
+    } });
+    cue(st + 0.02, 'heartbeat', { gain: 0.3 }); cue(ts, 'pop', { gain: 0.36 }); cue(ts + 0.15, 'sparkle', { gain: 0.25 }); }
+
+  // ---------------------------------------------------------------------------------------------------------
+  //  NEXT MORNING — the ending (lines 78-84)
+  // ---------------------------------------------------------------------------------------------------------
+
+  // S76 — "Next morning, the five squares were white."
+  { const st = cut(78);
+    add({ id: 'S76', at: st, note: 'the wall in morning light: under OLLIE, all five rows are clean white squares now; slow push-in on the name and the five squares', draw(lt, d, t, blit) {
+      resetWall(5); wlCloth.visible = false;
       const k = eo(clamp(lt / d));
-      if (!gnPen) gnPen = makeGnPen(); gnPen.visible = true;
-      gnPen.position.set(3.46 - 0.36 * clamp(lt / d), 1.38 + 0.03 * Math.sin(lt * 16), 4.28); gnPen.rotation.set(0.5, 0.2, 0.7);
-      shoot(GN.sc, V3(3.3, 1.52, 7.9), V3(3.3, 1.46, 7.4), V3(3.3, 1.42, 4.35), V3(3.3, 1.42, 4.35), k, { ...LOOKS.night, fov: 32, minD: 0.7, exposure: 1.15 }, t);
-      blit(); vignette2D(0.26, '0,0,8');
+      shoot(WL, V3(1.1, 2.8, 6.3), V3(1.05, 2.52, 5.45), V3(1.06, 2.46, 0), V3(1.05, 2.4, 0), k, { ...LOOKS.wall, fov: 34 }, t);
+      blit(); sparkles2D(t, { x: 0.55, y: 0.42, n: 10, spread: 0.13, dy: 0.13, a: 0.5 * clamp((lt - 0.2) / 0.5), seed: 4, col: '255,236,170' }); vignette2D(0.18, '6,10,8');
     } });
-    cue(st + 0.05, 'slide', { gain: 0.3 }); cue(Wd('sleep', 75), 'tock', { gain: 0.3 }); }
+    cue(st + 0.02, 'sparkle', { gain: 0.38 }); cue(st + 0.2, 'ding', { gain: 0.3 }); }
 
-  // ── S56 · "'And Tess will sit her maths test on Monday.'" ──
-  { const st = cut(76), tM = Wd('Monday', 76);
-    add({ id: 'S56', at: st, note: 'close on the note: a third and fourth line appear — "And Tess will sit her maths test on Monday." The pen rests on Monday; a tiny sparkle as it lands', draw(lt, d, t, blit) {
-      hide(GN_ALL); gnBigB.visible = true; gnBigB.position.set(3.3, 1.42, 4.35); gnBigB.rotation.set(-0.1, 0.03, -0.02);
+  // S77 — "Ollie ate his lunch today."
+  { const st = cut(79);
+    add({ id: 'S77', at: st, note: 'the canteen at lunch: Ollie sits at table 1 with a full tray of fish pie and peas and tucks in happily with a fork; Bea beside him, smiling; kids eating behind', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(5); CANT.clock.userData.set(12, 20); CANT.winMat.color.set('#FFFFFF'); cOllieTray.visible = true;
+      const k = eo(clamp(lt / d)), cyc = (lt % 0.55) / 0.55, up = cyc < 0.3 ? eio(clamp(cyc / 0.3)) : 1 - eio(clamp((cyc - 0.3) / 0.26));
+      cOllie.hold('R', forkC);
+      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [lerp(48, 122, up), -8], look: [0, 0.3 - 0.25 * up], head: [0, 6 + 4 * up, 0], talk: up < 0.35 ? 0.35 + 0.3 * Math.abs(Math.sin(t * 10)) : 0, blink: bio(t) }));
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [56, 10], look: [-0.5, 0.2], head: [-10, 2, 0], blink: bio(t, 0.4), talk: 0 }));
+      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [58, 8], look: [0, 0.2] })); pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [56, 8], look: [0, 0.2] }));
+      cK1Tray.visible = true; cK2Tray.visible = true;
+      shoot(CANT.scene, V3(-0.95, 1.5, -0.35), V3(-1.42, 1.28, -1.15), V3(-2.32, 0.97, -3.86), V3(-2.38, 0.97, -3.9), k, { ...LOOKS.room, fov: 46 }, t);
+      blit(); vignette2D(0.16, '10,14,18');
+    } });
+    cue(st + 0.02, 'pop', { gain: 0.3 }); cue(st + 0.25, 'chirp', { gain: 0.25, dur: 1.1 }); }
+
+  // S78 — "All of it. Then he asked for seconds."
+  { const st = cut(80), ts = Wd('seconds', 80);
+    add({ id: 'S78', at: st, note: 'Ollie grins and hoists his empty plate high above his head toward the counter - seconds!; Bea tips her head back laughing beside him; kids and trays behind', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(5); CANT.clock.userData.set(12, 22); CANT.winMat.color.set('#FFFFFF');
+      const k = eo(clamp(lt / d)), ks = eio(clamp((t - ts + 0.2) / 0.4));
+      cOllie.hold('R', plateEmpty);
+      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'grin', armL: [50, -6], armR: [lerp(64, 152, ks), lerp(6, 10, ks)], look: [0.1, -0.2 + 0.3 * ks], head: [0, -6, 3 * ks], blink: bio(t, 0.2), talk: say(80, t) }));
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'laugh', armL: [52, -6], armR: [66 + 8 * Math.sin(t * 10), 10], look: [-0.5, 0.2], head: [-8, -8, 0], blink: 0 }));
+      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [58, 8], look: [0, 0.2] })); pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [56, 8], look: [0, 0.2] }));
+      cK1Tray.visible = true; cK2Tray.visible = true;
+      shoot(CANT.scene, V3(-1.05, 1.42, -0.45), V3(-1.5, 1.26, -1.3), V3(-2.4, 1.0, -3.86), V3(-2.38, 1.12, -3.88), k, { ...LOOKS.room, fov: 50 }, t);
+      blit(); vignette2D(0.16, '10,14,18');
+      if (t > ts) sparkles2D(t, { x: 0.44, y: 0.3, n: 8, spread: 0.07, dy: 0.06, a: 0.55 * clamp((t - ts) / 0.25), seed: 6, col: '255,228,150' });
+    } });
+    cue(st + 0.02, 'pop', { gain: 0.22 }); cue(ts, 'pop', { gain: 0.42 }); cue(ts + 0.12, 'ding', { gain: 0.25 }); }
+
+  // S79 — "I still clear my plate. Every day."
+  { const st = cut(81), te = Wd('Every', 81);
+    add({ id: 'S79', at: st, note: 'close on Bea at the table with her own clean plate and fork; she finishes the last bite, looks up at camera and gives a small, sure smile; Ollie beside her, content', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(5); CANT.clock.userData.set(12, 25); CANT.winMat.color.set('#FFFFFF'); cEmptyTray.visible = true;
+      const k = eo(clamp(lt / d)), cyc = (lt % 0.6) / 0.6, up = cyc < 0.3 ? eio(clamp(cyc / 0.3)) : 1 - eio(clamp((cyc - 0.3) / 0.28));
+      cBea.hold('R', forkC);
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [lerp(48, 118, up), -8], look: [lerp(-0.3, 0.05, eio(clamp((t - te + 0.3) / 0.4))), 0.15], head: [0, 4, 0], talk: t < te - 0.1 ? 0.3 + 0.25 * Math.abs(Math.sin(t * 10)) : 0, blink: bio(t) }));
+      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [52, 8], look: [0.4, 0.1], head: [10, 4, 0], blink: bio(t, 0.4) }));
+      shoot(CANT.scene, V3(-1.32, 1.26, -1.8), V3(-1.66, 1.14, -2.35), V3(-1.86, 1.02, -3.84), V3(-1.82, 1.05, -3.9), k, { ...LOOKS.room, fov: 30 }, t);
+      blit(); vignette2D(0.16, '10,14,18');
+    } });
+    cue(st + 0.02, 'pop', { gain: 0.24 }); cue(te, 'ding', { gain: 0.25 }); }
+
+  // S80 — "In this town, the canteen doesn't take money."
+  { const st = cut(82);
+    add({ id: 'S80', at: st, note: 'canteen wide, busier now: kids at every table with trays, Ollie and Bea eating at table 1, Okafor behind the till, the debt wall with OLLIE\'s five white squares behind her; the camera cranes up and back', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(5); CANT.clock.userData.set(12, 30); CANT.winMat.color.set('#FFFFFF');
       const k = eo(clamp(lt / d));
-      if (!gnPen) gnPen = makeGnPen(); gnPen.visible = true;
-      gnPen.position.set(3.56, 1.22 + 0.025 * Math.sin(lt * 18), 4.28); gnPen.rotation.set(0.5, 0.2, 0.7);
-      shoot(GN.sc, V3(3.3, 1.5, 7.9), V3(3.3, 1.44, 7.4), V3(3.3, 1.42, 4.35), V3(3.3, 1.41, 4.35), k, { ...LOOKS.night, fov: 32, minD: 0.7, exposure: 1.15 }, t);
-      blit(); vignette2D(0.26, '0,0,8');
-      sparkles2D(t, { x: 0.56, y: 0.56, n: 9, spread: 0.08, dy: 0.05, a: clamp((t - tM + 0.15) / 0.25), seed: 6, col: '255,232,160' });
+      cOllieTray.visible = true; cEmptyTray.visible = true; cK1Tray.visible = true; cK2Tray.visible = true;
+      cOllie.hold('R', forkC);
+      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [66 + 10 * Math.sin(t * 6), -8], look: [0, 0.2], blink: bio(t) }));
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [56, 10], look: [0.1, 0.1], blink: bio(t, 0.4) }));
+      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [58, 8], look: [0, 0.2], blink: bio(t, 0.2) }));
+      pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [56, 8], look: [0, 0.2] }));
+      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'happy', armL: POSE.cross, armR: POSE.cross, look: [0.2, 0], blink: bio(t), bob: 0.02 }));
+      shoot(CANT.scene, V3(2.65, 1.62, -1.3), V3(0.4, 2.35, 1.75), V3(-0.4, 1.25, -6.2), V3(-0.15, 1.38, -6.4), k, { ...LOOKS.room, fov: 40 }, t);
+      blit(); vignette2D(0.16, '10,14,18');
     } });
-    cue(st + 0.05, 'slide', { gain: 0.3 }); cue(tM, 'ding', { gain: 0.4 }); cue(tM + 0.08, 'sparkle', { gain: 0.25, dur: 0.8 }); }
+    cue(st + 0.02, 'chirp', { gain: 0.32, dur: 1.5 }); cue(st + 0.1, 'whoosh', { gain: 0.3, dur: 1.0 }); }
 
-  // ── S57 · "Mum posted it through the brass slot." ──
-  { const st = cut(77), tPo = Wd('posted', 77);
-    add({ id: 'S57', at: st, note: 'night at the gatehouse wall: Mum steps to the hatch and slides the folded note into the brass slot; Wren on her hip, Tess watching from the side; slow push toward the slot as the note goes in', draw(lt, d, t, blit) {
-      hide(GN_ALL); gnSlip.visible = true;
-      const k = eo(clamp(lt / d)), kp = clamp((t - (tPo - 0.55)) / 0.7);
-      gnSlip.position.set(3.3, lerp(1.44, 1.47, kp), lerp(4.05, 3.36, kp)); gnSlip.rotation.set(0.02, 0.02, 0.04 * (1 - kp));
-      const sx = lerp(2.72, 3.02, eo(kp));
-      gnMum.at(sx, 0, lerp(4.75, 4.18, eo(kp))).turn(168).set(STAND({ mood: 'worried', armL: [72, -20], armR: [78 + 10 * kp, 10], look: [0, 0.1], blink: bio(t, 0.3), talk: 0, lean: 4 * kp, bob: 0.015 }));
-      putHipG(gnWren, gnMum, sx, lerp(4.75, 4.18, eo(kp)), 168, 1, 0.42, 0.05, 170);
-      gnWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [76, -16], armR: [76, 16], look: [0, 0], blink: bio(t), bob: 0.01 });
-      gnTess.at(2.0, 0, 5.4).turn(24).set(STAND({ mood: 'worried', armL: [66, -6], armR: [86, 8], look: [0, 0.1], blink: bio(t, 0.4), talk: 0, bob: 0.012 }));
-      shoot(GN.sc, V3(5.3, 1.62, 5.7), V3(4.7, 1.52, 5.05), V3(3.45, 1.38, 3.8), V3(3.32, 1.42, 3.45), k, { ...LOOKS.night, fov: 36, minD: 0.9, exposure: 1.2 }, t);
-      blit(); vignette2D(0.28, '0,0,8');
+  // S81 — "It takes what you leave."
+  { const st = cut(83), tt = Wd('takes', 83);
+    add({ id: 'S81', at: st, note: 'wall close-up: drift from the left-hand white squares across to the old yellowed square with Rule 13 pencilled in its corner; push in on the corner', draw(lt, d, t, blit) {
+      resetWall(5); wlCloth.visible = false;
+      const k = eo(clamp(lt / d)), kp = eio(clamp((lt - 0.08) / 0.55));
+      shoot(WL, V3(-0.55, 1.5, 4.3), V3(1.24, 1.14, 3.32), V3(-0.4, 1.3, 0), mix(V3(-0.4, 1.3, 0), V3(1.28, 0.86, 0), kp), k * 0.35 + kp * 0.65, { ...LOOKS.wall, fov: 34 }, t);
+      blit(); sparkles2D(t, { x: 0.63, y: 0.5, n: 6, spread: 0.05, dy: 0.04, a: 0.4 * clamp((lt - 0.85) / 0.4), seed: 9, col: '255,232,170' }); vignette2D(0.2, '6,10,8');
     } });
-    cue(st + 0.06, 'slide', { gain: 0.35 }); cue(tPo - 0.05, 'tock', { gain: 0.45 }); cue(tPo + 0.18, 'zip', { gain: 0.3, dur: 0.3 }); }
+    cue(tt, 'tock', { gain: 0.32 }); cue(st + 0.02, 'heartbeat', { gain: 0.24 }); }
 
-  // ── S58 · "Ping. Wren stopped. Mid-cough. Just stopped." ──
-  { const st = cut(78), tPing = Wd('Ping', 78), tMid = Wd('Mid', 79);
-    add({ id: 'S58', at: st, note: 'night: Wren on Mum hip, mid-cough, mouth open, eyes squeezed — PING rings out from the brass hatch behind her — and she freezes: mouth shuts, eyes snap open, body still', draw(lt, d, t, blit) {
-      hide(GN_ALL); gnNote.visible = false;
-      const k = eo(clamp(lt / d)), after = t > tPing, cg = after ? 0 : 0.5 + 0.5 * Math.abs(Math.sin(t * 17));
-      gnMum.at(3.05, 0, 4.55).turn(-8).set(STAND({ mood: 'worried', armL: [72, -26], armR: [76, 30], look: [0.15, 0.05], blink: bio(t, 0.3), talk: 0, bob: 0.012 }));
-      putHipG(gnWren, gnMum, 3.05, 4.55, -8, 1, 0.46, 0.05, 172);
-      gnWren.set({ legs: 'stand', mood: after ? 'neutral' : 'sad', talk: after ? 0 : 0.55 + 0.45 * Math.abs(Math.sin(t * 18)), armL: [82 + 10 * cg, -18], armR: [82 + 10 * cg, 18], look: after ? [0.1, -0.35] : [0, 0], blink: after ? 0 : 1, head: after ? [0, -12, 0] : [0, 6, 0], bob: 0.035 * cg });
-      shoot(GN.sc, V3(3.4, 1.44, 7.4), V3(3.3, 1.4, 6.95), V3(3.3, 1.28, 4.5), V3(3.32, 1.3, 4.52), k, { ...LOOKS.night, fov: 34, minD: 0.85, exposure: 1.2 }, t);
-      blit(); ping2D(t, tPing, { x: 0.5, y: 0.46, col: '255,226,150', a: 0.95 }); vignette2D(0.26, '0,0,8');
-    } });
-    cue(tPing, 'ding', { gain: 0.6 }); cue(tPing + 0.05, 'sparkle', { gain: 0.3, dur: 0.9 }); cue(tMid - 0.02, 'pop', { gain: 0.35 }); }
-
-  // ── S59 · "She looked at the ceiling light. And laughed." ──
-  { const st = cut(80), tL = Wd('light', 80), tLa = Wd('laughed', 80);
-    add({ id: 'S59', at: st, note: 'night: Wren lifts her head, looks up at the warm lamp over the hatch, and laughs — one tooth showing — the camera tilts up after her gaze into the light', draw(lt, d, t, blit) {
-      hide(GN_ALL); const k = eo(clamp(lt / d)), up = eio(clamp((t - tL + 0.35) / 0.8)), la = clamp((t - tLa + 0.1) / 0.25);
-      gnMum.at(3.05, 0, 4.55).turn(-8).set(STAND({ mood: 'neutral', armL: [72, -26], armR: [76, 30], look: [0.1, -0.3 * up], blink: bio(t, 0.3), talk: 0, bob: 0.012 }));
-      putHipG(gnWren, gnMum, 3.05, 4.55, -8, 1, 0.5, 0.05, 172);
-      gnWren.set({ legs: 'stand', mood: la > 0.4 ? 'laugh' : 'happy', talk: 0.5 + 0.4 * la * Math.abs(Math.sin(t * 16)), armL: [104 + 16 * Math.sin(t * 12) * la, -28], armR: [104 - 16 * Math.sin(t * 12) * la, 28], look: [0.08, -0.8], blink: 0, head: [-8, -24, 0], bob: 0.03 * la * Math.abs(Math.sin(t * 12)) });
-      const at = mix(V3(3.3, 1.1, 4.6), V3(3.25, 1.95, 4.45), up);
-      shoot(GN.sc, V3(3.2, 1.0, 7.4), V3(3.16, 1.08, 6.9), V3(3.3, 1.1, 4.6), at, k * 0.6, { ...LOOKS.night, fov: 36, minD: 0.8, exposure: 1.2 }, t);
-      blit();
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      const g = ctx.createRadialGradient(W * 0.52, H * 0.1, 10, W * 0.52, H * 0.1, W * 0.6);
-      g.addColorStop(0, `rgba(255,226,160,${(0.55 * up + 0.12).toFixed(3)})`); g.addColorStop(0.45, `rgba(255,206,130,${(0.2 * up).toFixed(3)})`); g.addColorStop(1, 'rgba(255,200,120,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
-      sparkles2D(t, { x: 0.5, y: 0.2, n: 12, spread: 0.16, dy: 0.08, a: la, seed: 9, col: '255,238,180' });
-      vignette2D(0.24, '0,0,8');
-    } });
-    cue(st + 0.05, 'boing', { gain: 0.25 }); cue(tL, 'whoosh', { gain: 0.25, dur: 0.5 }); cue(tLa, 'chirp', { gain: 0.3 }); cue(tLa + 0.08, 'sparkle', { gain: 0.28, dur: 1.0 }); }
-
-  // ── S60 · "'Monday?' I said. 'The test was Friday.' 'Then you'd better revise,' said Mum." ──
-  { const st = cut(81), tTh = Wd('Then', 82), tRev = Wd('revise', 82);
-    add({ id: 'S60', at: st, note: 'night at the gate: two-shot of Tess on the left (phone still in hand, indignant) and Mum on the right with Wren on her hip (calm, one eyebrow up); the lit hatch glows behind them', draw(lt, d, t, blit) {
-      hide(GN_ALL); const k = eo(clamp(lt / d));
-      const tessTalk = t < tTh - 0.15, mumTalk = t > tTh + 0.25 && t < tRev + 0.35;
-      gnTess.at(2.12, 0, 4.9).turn(20).set(STAND({ mood: 'shock', armL: [58, -10], armR: [96 + 6 * Math.sin(t * 6), 10], look: [0.45, 0.02], blink: bio(t, 0.2), talk: tessTalk ? talk(t) * 0.95 : 0, head: [0, 0, 0], bob: 0.022 }));
-      gnTess.hold('R', gnPhone); gnPhone.visible = true;
-      gnMum.at(3.12, 0, 4.72).turn(-16).set(STAND({ mood: 'neutral', armL: [72, -26], armR: [76, 30], look: [-0.45, 0.05], blink: bio(t, 0.5), talk: mumTalk ? talk(t) * 0.9 : 0, head: [4, 2, 0], bob: 0.016 }));
-      putHipG(gnWren, gnMum, 3.12, 4.72, -16, 1, 0.43, 0.05, 168);
-      gnWren.set({ legs: 'stand', mood: 'happy', talk: 0, armL: [72, -14], armR: [72, 14], look: [-0.2, 0], blink: bio(t, 0.3), bob: 0.01 });
-      shoot(GN.sc, V3(2.2, 1.55, 8.4), V3(2.4, 1.42, 7.8), V3(2.6, 1.15, 4.8), V3(2.65, 1.15, 4.78), k, { ...LOOKS.night, fov: 38, minD: 1.15, exposure: 1.25 }, t);
-      blit(); vignette2D(0.28, '0,0,8');
-    } });
-    cue(st + 0.05, 'pop', { gain: 0.35 }); cue(tTh, 'tock', { gain: 0.4 }); cue(tRev, 'ding', { gain: 0.25 }); }
-
-  // ── S61 · "I did. I got a C. Wren hasn't coughed since." ──
-  { const st = cut(83), tC = Wd('C', 83), tW = Wd('Wren', 83);
-    add({ id: 'S61', at: st, note: 'the maths room, Monday: Tess at her desk holds up her test paper — a big red C — grinning; the rest of the class writing; push in on the C', draw(lt, d, t, blit) {
-      hide(CLS_ALL); clsReset(); clsBoard.visible = false; clsBoard2.visible = true; clsSheet.visible = false; clsSheetC.visible = true;
-      const k = eo(clamp(lt / d)), k2 = eio(clamp((t - tC + 0.35) / 0.9));
-      clsFill(t); clsClock.userData.set(10, 5);
-      clsTess.at(-0.35, -0.04, -2.98).turn(0).set(SIT({ mood: t > tC - 0.1 ? 'grin' : 'happy', armL: [58, -8], armR: [58, 8], look: [0, 0.32], blink: bio(t, 0.2), talk: 0, bob: 0.02 }));
-      const tgt = mix(V3(-0.32, 1.08, -3.2), V3(-0.35, 0.72, -2.6), k2 * 0.7);
-      shoot(CLS.scene, V3(0.1, 1.55, 0.5), V3(-0.15, 1.3, -0.7), V3(-0.3, 1.1, -3.0), tgt, k * 0.5 + k2 * 0.5, { ...LOOKS.room, fov: 36 }, t);
-      blit(); vignette2D(0.16, '0,0,0');
-      sparkles2D(t, { x: 0.48, y: 0.6, n: 10, spread: 0.09, dy: 0.05, a: clamp((t - tC + 0.2) / 0.3), seed: 21, col: '255,232,160' });
-    } });
-    cue(st + 0.08, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(tC, 'ding', { gain: 0.45 }); cue(tC + 0.08, 'sparkle', { gain: 0.25, dur: 0.9 }); }
-
-  // ── S62 · "In this town, whatever reason you write on a note from home comes true." ──
+  // S82 — "So nobody leaves anything anymore."
   { const st = cut(84);
-    add({ id: 'S62', at: st, note: 'late-afternoon sun at the school gate: Tess with her bag grinning at the camera, Mum beside her with Wren on her hip; kids spill out of the school behind them; the camera cranes up and pulls back', draw(lt, d, t, blit) {
-      hide(SC_ALL); const k = eio(clamp(lt / d));
-      scTess.at(0.78, 0, 2.15).turn(-6).set(STAND({ mood: 'grin', armL: POSE.down, armR: [70, -10], look: [0, 0], blink: bio(t, 0.2), talk: 0, bob: 0.025 }));
-      scMum.at(-0.1, 0, 1.7).turn(6).set(STAND({ mood: 'happy', armL: [72, -26], armR: [76, 30], look: [0.1, 0], blink: bio(t, 0.4), talk: 0, bob: 0.018 }));
-      putHipG(scWren, scMum, -0.1, 1.7, 6, -1, 0.42, 0.05, 170);
-      scWren.set({ legs: 'stand', mood: 'laugh', talk: 0.4, armL: [86, -20], armR: [86, 20], look: [-0.2, 0], blink: 0, bob: 0.022 * Math.abs(Math.sin(t * 7)) });
-      scTeacher.at(1.9, 0, 0.4).turn(-14).set(STAND({ mood: 'happy', look: [0, 0], blink: bio(t) }));
-      scSam.at(-2.0, 0, 0.6).turn(14).set({ legs: 'walk', phase: t * 5.5, mood: 'happy', look: [0.2, 0] });
-      scPriya.at(3.0, 0, 0.2).turn(-16).set({ legs: 'walk', phase: t * 5 + 1, mood: 'grin', look: [-0.2, 0] });
-      shoot(SC.sc, V3(0.35, 1.5, 6.0), V3(0.15, 3.4, 8.6), V3(0.35, 1.22, 2.2), V3(0.3, 1.4, 1.4), k, { ...LOOKS.day, fov: 38 }, t);
-      blit(); softSun(0.34, 0.8, 0.12); vignette2D(0.1, '40,24,0');
+    add({ id: 'S82', at: st, note: 'final crane shot: the whole canteen full of kids with clean trays, Ollie holding up his empty plate at table 1, Bea beside him, Okafor at the till; the debt wall with five white squares; pull up and back to end', draw(lt, d, t, blit) {
+      cantReset(); cantWallState(5); CANT.clock.userData.set(12, 35); CANT.winMat.color.set('#FFFFFF');
+      const k = eo(clamp(lt / d));
+      cOllieTray.visible = true; cEmptyTray.visible = true; cK1Tray.visible = true; cK2Tray.visible = true;
+      cOllie.hold('R', plateEmpty);
+      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'grin', armL: [50, -6], armR: [148 + 4 * Math.sin(t * 6), 8], look: [0.1, -0.1], head: [0, -4, 0], blink: bio(t) }));
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [58, 10], look: [0.3, 0.15], blink: bio(t, 0.4) }));
+      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [58, 8], look: [0, 0.2] })); pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [56, 8], look: [0, 0.2] }));
+      cK1Tray.visible = true; cK2Tray.visible = true; cK3Tray.visible = true; cK4Tray.visible = true;
+      pSit(cK3, -2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [58, 8], look: [0, 0.2], blink: bio(t, 0.3) })); pSit(cK4, -1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [56, 8], look: [0, 0.2] }));
+      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'happy', armL: POSE.cross, armR: POSE.cross, look: [0.2, 0], blink: bio(t) }));
+      shoot(CANT.scene, V3(-2.6, 1.56, -2.9), V3(-0.2, 2.45, 3.3), V3(-0.1, 1.15, -5.2), V3(0, 1.56, -6.3), k, { ...LOOKS.room, fov: 40 }, t);
+      blit(); vignette2D(0.18, '10,14,18');
     } });
-    cue(st + 0.1, 'whoosh', { gain: 0.35, dur: 1.4 }); cue(st + 0.4, 'birds', { gain: 0.24, dur: 1.8 }); cue(Wd('comes', 84) || st, 'sparkle', { gain: 0.28, dur: 1.2 }); }
-
-  // ── S63 · "So Mum writes the reasons now. I'm only allowed to write the date." ──
-  { const st = cut(85), tD = Wd('date', 86);
-    add({ id: 'S63', at: st, note: 'kitchen, Sunday morning: Mum stands at the fridge writing a fresh note with the red pen, a little stack of blank signed notes under the magnet; Tess stands beside her holding the pen, sheepish, and taps the date at the top of the note; warm morning light', draw(lt, d, t, blit) {
-      hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(10, 20); KIT.door.userData.setOpen(0);
-      const k = eio(clamp(lt / d)), wp = 0.5 + 0.5 * Math.sin(lt * 9), td = clamp((t - (tD - 0.25)) / 0.25);
-      kitMum.at(1.12, 0, -4.62).turn(158).set(STAND({ mood: 'happy', armL: POSE.down, armR: [96 + 5 * wp, 8], look: [0, 0.15], blink: bio(t, 0.3), talk: Wd('writes', 85) && t > Wd('writes', 85) - 0.1 && t < Wd('writes', 85) + 0.7 ? talk(t) * 0.85 : 0, bob: 0.016 }));
-      kitTess.at(0.42, 0, -4.2).turn(-14).set(STAND({ mood: 'happy', armL: POSE.down, armR: [td > 0.2 ? 104 : 64, -6], look: [0.45 + 0.1 * td, 0.1], blink: bio(t, 0.2), talk: t > tD - 0.35 ? talk(t) * 0.9 : 0, bob: 0.02, head: [6, 0, 0] }));
-      if (!kitPenRed) { kitPenRed = P.makePen('#B22A20'); KIT.scene.add(kitPenRed); }
-      kitPenRed.visible = true; kitPenRed.position.set(1.62 + 0.03 * wp, 1.32, -5.46); kitPenRed.rotation.set(1.2, 0.2, 0.5);
-      shoot(KIT.scene, V3(-0.35, 1.6, 1.5), V3(0.25, 1.42, 0.5), V3(0.9, 1.22, -4.9), V3(0.95, 1.25, -5.0), k, { ...LOOKS.room, fov: 40 }, t);
-      blit(); softSun(0.16, 0.78, 0.1); vignette2D(0.16, '10,6,0');
-      if (t > tD - 0.1) sparkles2D(t, { x: 0.52, y: 0.36, n: 8, spread: 0.07, dy: 0.05, a: 0.45 * td, seed: 17, col: '255,226,150' });
-    } });
-    cue(st + 0.08, 'chirp', { gain: 0.26 }); cue(st + 0.35, 'tock', { gain: 0.3 }); cue(tD - 0.05, 'ding', { gain: 0.35 }); cue(tD + 0.05, 'sparkle', { gain: 0.22, dur: 0.8 }); }
-
+    cue(st + 0.02, 'chirp', { gain: 0.34, dur: 1.5 }); cue(st + 0.1, 'whoosh', { gain: 0.3, dur: 1.0 }); cue(st + 0.45, 'ding', { gain: 0.22 }); }
 
   return { shots: S, cues: CUES };
 }

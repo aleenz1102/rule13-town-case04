@@ -1,529 +1,517 @@
 {
- "duration": 167.224,
+ "duration": 151.406,
  "voice": "am_liam",
  "speed": 1.335,
  "lines": [
   {
    "i": 0,
-   "text": "In this town, whatever reason you write on a note from home comes true.",
+   "text": "In this town, the school canteen doesn't take money.",
    "start": 0.05,
-   "end": 2.563
+   "end": 1.911
   },
   {
    "i": 1,
-   "text": "The school believes it. So does your body.",
-   "start": 2.803,
-   "end": 4.411
+   "text": "Whatever you can't pay for, it takes off your house.",
+   "start": 2.151,
+   "end": 3.933
   },
   {
    "i": 2,
-   "text": "Write \"bad cold\", and you get the cold before the register.",
-   "start": 4.651,
-   "end": 6.918
+   "text": "You find out at home time.",
+   "start": 4.173,
+   "end": 5.396
   },
   {
    "i": 3,
-   "text": "Write \"dodgy knee\", and you get the limp before the bell.",
-   "start": 7.158,
-   "end": 9.029
+   "text": "The dinner lady writes every debt on the wall behind her.",
+   "start": 5.636,
+   "end": 7.664
   },
   {
    "i": 4,
-   "text": "But a note only works with a parent's signature.",
-   "start": 9.269,
-   "end": 11.127
+   "text": "When you pay, she rubs it off.",
+   "start": 7.904,
+   "end": 9.206
   },
   {
    "i": 5,
-   "text": "Sign it, and any reason becomes a note from home.",
-   "start": 11.427,
-   "end": 13.378
+   "text": "All that's left is a white square.",
+   "start": 9.446,
+   "end": 10.811
   },
   {
    "i": 6,
-   "text": "It stays true until the hand that signed it writes another one.",
-   "start": 13.618,
-   "end": 15.774
+   "text": "One white square on that wall is older than the school.",
+   "start": 11.051,
+   "end": 12.907
   },
   {
    "i": 7,
-   "text": "That's the rule.",
-   "start": 16.014,
-   "end": 16.758
+   "text": "Someone's pencilled Rule 13 in the corner.",
+   "start": 13.147,
+   "end": 14.854
   },
   {
    "i": 8,
-   "text": "Danny in my maths class wrote \"dentist appointment\" in October.",
-   "start": 17.058,
-   "end": 19.438
+   "text": "Nobody rubs that one off.",
+   "start": 15.094,
+   "end": 16.426
   },
   {
    "i": 9,
-   "text": "His jaw locked open at the first bell.",
-   "start": 19.678,
-   "end": 21.277
+   "text": "That's the rule.",
+   "start": 16.666,
+   "end": 17.41
   },
   {
    "i": 10,
-   "text": "He's been in that waiting room every Tuesday since.",
-   "start": 21.517,
-   "end": 23.426
+   "text": "Clara in my class never has money for chips.",
+   "start": 17.65,
+   "end": 19.566
   },
   {
    "i": 11,
-   "text": "His teeth are perfect. He still has to go.",
-   "start": 23.666,
-   "end": 25.444
+   "text": "Last Monday she got four chips and paid for none.",
+   "start": 19.806,
+   "end": 21.714
   },
   {
    "i": 12,
-   "text": "The head teacher keeps a 1987 note pinned to her door.",
-   "start": 25.684,
-   "end": 28.336
+   "text": "She got home and there were four tiles missing from her roof.",
+   "start": 21.954,
+   "end": 24.203
   },
   {
    "i": 13,
-   "text": "\"Please excuse the whole school. Snow day.\"",
-   "start": 28.576,
-   "end": 30.252
+   "text": "Her dad couldn't work out where the rain was getting in.",
+   "start": 24.443,
+   "end": 26.314
   },
   {
    "i": 14,
-   "text": "It still works. In June, every kid in town got a snow day.",
-   "start": 30.552,
-   "end": 33.01
+   "text": "Marcus Odey owed the canteen for a whole month.",
+   "start": 26.554,
+   "end": 28.453
   },
   {
    "i": 15,
-   "text": "The caretaker shovelled it in his shorts.",
-   "start": 33.25,
-   "end": 34.828
+   "text": "His house shrank to one room.",
+   "start": 28.693,
+   "end": 29.965
   },
   {
    "i": 16,
-   "text": "Then there was Callum's note. Year Ten.",
-   "start": 35.069,
-   "end": 36.684
+   "text": "His family share one chair.",
+   "start": 30.205,
+   "end": 31.524
   },
   {
    "i": 17,
-   "text": "\"Please excuse Callum, his mum's in hospital.\"",
-   "start": 36.984,
-   "end": 38.811
+   "text": "His little sister carries her toothbrush in her coat.",
+   "start": 31.764,
+   "end": 33.641
   },
   {
    "i": 18,
-   "text": "He only wanted to miss a maths test.",
-   "start": 39.051,
-   "end": 40.548
+   "text": "But me?",
+   "start": 33.881,
+   "end": 34.465
   },
   {
    "i": 19,
-   "text": "At ten past ten, an ambulance pulled up at the canteen.",
-   "start": 40.788,
-   "end": 42.932
+   "text": "I'm Bea. I'm eleven. Year Seven.",
+   "start": 34.706,
+   "end": 36.156
   },
   {
    "i": 20,
-   "text": "Callum's mum runs the canteen.",
-   "start": 43.172,
-   "end": 44.637
+   "text": "I've got a little brother. Ollie. He's seven.",
+   "start": 36.396,
+   "end": 37.956
   },
   {
    "i": 21,
-   "text": "She's fine. Callum still had to sit the test.",
-   "start": 44.877,
-   "end": 46.569
+   "text": "Mum works nights at the hospital.",
+   "start": 38.196,
+   "end": 39.626
   },
   {
    "i": 22,
-   "text": "But me?",
-   "start": 46.809,
-   "end": 47.394
+   "text": "She leaves before we wake up.",
+   "start": 39.866,
+   "end": 41.083
   },
   {
    "i": 23,
-   "text": "I'm Tess. I'm twelve. Year Seven.",
-   "start": 47.744,
-   "end": 49.233
+   "text": "So I get Ollie to school. And I get him fed.",
+   "start": 41.323,
+   "end": 43.006
   },
   {
    "i": 24,
-   "text": "Mum's a nurse. She works nights.",
-   "start": 49.473,
-   "end": 50.787
+   "text": "Since half term, Ollie cries at lunchtime.",
+   "start": 43.246,
+   "end": 44.904
   },
   {
    "i": 25,
-   "text": "She's never here when I leave.",
-   "start": 51.027,
-   "end": 52.269
+   "text": "Every lunchtime. Every single day.",
+   "start": 45.144,
+   "end": 46.573
   },
   {
    "i": 26,
-   "text": "So on Sundays she signs ten blank notes.",
-   "start": 52.509,
-   "end": 54.292
+   "text": "He doesn't like the noise. Or the fish pie.",
+   "start": 46.813,
+   "end": 48.455
   },
   {
    "i": 27,
-   "text": "She leaves them on the fridge under the magnet.",
-   "start": 54.532,
-   "end": 56.223
+   "text": "He leaves his whole tray. Fish pie. Peas. The lot.",
+   "start": 48.695,
+   "end": 50.842
   },
   {
    "i": 28,
-   "text": "\"Just fill in the reason, love.\"",
-   "start": 56.463,
-   "end": 57.764
+   "text": "It goes in the bin.",
+   "start": 51.082,
+   "end": 52.03
   },
   {
    "i": 29,
-   "text": "An old yellowed note sits at the bottom.",
-   "start": 58.064,
-   "end": 59.537
+   "text": "Friday, the dinner lady calls me to the till.",
+   "start": 52.27,
+   "end": 54.048
   },
   {
    "i": 30,
-   "text": "It says: \"Please excuse ______ for Rule 13.\" The name is scribbled out.",
-   "start": 59.777,
-   "end": 62.397
+   "text": "She's got a stub of chalk in her hand. She points it at the wall.",
+   "start": 54.288,
+   "end": 56.768
   },
   {
    "i": 31,
-   "text": "I've never asked.",
-   "start": 62.697,
-   "end": 63.537
+   "text": "Five rows. All under one name. OLLIE.",
+   "start": 57.008,
+   "end": 58.543
   },
   {
    "i": 32,
-   "text": "And Wren? Wren is my sister.",
-   "start": 63.777,
-   "end": 64.975
+   "text": "\"That's a week of lunches, love,\" she says.",
+   "start": 58.783,
+   "end": 60.444
   },
   {
    "i": 33,
-   "text": "Ten months old. One tooth. She laughs at the ceiling light.",
-   "start": 65.275,
-   "end": 67.495
+   "text": "\"I haven't got any money,\" I say.",
+   "start": 60.684,
+   "end": 62.031
   },
   {
    "i": 34,
-   "text": "I'm not a bad kid.",
-   "start": 67.735,
-   "end": 68.735
+   "text": "\"I know,\" she says. \"The canteen doesn't take money.\"",
+   "start": 62.271,
+   "end": 64.127
   },
   {
    "i": 35,
-   "text": "I'm just a kid who doesn't revise.",
-   "start": 69.035,
-   "end": 70.54
+   "text": "I didn't understand. Not then.",
+   "start": 64.367,
+   "end": 65.627
   },
   {
    "i": 36,
-   "text": "My first note was for cross-country. \"Tess has a bad knee.\"",
-   "start": 70.78,
-   "end": 73.171
+   "text": "I walked Ollie home at quarter past three.",
+   "start": 65.867,
+   "end": 67.516
   },
   {
    "i": 37,
-   "text": "I sat in the hall while my class ran in the rain.",
-   "start": 73.411,
-   "end": 75.229
+   "text": "I knew before I reached our gate.",
+   "start": 67.756,
+   "end": 69.061
   },
   {
    "i": 38,
-   "text": "My knee ached all day.",
-   "start": 75.469,
-   "end": 76.606
+   "text": "Our front door was gone.",
+   "start": 69.301,
+   "end": 70.361
   },
   {
    "i": 39,
-   "text": "In November I wrote \"Tess has a sore throat\".",
-   "start": 76.846,
-   "end": 78.507
+   "text": "Just a doorway. Open.",
+   "start": 70.601,
+   "end": 71.692
   },
   {
    "i": 40,
-   "text": "The school believed it. So did my throat.",
-   "start": 78.747,
-   "end": 80.381
+   "text": "You could see our hall. Our stairs. Our kitchen.",
+   "start": 71.932,
+   "end": 73.657
   },
   {
    "i": 41,
-   "text": "I croaked for a week. \"You've gone quiet,\" said Mum.",
-   "start": 80.621,
-   "end": 82.499
+   "text": "Anyone on the road could see right in.",
+   "start": 73.897,
+   "end": 75.362
   },
   {
    "i": 42,
-   "text": "\"Just a sore throat,\" I said. She didn't ask.",
-   "start": 82.739,
-   "end": 84.468
+   "text": "Ollie said, \"Is it broken?\"",
+   "start": 75.602,
+   "end": 76.765
   },
   {
    "i": 43,
-   "text": "On Friday, we had a maths test.",
-   "start": 84.708,
-   "end": 86.171
+   "text": "Then the kitchen window went. One brick. Then another.",
+   "start": 77.005,
+   "end": 79.081
   },
   {
    "i": 44,
-   "text": "I had not revised. Not one line.",
-   "start": 86.471,
-   "end": 87.917
+   "text": "Mum finishes at seven.",
+   "start": 79.321,
+   "end": 80.486
   },
   {
    "i": 45,
-   "text": "I stood at the fridge with a pen.",
-   "start": 88.157,
-   "end": 89.454
+   "text": "She'd come home to a house with no door.",
+   "start": 80.726,
+   "end": 82.305
   },
   {
    "i": 46,
-   "text": "I wrote: \"Please excuse Tess from the maths test at ten thirty.\"",
-   "start": 89.694,
-   "end": 92.06
+   "text": "She'd think someone had broken in.",
+   "start": 82.545,
+   "end": 83.777
   },
   {
    "i": 47,
-   "text": "Then: \"Wren has a bad cough and kept Tess awake all night.\"",
-   "start": 92.3,
-   "end": 94.361
+   "text": "She'd think it was her fault for working.",
+   "start": 84.017,
+   "end": 85.475
   },
   {
    "i": 48,
-   "text": "I handed it in. The secretary stamped it and smiled.",
-   "start": 94.601,
-   "end": 96.603
+   "text": "I told Ollie to wait by the gate. I ran back to school.",
+   "start": 85.715,
+   "end": 87.904
   },
   {
    "i": 49,
-   "text": "\"Off you go, Tess. Look after that little sister.\"",
-   "start": 96.843,
-   "end": 98.751
+   "text": "The canteen was empty. The dinner lady was wiping down the tables.",
+   "start": 88.144,
+   "end": 90.994
   },
   {
    "i": 50,
-   "text": "At ten thirty-two, my phone buzzed.",
-   "start": 98.991,
-   "end": 100.476
+   "text": "\"Please,\" I said. \"How do I pay for Ollie's lunches?\"",
+   "start": 91.234,
+   "end": 93.311
   },
   {
    "i": 51,
-   "text": "A voice note from Mum. Behind her voice, a cough.",
-   "start": 100.826,
-   "end": 102.837
+   "text": "She said, \"What's left on his plates?\"",
+   "start": 93.551,
+   "end": 94.921
   },
   {
    "i": 52,
-   "text": "Small and rough. Going on, and on.",
-   "start": 103.077,
-   "end": 104.56
+   "text": "I said, \"Everything. He doesn't eat any of it.\"",
+   "start": 95.161,
+   "end": 96.771
   },
   {
    "i": 53,
-   "text": "\"Tess.\" Mum sounded frightened. \"Wren hasn't stopped since ten.\"",
-   "start": 104.8,
-   "end": 107.08
+   "text": "\"Then it's all still owing,\" she said.",
+   "start": 97.011,
+   "end": 98.41
   },
   {
    "i": 54,
-   "text": "\"It sounds like it's coming from the bottom of a note.\"",
-   "start": 107.32,
-   "end": 109.158
+   "text": "\"The canteen only charges for what's left.\"",
+   "start": 98.65,
+   "end": 100.486
   },
   {
    "i": 55,
-   "text": "I went cold.",
-   "start": 109.398,
-   "end": 110.218
+   "text": "\"Not what's gone. What's left.\"",
+   "start": 100.726,
+   "end": 101.891
   },
   {
    "i": 56,
-   "text": "The school believed the note.",
-   "start": 110.568,
-   "end": 111.752
+   "text": "I looked at the dinner hall. Four hundred kids eat in there.",
+   "start": 102.131,
+   "end": 104.228
   },
   {
    "i": 57,
-   "text": "So did Wren's body.",
-   "start": 111.992,
-   "end": 113.078
+   "text": "Four hundred plates.",
+   "start": 104.468,
+   "end": 105.379
   },
   {
    "i": 58,
-   "text": "I got home by ten past twelve.",
-   "start": 113.317,
-   "end": 114.728
+   "text": "She slid a tray along the counter. \"Better get clearing,\" she said.",
+   "start": 105.619,
+   "end": 108.051
   },
   {
    "i": 59,
-   "text": "Wren was coughing into Mum's shoulder.",
-   "start": 114.968,
-   "end": 116.419
+   "text": "I started at table one.",
+   "start": 108.291,
+   "end": 109.474
   },
   {
    "i": 60,
-   "text": "Mum listened to her chest with her stethoscope.",
-   "start": 116.659,
-   "end": 118.505
+   "text": "Cold peas. Pizza crusts. A mountain of sweetcorn.",
+   "start": 109.714,
+   "end": 111.912
   },
   {
    "i": 61,
-   "text": "\"Nothing in her chest,\" she said. \"It's a note cough.\"",
-   "start": 118.745,
-   "end": 120.727
+   "text": "A half-eaten sausage the size of my thumb.",
+   "start": 112.152,
+   "end": 113.971
   },
   {
    "i": 62,
-   "text": "Then she looked at me. \"What did you write?\"",
-   "start": 120.967,
-   "end": 122.451
+   "text": "I cleared every plate in that hall.",
+   "start": 114.211,
+   "end": 115.597
   },
   {
    "i": 63,
-   "text": "I told her. Every word.",
-   "start": 122.691,
-   "end": 123.826
+   "text": "It took from four o'clock until dark.",
+   "start": 115.837,
+   "end": 117.42
   },
   {
    "i": 64,
-   "text": "Mum shut her eyes. \"I signed it. You wrote the reason.\"",
-   "start": 124.066,
-   "end": 126.092
+   "text": "My stomach hurt. My hands went sticky.",
+   "start": 117.66,
+   "end": 119.27
   },
   {
    "i": 65,
-   "text": "\"Can I write that she's better?\"",
-   "start": 126.332,
-   "end": 127.526
+   "text": "Then I got to table nine.",
+   "start": 119.51,
+   "end": 120.744
   },
   {
    "i": 66,
-   "text": "\"No.\" Mum shook her head. \"It has to be the hand that signed it.\"",
-   "start": 127.766,
-   "end": 130.076
+   "text": "Ollie's tray. Still whole.",
+   "start": 120.984,
+   "end": 122.059
   },
   {
    "i": 67,
-   "text": "\"Then write it!\"",
-   "start": 130.316,
-   "end": 131.094
+   "text": "Fish pie. Peas. The lot.",
+   "start": 122.299,
+   "end": 123.527
   },
   {
    "i": 68,
-   "text": "Mum looked at the clock. Then at Wren.",
-   "start": 131.334,
-   "end": 132.763
+   "text": "I put my hand over it.",
+   "start": 123.767,
+   "end": 124.906
   },
   {
    "i": 69,
-   "text": "\"The office box. Before the caretaker locks the gate.\"",
-   "start": 133.003,
-   "end": 135.103
+   "text": "I didn't want to. I did it anyway. Every bite.",
+   "start": 125.146,
+   "end": 126.982
   },
   {
    "i": 70,
-   "text": "At eight that night, we stood at the school gate.",
-   "start": 135.343,
-   "end": 136.955
+   "text": "The dinner lady watched me.",
+   "start": 127.222,
+   "end": 128.368
   },
   {
    "i": 71,
-   "text": "The office light was still on.",
-   "start": 137.255,
-   "end": 138.547
+   "text": "Then she took out her chalk.",
+   "start": 128.608,
+   "end": 129.772
   },
   {
    "i": 72,
-   "text": "Under the brass hatch, the sign read NOTES FROM HOME.",
-   "start": 138.787,
-   "end": 140.606
+   "text": "One by one, the rows under OLLIE went white.",
+   "start": 130.012,
+   "end": 131.805
   },
   {
    "i": 73,
-   "text": "Mum wrote on her knee, Wren on her hip.",
-   "start": 140.846,
-   "end": 142.379
+   "text": "I ran home.",
+   "start": 132.045,
+   "end": 132.844
   },
   {
    "i": 74,
-   "text": "Wren coughed at every line. I read it upside down.",
-   "start": 142.619,
-   "end": 144.54
+   "text": "Our front door was back.",
+   "start": 133.084,
+   "end": 134.136
   },
   {
    "i": 75,
-   "text": "\"Wren has finished coughing. She will sleep tonight.\"",
-   "start": 144.78,
-   "end": 146.479
+   "text": "The kitchen window. Back. Every curtain. Every brick.",
+   "start": 134.376,
+   "end": 136.207
   },
   {
    "i": 76,
-   "text": "\"And Tess will sit her maths test on Monday.\"",
-   "start": 146.719,
-   "end": 148.46
+   "text": "Ollie was sitting on the step.",
+   "start": 136.447,
+   "end": 137.653
   },
   {
    "i": 77,
-   "text": "Mum posted it through the brass slot.",
-   "start": 148.7,
-   "end": 150.225
+   "text": "He said, \"I saw it come back.\"",
+   "start": 137.893,
+   "end": 139.121
   },
   {
    "i": 78,
-   "text": "Ping. Wren stopped.",
-   "start": 150.465,
-   "end": 151.486
+   "text": "Next morning, the five squares were white.",
+   "start": 139.361,
+   "end": 140.926
   },
   {
    "i": 79,
-   "text": "Mid-cough. Just stopped.",
-   "start": 151.786,
-   "end": 152.878
+   "text": "Ollie ate his lunch today.",
+   "start": 141.166,
+   "end": 142.373
   },
   {
    "i": 80,
-   "text": "She looked at the ceiling light. And laughed.",
-   "start": 153.118,
-   "end": 154.729
+   "text": "All of it. Then he asked for seconds.",
+   "start": 142.613,
+   "end": 144.076
   },
   {
    "i": 81,
-   "text": "\"Monday?\" I said. \"The test was Friday.\"",
-   "start": 154.969,
-   "end": 156.558
+   "text": "I still clear my plate. Every day.",
+   "start": 144.316,
+   "end": 145.689
   },
   {
    "i": 82,
-   "text": "\"Then you'd better revise,\" said Mum.",
-   "start": 156.858,
-   "end": 158.28
+   "text": "In this town, the canteen doesn't take money.",
+   "start": 145.929,
+   "end": 147.626
   },
   {
    "i": 83,
-   "text": "I did. I got a C. Wren hasn't coughed since.",
-   "start": 158.52,
-   "end": 160.25
+   "text": "It takes what you leave.",
+   "start": 147.866,
+   "end": 148.918
   },
   {
    "i": 84,
-   "text": "In this town, whatever reason you write on a note from home comes true.",
-   "start": 160.65,
-   "end": 163.163
-  },
-  {
-   "i": 85,
-   "text": "So Mum writes the reasons now.",
-   "start": 163.403,
-   "end": 164.752
-  },
-  {
-   "i": 86,
-   "text": "I'm only allowed to write the date.",
-   "start": 164.992,
-   "end": 166.324
+   "text": "So nobody leaves anything anymore.",
+   "start": 149.158,
+   "end": 150.716
   }
  ]
 }

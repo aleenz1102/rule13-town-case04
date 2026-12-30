@@ -1,5 +1,5 @@
 {
-  "title": "In This Town, Every Note From Home Comes True",
+  "title": "In This Town, The Canteen Bills Your House",
   "voice": "am_liam",
   "speed": 1.335,
   "lead": 0.05,
@@ -8,7 +8,7 @@
   "music": "tension",
   "musicDips": [
     {
-      "line": 22,
+      "line": 18,
       "depth": 0.6,
       "dur": 2.4,
       "lead": -0.05
@@ -17,292 +17,268 @@
   "subs": false,
   "upper": false,
   "cast": {
-    "tess": "Tess, 12, Year Seven narrator; quick, guilty, dark hair in a short ponytail, mustard-yellow raincoat over school uniform; writes her own notes on Mum's pre-signed blanks",
-    "mum": "Mum (Anita), early forties, night nurse at the hospital; dark green cardigan, tired eyes, dry humour; sleeps while Tess is at school",
-    "wren": "Wren, ten months old; Tess's baby sister; cream onesie, one red sock, one tooth; laughs at the ceiling light",
-    "danny": "Danny, Year Seven; wrote 'dentist appointment' in October; jaw locked open since the first bell, sits in the dentist waiting room every Tuesday",
-    "callum": "Callum, Year Ten; wrote 'my mum's in hospital' to miss a maths test; his mum runs the school canteen",
-    "secretary": "School office secretary; round glasses, cardigan, rubber stamp; friendly, unknowing",
-    "head": "Head teacher; keeps a 1987 snow-day note pinned to her office door"
+    "bea": "Bea, 11, Year Seven narrator; dark bob with a clip, bottle-green school jumper, tie loose; gets her little brother to school and back, dry and careful",
+    "ollie": "Ollie, 7, Bea's little brother, Year Three; sandy fringe, blue school jumper with sleeves too long; cries at lunchtime since Mum started nights",
+    "mum": "Mum, early thirties, hospital night shifts; dark coat, tired eyes; leaves before the kids wake up",
+    "clara": "Clara, Year Seven in Bea's class; curly hair in two buns, glasses, blue cardigan; never has money for chips",
+    "marcus": "Marcus Odey, Year Ten; tall, red hoodie; owes the canteen for a whole month, family of five in one room",
+    "dinnerlady": "The dinner lady, Mrs. Okafor; orange apron, hairnet, a stub of chalk in her pocket; keeps every debt on the wall behind the till; kind, not soft"
   },
   "lines": [
     {
-      "text": "In this town, whatever reason you write on a note from home comes true."
+      "text": "In this town, the school canteen doesn't take money."
     },
     {
-      "text": "The school believes it. So does your body."
+      "text": "Whatever you can't pay for, it takes off your house."
     },
     {
-      "text": "Write \"bad cold\", and you get the cold before the register."
+      "text": "You find out at home time."
     },
     {
-      "text": "Write \"dodgy knee\", and you get the limp before the bell."
+      "text": "The dinner lady writes every debt on the wall behind her."
     },
     {
-      "text": "But a note only works with a parent's signature.",
-      "gap": 0.3
+      "text": "When you pay, she rubs it off."
     },
     {
-      "text": "Sign it, and any reason becomes a note from home."
+      "text": "All that's left is a white square."
     },
     {
-      "text": "It stays true until the hand that signed it writes another one."
+      "text": "One white square on that wall is older than the school."
     },
     {
-      "text": "That's the rule.",
-      "gap": 0.3
+      "text": "Someone's pencilled Rule 13 in the corner."
     },
     {
-      "text": "Danny in my maths class wrote \"dentist appointment\" in October."
+      "text": "Nobody rubs that one off."
     },
     {
-      "text": "His jaw locked open at the first bell."
+      "text": "That's the rule."
     },
     {
-      "text": "He's been in that waiting room every Tuesday since."
+      "text": "Clara in my class never has money for chips."
     },
     {
-      "text": "His teeth are perfect. He still has to go."
+      "text": "Last Monday she got four chips and paid for none."
     },
     {
-      "text": "The head teacher keeps a 1987 note pinned to her door."
+      "text": "She got home and there were four tiles missing from her roof."
     },
     {
-      "text": "\"Please excuse the whole school. Snow day.\"",
-      "gap": 0.3
+      "text": "Her dad couldn't work out where the rain was getting in."
     },
     {
-      "text": "It still works. In June, every kid in town got a snow day."
+      "text": "Marcus Odey owed the canteen for a whole month."
     },
     {
-      "text": "The caretaker shovelled it in his shorts."
+      "text": "His house shrank to one room."
     },
     {
-      "text": "Then there was Callum's note. Year Ten.",
-      "gap": 0.3
+      "text": "His family share one chair."
     },
     {
-      "text": "\"Please excuse Callum, his mum's in hospital.\""
+      "text": "His little sister carries her toothbrush in her coat."
     },
     {
-      "text": "He only wanted to miss a maths test."
+      "text": "But me?"
     },
     {
-      "text": "At ten past ten, an ambulance pulled up at the canteen."
+      "text": "I'm Bea. I'm eleven. Year Seven."
     },
     {
-      "text": "Callum's mum runs the canteen."
+      "text": "I've got a little brother. Ollie. He's seven."
     },
     {
-      "text": "She's fine. Callum still had to sit the test."
+      "text": "Mum works nights at the hospital."
     },
     {
-      "text": "But me?",
-      "gap": 0.35
+      "text": "She leaves before we wake up."
     },
     {
-      "text": "I'm Tess. I'm twelve. Year Seven."
+      "text": "So I get Ollie to school. And I get him fed."
     },
     {
-      "text": "Mum's a nurse. She works nights."
+      "text": "Since half term, Ollie cries at lunchtime."
     },
     {
-      "text": "She's never here when I leave."
+      "text": "Every lunchtime. Every single day."
     },
     {
-      "text": "So on Sundays she signs ten blank notes."
+      "text": "He doesn't like the noise. Or the fish pie."
     },
     {
-      "text": "She leaves them on the fridge under the magnet."
+      "text": "He leaves his whole tray. Fish pie. Peas. The lot."
     },
     {
-      "text": "\"Just fill in the reason, love.\"",
-      "gap": 0.3
+      "text": "It goes in the bin."
     },
     {
-      "text": "An old yellowed note sits at the bottom."
+      "text": "Friday, the dinner lady calls me to the till."
     },
     {
-      "text": "It says: \"Please excuse ______ for Rule 13.\" The name is scribbled out.",
-      "gap": 0.3
+      "text": "She's got a stub of chalk in her hand. She points it at the wall."
     },
     {
-      "text": "I've never asked."
+      "text": "Five rows. All under one name. OLLIE."
     },
     {
-      "text": "And Wren? Wren is my sister.",
-      "gap": 0.3
+      "text": "\"That's a week of lunches, love,\" she says."
     },
     {
-      "text": "Ten months old. One tooth. She laughs at the ceiling light."
+      "text": "\"I haven't got any money,\" I say."
     },
     {
-      "text": "I'm not a bad kid.",
-      "gap": 0.3
+      "text": "\"I know,\" she says. \"The canteen doesn't take money.\""
     },
     {
-      "text": "I'm just a kid who doesn't revise."
+      "text": "I didn't understand. Not then."
     },
     {
-      "text": "My first note was for cross-country. \"Tess has a bad knee.\""
+      "text": "I walked Ollie home at quarter past three."
     },
     {
-      "text": "I sat in the hall while my class ran in the rain."
+      "text": "I knew before I reached our gate."
     },
     {
-      "text": "My knee ached all day."
+      "text": "Our front door was gone."
     },
     {
-      "text": "In November I wrote \"Tess has a sore throat\"."
+      "text": "Just a doorway. Open."
     },
     {
-      "text": "The school believed it. So did my throat."
+      "text": "You could see our hall. Our stairs. Our kitchen."
     },
     {
-      "text": "I croaked for a week. \"You've gone quiet,\" said Mum."
+      "text": "Anyone on the road could see right in."
     },
     {
-      "text": "\"Just a sore throat,\" I said. She didn't ask."
+      "text": "Ollie said, \"Is it broken?\""
     },
     {
-      "text": "On Friday, we had a maths test.",
-      "gap": 0.3
+      "text": "Then the kitchen window went. One brick. Then another."
     },
     {
-      "text": "I had not revised. Not one line."
+      "text": "Mum finishes at seven."
     },
     {
-      "text": "I stood at the fridge with a pen."
+      "text": "She'd come home to a house with no door."
     },
     {
-      "text": "I wrote: \"Please excuse Tess from the maths test at ten thirty.\""
+      "text": "She'd think someone had broken in."
     },
     {
-      "text": "Then: \"Wren has a bad cough and kept Tess awake all night.\""
+      "text": "She'd think it was her fault for working."
     },
     {
-      "text": "I handed it in. The secretary stamped it and smiled."
+      "text": "I told Ollie to wait by the gate. I ran back to school."
     },
     {
-      "text": "\"Off you go, Tess. Look after that little sister.\""
+      "text": "The canteen was empty. The dinner lady was wiping down the tables."
     },
     {
-      "text": "At ten thirty-two, my phone buzzed.",
-      "gap": 0.35
+      "text": "\"Please,\" I said. \"How do I pay for Ollie's lunches?\""
     },
     {
-      "text": "A voice note from Mum. Behind her voice, a cough."
+      "text": "She said, \"What's left on his plates?\""
     },
     {
-      "text": "Small and rough. Going on, and on."
+      "text": "I said, \"Everything. He doesn't eat any of it.\""
     },
     {
-      "text": "\"Tess.\" Mum sounded frightened. \"Wren hasn't stopped since ten.\""
+      "text": "\"Then it's all still owing,\" she said."
     },
     {
-      "text": "\"It sounds like it's coming from the bottom of a note.\""
+      "text": "\"The canteen only charges for what's left.\""
     },
     {
-      "text": "I went cold.",
-      "gap": 0.35
+      "text": "\"Not what's gone. What's left.\""
     },
     {
-      "text": "The school believed the note."
+      "text": "I looked at the dinner hall. Four hundred kids eat in there."
     },
     {
-      "text": "So did Wren's body."
+      "text": "Four hundred plates."
     },
     {
-      "text": "I got home by ten past twelve."
+      "text": "She slid a tray along the counter. \"Better get clearing,\" she said."
     },
     {
-      "text": "Wren was coughing into Mum's shoulder."
+      "text": "I started at table one."
     },
     {
-      "text": "Mum listened to her chest with her stethoscope."
+      "text": "Cold peas. Pizza crusts. A mountain of sweetcorn."
     },
     {
-      "text": "\"Nothing in her chest,\" she said. \"It's a note cough.\""
+      "text": "A half-eaten sausage the size of my thumb."
     },
     {
-      "text": "Then she looked at me. \"What did you write?\""
+      "text": "I cleared every plate in that hall."
     },
     {
-      "text": "I told her. Every word."
+      "text": "It took from four o'clock until dark."
     },
     {
-      "text": "Mum shut her eyes. \"I signed it. You wrote the reason.\""
+      "text": "My stomach hurt. My hands went sticky."
     },
     {
-      "text": "\"Can I write that she's better?\""
+      "text": "Then I got to table nine."
     },
     {
-      "text": "\"No.\" Mum shook her head. \"It has to be the hand that signed it.\""
+      "text": "Ollie's tray. Still whole."
     },
     {
-      "text": "\"Then write it!\""
+      "text": "Fish pie. Peas. The lot."
     },
     {
-      "text": "Mum looked at the clock. Then at Wren."
+      "text": "I put my hand over it."
     },
     {
-      "text": "\"The office box. Before the caretaker locks the gate.\""
+      "text": "I didn't want to. I did it anyway. Every bite."
     },
     {
-      "text": "At eight that night, we stood at the school gate.",
-      "gap": 0.3
+      "text": "The dinner lady watched me."
     },
     {
-      "text": "The office light was still on."
+      "text": "Then she took out her chalk."
     },
     {
-      "text": "Under the brass hatch, the sign read NOTES FROM HOME."
+      "text": "One by one, the rows under OLLIE went white."
     },
     {
-      "text": "Mum wrote on her knee, Wren on her hip."
+      "text": "I ran home."
     },
     {
-      "text": "Wren coughed at every line. I read it upside down."
+      "text": "Our front door was back."
     },
     {
-      "text": "\"Wren has finished coughing. She will sleep tonight.\""
+      "text": "The kitchen window. Back. Every curtain. Every brick."
     },
     {
-      "text": "\"And Tess will sit her maths test on Monday.\""
+      "text": "Ollie was sitting on the step."
     },
     {
-      "text": "Mum posted it through the brass slot."
+      "text": "He said, \"I saw it come back.\""
     },
     {
-      "text": "Ping. Wren stopped.",
-      "gap": 0.3
+      "text": "Next morning, the five squares were white."
     },
     {
-      "text": "Mid-cough. Just stopped."
+      "text": "Ollie ate his lunch today."
     },
     {
-      "text": "She looked at the ceiling light. And laughed."
+      "text": "All of it. Then he asked for seconds."
     },
     {
-      "text": "\"Monday?\" I said. \"The test was Friday.\"",
-      "gap": 0.3
+      "text": "I still clear my plate. Every day."
     },
     {
-      "text": "\"Then you'd better revise,\" said Mum."
+      "text": "In this town, the canteen doesn't take money."
     },
     {
-      "text": "I did. I got a C. Wren hasn't coughed since.",
-      "gap": 0.4
+      "text": "It takes what you leave."
     },
     {
-      "text": "In this town, whatever reason you write on a note from home comes true."
-    },
-    {
-      "text": "So Mum writes the reasons now."
-    },
-    {
-      "text": "I'm only allowed to write the date.",
-      "gap": 0.45
+      "text": "So nobody leaves anything anymore."
     }
   ]
 }

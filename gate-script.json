@@ -1,15 +1,15 @@
 {
   "stage": "script",
-  "episode": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-03-home-note-true",
-  "episode_name": "case-03-home-note-true",
+  "episode": "D:\\animated-videos\\projects\\rule13itt\\episodes\\case-04-canteen-tab",
+  "episode_name": "case-04-canteen-tab",
   "overall": "PASS",
-  "generated_at": "2026-12-29T15:45:17",
+  "generated_at": "2026-12-30T10:10:49",
   "video": null,
   "checks": [
     {
       "level": "PASS",
       "code": "novelty",
-      "message": "novelty verdict CLEAR (2026-12-29, 0 day(s) old)."
+      "message": "novelty verdict CLEAR (2026-12-29, 1 day(s) old)."
     },
     {
       "level": "PASS",
@@ -24,12 +24,12 @@
     {
       "level": "PASS",
       "code": "package_title",
-      "message": "Title ok (45 chars): In This Town, Every Note From Home Comes True"
+      "message": "Title ok (42 chars): In This Town, The Canteen Bills Your House"
     },
     {
       "level": "PASS",
       "code": "package_cover_text",
-      "message": "Cover text ok: I WROTE HER COUGH"
+      "message": "Cover text ok: THE DOOR IS GONE"
     },
     {
       "level": "PASS",
@@ -44,7 +44,7 @@
     {
       "level": "PASS",
       "code": "package_description",
-      "message": "Description ok (837 chars + hashtags)."
+      "message": "Description ok (833 chars + hashtags)."
     },
     {
       "level": "PASS",
@@ -54,7 +54,7 @@
     {
       "level": "PASS",
       "code": "package_tags",
-      "message": "15 tags, 229 chars."
+      "message": "15 tags, 231 chars."
     },
     {
       "level": "PASS",

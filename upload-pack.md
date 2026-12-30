@@ -1,41 +1,41 @@
-# Upload pack - The Rule Files — Case 03
+# Upload pack - The Rule Files — Case 04
 
 **Status:** READY (package valid) - owner go required before publishing  
-**Episode:** `case-03-home-note-true` · **Generated:** 2026-12-29T23:55:58  
-**Cover:** `cover.png` · **Video:** `renders/case-03-home-note-true.mp4`
+**Episode:** `case-04-canteen-tab` · **Generated:** 2026-12-30T10:10:49  
+**Cover:** not built yet (concept below) · **Video:** `renders/case-04-canteen-tab.mp4`
 
 ## Title
 
-**In This Town, Every Note From Home Comes True**
+**In This Town, The Canteen Bills Your House**
 
-_45 characters._
+_42 characters._
 
 ## Cover
 
-- **Cover text:** `I WROTE HER COUGH`
-- **Concept:** One giant panic face + one prop: Tess (12, dark ponytail, mustard-yellow raincoat) at the school office hatch, eyes wide, mouth open, clutching a note with a red-ink signature at the bottom; behind her in the corridor, tiny Wren (cream onesie, one red sock, one tooth) is red-faced mid-cough in Mum's arms, a small cough 'puff' mark at her mouth. A note sheet in the foreground reads 'bad cough' with a stamped SIGNED line. Heavy bone-white ALL-CAPS 'I WROTE HER COUGH' across the top third with COUGH in warning red; tiny RULE 13 TOWN lockup and a RULE 03 plaque in the bottom corner. No collage, readable at 120 px.
-- **Source frame:** Built by tools/make_cover.py from review/_qa/cov/t107.63.jpg (S39, full-res frame: Tess's panic face - wide eyes, wavy mouth - with the school notice board 'ALL NOTES STAMPED HERE' behind). The crop stops at row 1140; the burned caption sits at rows ~1485-1577 (y 1530) so no caption is in the cover. cover.png 1280x720 + cover-vertical.png 1080x1920, Case 02 layout system.
-- **Cover file:** `cover.png`
-- Check at 120 px wide; badge `RULE 13 TOWN` + case plaque (`RULE 03`).
+- **Cover text:** `THE DOOR IS GONE`
+- **Concept:** One giant panic face + one prop: Bea (11, Year Seven, dark bob with a clip, bottle-green school jumper, tie loose) at the end of her street, eyes wide, mouth open, school bag slipping off one shoulder; behind her, her house with its front door missing - an open doorway into a dark hall with the stairs just visible, loose bricks at the foot of the kitchen window. Heavy bone-white ALL-CAPS 'THE DOOR IS GONE' across the top third with GONE in warning red; tiny RULE 13 TOWN lockup and a CASE 04 plaque in the bottom corner. No collage, readable at 120 px.
+- **Source frame:** To be built after render from a full-res S-range frame at the doorway (Bea in front of the missing door), with tools/make_cover.py in the Case 02/03 layout system; captions crop out.
+- **Cover file:** _none yet - build it before the video gate_
+- Check at 120 px wide; badge `RULE 13 TOWN` + case plaque (`RULE 04`).
 
 ## Pinned comment (post first, then pin)
 
 ```text
-Be honest — what would you write on your note from home? 👇
+What would be missing from your house tonight? 👇
 ```
 
 ## Description
 
 ```text
-In this town, whatever reason you write on a note from home comes true. The school believes it, and so does your body.
+In this town, the school canteen doesn't take money. Whatever you can't pay for, it takes off your house at home time.
 
-But a note only works with a parent's signature. And it stays true until the hand that signed it writes a new one.
+Every debt is chalked on the wall behind the till. Pay it, and the dinner lady rubs it off - all that's left is a white square. Clara didn't pay for four chips and came home to four tiles missing from her roof. Marcus Odey owes a month, and his family now share one chair.
 
-Mum works nights, so on Sundays she signs ten blank notes and leaves them on the fridge. Tess only has to fill in the reason. When a maths test comes and she hasn't revised, she writes one for her baby sister's bad cough, the school accepts it, and at ten thirty-two Wren cannot stop coughing. The only person who can undo a note from home is the person who signed it.
+Bea's little brother Ollie leaves his whole tray every lunchtime. On Friday the dinner lady points her chalk at five rows under his name. Bea has no money. By quarter past three the front door of their house is gone.
 
-💬 Be honest — what would you write on your note from home? 👇
+💬 What would be missing from your house tonight? 👇
 
-RULE FILES · CASE 03
+RULE FILES · CASE 04
 Every town has rules. Ours has thirteen. Nobody talks about the thirteenth.
 
 #InThisTown #Rule13Town #robloxstory #storytime #animation #schoolstory
@@ -44,21 +44,21 @@ Every town has rules. Ours has thirteen. Nobody talks about the thirteenth.
 ## Tags (comma-separated, paste into the Tags field)
 
 ```text
-in this town, rule 13 town, note from home, sick note, school note, fake note from mum, in this town rule, roblox story, animated story, rule story, storytime animation, school story, creepy story, in this town school, rule files
+in this town, rule 13 town, school canteen, canteen tab, unpaid lunch, school lunch debt, in this town rule, roblox story, animated story, rule story, storytime animation, school story, creepy story, in this town school, rule files
 ```
 
-_229 / 500 characters._
+_231 / 500 characters._
 
 ## Rule line (as spoken in the video)
 
-> Whatever reason you write on a note from home comes true. The school believes it, and so does your body. But a note only works with a parent's signature, and it stays true until the hand that signed it writes a new one.
+> In this town, the school canteen doesn't take money. Whatever you can't pay for, it takes off your house at home time.
 
 ## Files
 
-- Script: `D:\animated-videos\projects\rule13itt\episodes\case-03-home-note-true\script.json`
-- Package: `D:\animated-videos\projects\rule13itt\episodes\case-03-home-note-true\package.json`
-- Video: `D:\animated-videos\projects\rule13itt\episodes\case-03-home-note-true\renders\case-03-home-note-true.mp4`
-- Cover: `D:\animated-videos\projects\rule13itt\episodes\case-03-home-note-true\cover.png`
+- Script: `D:\animated-videos\projects\rule13itt\episodes\case-04-canteen-tab\script.json`
+- Package: `D:\animated-videos\projects\rule13itt\episodes\case-04-canteen-tab\package.json`
+- Video: `D:\animated-videos\projects\rule13itt\episodes\case-04-canteen-tab\renders\case-04-canteen-tab.mp4`
+- Cover: _not built_
 
 ## Checks
 

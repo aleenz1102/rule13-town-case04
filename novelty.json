@@ -2,31 +2,30 @@
   "verdict": "CLEAR",
   "date": "2026-12-29",
   "queries_checked": [
-    "\"In This Town\" note from home comes true",
-    "whatever excuse you write on a note from home comes true rule story",
-    "roblox story fake note from mum comes true school",
-    "In This Town note from home comes true"
+    "\"In This Town\" school canteen takes things from your house unpaid",
+    "can't pay at school canteen something goes missing from your house rule story",
+    "roblox story canteen unpaid house thing missing",
+    "In This Town canteen tab taken off your house"
   ],
-  "flag_from_screen": "REVIEW (1 of 30 rows in the first screen; different mechanic) - bare-rule re-run 2026-12-29: NONE / NO_MATCH_FOUND",
-  "strongest_match": "No exact or close match in the recorded checks. YouTube 3 title-style queries (30 rows read): one flagged row, Call it Night Games \"In This Town, You Get One Letter From the Future\" (25,249 views, 2026-11-20) - a letter from the future, not a note from home that comes true. Nearest other row: Indha Oorla \"In this town, Thatha's WhatsApp forwards come true\" (493,652 views, 2026-11-30, Tamil comedy skit) - forwarded WhatsApp messages, different object and mechanism. Bare-rule re-run \"In This Town note from home comes true\" (10 rows read): 0 flagged, NO_MATCH_FOUND.",
-  "web_check": "Google via the OpenCode desktop browser (2026-12-29; see research/novelty-batch-03-web.md). No existing story with the rule. The overview called it 'a prompt' and wrote an unrelated leaving-home postcard story; nearest listed tropes are 'what you write on your hand comes true' and 'unanswered letters come true at midnight' - both different objects (handwriting, letters). Direct or close match: none.",
+  "flag_from_screen": "NONE (0 flagged rows in the first screen; 23 rows read across 3 queries) - bare-rule re-run 2026-12-29: NONE / NO_MATCH_FOUND (10 rows)",
+  "strongest_match": "No exact or close match in the recorded checks. YouTube 3 title-style queries (23 rows read): 0 flagged rows; the rows returned were generic lunch/canteen clips (e.g. 'When MEXICANS bring LUNCH', a 'HOSTEL vs HOME' short, a Dmart vlog) with no rule. Bare-rule re-run 'In This Town canteen tab taken off your house' (10 rows read): 0 flagged, NO_MATCH_FOUND.",
+  "web_check": "Google via the OpenCode desktop browser (2026-12-29; see research/novelty-batch-03-web.md). No title with canteen debt taken off the house; the nearest mentions are cafeteria rules like 'Every Plate Must Be Clean' and unrelated 'house disappeared' shorts. Direct or close match: none.",
   "checked_with": [
-    "YouTube Data API search.list + videos.list via rule13.py novelty (research/novelty-batch-03.json; 3 of 3 queries returned, 0 errors, 1 flagged row)",
+    "YouTube Data API search.list + videos.list via rule13.py novelty (research/novelty-batch-03.json; 3 of 3 queries returned, 0 errors, 0 flagged rows)",
     "YouTube bare-rule re-run (research/novelty-bare-rule-recheck.json; 1 query, 10 rows, 0 flagged, 0 errors, NO_MATCH_FOUND)",
     "Google in the OpenCode desktop browser (research/novelty-batch-03-web.md)"
   ],
   "original_details": [
-    "whatever reason you write on a note from home comes true; the school believes it and so does your body",
-    "a note only works with a parent's signature; it stays true until the hand that signed it writes a new one",
-    "Mum is a night nurse who signs ten blank notes on Sundays and leaves them on the fridge under the magnet",
-    "Danny wrote 'dentist appointment' in October - jaw locked open since the first bell, every Tuesday in the waiting room",
-    "the head teacher's 1987 note pinned to her door - 'Please excuse the whole school. Snow day.' - still works in June",
-    "Callum wrote 'his mum's in hospital' to miss a maths test; at ten past ten an ambulance pulls up at the canteen his mum runs",
-    "Tess writes Wren's bad cough on a pre-signed blank to miss a maths test; at ten thirty-two Wren cannot stop coughing",
-    "Mum has to write the new note herself and post it through the school office's NOTES FROM HOME brass hatch; Wren stops mid-cough, and the note also puts Tess's maths test back on for Monday",
-    "an old yellowed note at the bottom of the stack: 'Please excuse ______ for Rule 13.' The name is scribbled out (Case 03 Rule 13 clue, background only)"
+    "the school canteen doesn't take money; whatever you can't pay for is taken off your house at home time",
+    "the dinner lady writes every debt in chalk on the wall behind the till; paying rubs it off and leaves a white square",
+    "one white square on that wall is older than the school, with 'Rule 13' pencilled in the corner - nobody rubs that one off (Case 04 Rule 13 clue, background only)",
+    "Clara got four chips and paid for none; she got home and four roof tiles were missing",
+    "Marcus Odey owed the canteen for a whole month; his house shrank to one room and his family share one chair",
+    "Bea's little brother Ollie (7) leaves his whole tray every lunchtime since Mum started night shifts",
+    "the out: the canteen only charges for what is left on the plate - Bea has to clear every plate in the dinner hall, including Ollie's untouched tray",
+    "the front door and kitchen window are taken at quarter past three and come back when the plates are cleared"
   ],
-  "notes": "Case 03 (home-note-true, school lane). Evidence: research/candidates-batch-03.json, research/novelty-batch-03.json, research/novelty-bare-rule-recheck.json, research/novelty-batch-03-web.md, NOVELTY-LOG.md. Verdict 2026-12-29 is fresh (0 days) at script lock. Re-run the bare-rule query before publishing if the video is not uploaded by 2027-01-12 (>14 days).",
+  "notes": "Case 04 (canteen-tab, school lane). Evidence: research/candidates-batch-03.json, research/novelty-batch-03.json, research/novelty-bare-rule-recheck.json, research/novelty-batch-03-web.md, NOVELTY-LOG.md. Verdict 2026-12-29 is 1 day old at script lock (2026-12-30). Re-run the bare-rule query before publishing if the video is not uploaded by 2027-01-12 (>14 days).",
   "batch": "batch-03",
   "candidate_file": "research/candidates-batch-03.json",
   "screen_file": "research/novelty-batch-03.json",
