@@ -5,9 +5,10 @@ No samples, no AI audio, no downloads.
 
 Reads data/cues.json (node tools/capture.mjs cues), data/narration.wav if it exists (voice.py or words.py --audio),
 and script.json "music": "bed" (the procedural score, default) · "none" · "audio/your-track.mp3" (your own royalty-free
-track, any format ffmpeg reads). Rule 13 mix v3 (Case 03 onward): the music plays at 100% in the gaps and at 35%
-under each spoken line (line-keyed duck from data/lines.json; see BED_DB / DUCK_* below); the tension bed and the
-sub-only effects carry harmonics so they are audible on phone speakers.
+track, any format ffmpeg reads). Rule 13 mix v4 (Case 03 onward; Case 01/02 locked on v2/v3): music, SFX and voice
+levels are unchanged; while a line is speaking the music ducks to 30% (70% low) and SFX duck to 55% (45% low),
+line-keyed from data/lines.json (see BED_DB / DUCK_GAIN / SFX_DUCK_GAIN below); the tension bed and the sub-only
+effects carry harmonics so they are audible on phone speakers.
 
 Sound rules (STYLE.md): every effect is soft and rounded, nothing above ~5 kHz, no ticks / hats / glitches / beeps.
 Cue types: whoosh slide pop plop gulp boing bubbles sizzle sparkle thud slam tock zip alarm  (+ gain, dur)
@@ -254,45 +255,49 @@ if vf.exists():
     v = load_audio(vf)[:N]; voice = np.zeros((N, 2)); voice[:len(v)] = v
     rms = np.sqrt(np.mean(voice ** 2) + 1e-12); voice *= db(-19) / rms
     mix += voice
+# --- Rule 13 mix v4 (Case 03 onward; Case 01/02 keep their own copies of the old mix) ----------
+# Owner spec (2026-12-31): bed, SFX and voice levels stay as they were; ONLY while a line is speaking the
+# music ducks to 30% of normal (-70%) and the SFX duck to 55% of normal (-45%), keyed from data/lines.json:
+# ramp down over the 30 ms before each line, hold through the line, ramp back up over the 150 ms after it
+# ends (100% is back inside the 0.24 s gaps). The single musicDips event multiplies on top. BED_DB is the
+# 100% bed level in dBFS RMS (the voice is normalised to -19 dBFS RMS). v3 used 35% for the music and did
+# not duck SFX; v1/v2 normalised the bed by peak (v1 -24, v2 -19 dBFS peak). Case 01/02 are locked.
+BED_DB = -25.0
+DUCK_GAIN = 0.30                   # music gain while a line is speaking (30% of normal = 70% low)
+SFX_DUCK_GAIN = 0.55               # SFX gain while a line is speaking (55% of normal = 45% low)
+DUCK_PRE = 0.030                   # ramp down starts 30 ms before each line start
+DUCK_RELEASE = 0.150               # ramp back up finishes 150 ms after each line end
+ln = json.loads((P / 'data/lines.json').read_text())['lines'] if (P / 'data/lines.json').exists() else []
+def _speech_gain(level):           # 1.0 in gaps, 'level' while a line speaks
+    g = np.ones(N)
+    if voice is None or not ln: return g
+    def _ramp(n):                  # raised-cosine 0 -> 1 over n samples
+        return 0.5 - 0.5 * np.cos(np.pi * np.arange(n) / max(n - 1, 1))
+    pre = int(round(DUCK_PRE * SR)); rel = int(round(DUCK_RELEASE * SR)); depth = 1.0 - level
+    for L in ln:
+        a = min(N, max(0, int(round(float(L['start']) * SR)))); b = min(N, max(a, int(round(float(L['end']) * SR))))
+        a0 = max(0, a - pre); b1 = min(N, b + rel)
+        if a > a0: g[a0:a] = np.minimum(g[a0:a], 1.0 - depth * _ramp(a - a0))
+        g[a:b] = np.minimum(g[a:b], 1.0 - depth)
+        if b1 > b: g[b:b1] = np.minimum(g[b:b1], 1.0 - depth * (1.0 - _ramp(b1 - b)))
+    return g
 # music
 mus = script.get('music', 'bed')
 if mus and mus != 'none':
     m = music_town() if mus == 'town' else music_bed() if mus == 'bed' else music_tension() if mus == 'tension' else music_bounce() if mus == 'bounce' else None
     if m is None:
         a = load_audio(P / mus)[:N]; m = np.zeros(N); m[:len(a)] = a.mean(1); m /= np.abs(m).max() + 1e-9
-    # --- Rule 13 mix v3 (Case 03 onward; Case 01/02 keep their own copies of the old mix) ----------
-    # Owner spec: the bed plays at 100% in the gaps; while voice plays it sits at 35% of normal
-    # (ducked -65% = -9.1 dB), keyed from data/lines.json: ramp down over the 30 ms before each line,
-    # hold at 35% through the line, ramp back up over the 150 ms after it ends (100% is back inside the
-    # 0.24 s gaps). The single musicDips event multiplies on top. BED_DB is the 100% bed level in dBFS RMS
-    # (the voice is normalised to -19 dBFS RMS), so 100% sits 6 dB under the voice and 35% sits 15 dB under.
-    # v1/v2 normalised the bed by peak instead (v1 -24, v2 -19 dBFS peak); Case 01/02 are locked.
-    BED_DB = -25.0
-    DUCK_GAIN = 0.35               # bed gain while a line is speaking (35% of normal)
-    DUCK_PRE = 0.030               # ramp down starts 30 ms before each line start
-    DUCK_RELEASE = 0.150           # ramp back up finishes 150 ms after each line end
     m = m / (np.sqrt(np.mean(m ** 2)) + 1e-9)                                  # normalise the bed to RMS 1.0
     m = np.stack([m, m], 1) * db(BED_DB if voice is not None else BED_DB + 4)
-    ln = json.loads((P / 'data/lines.json').read_text())['lines'] if (P / 'data/lines.json').exists() else []
-    if voice is not None and ln:
-        g = np.ones(N)                                                           # music gain: 1.0 = 100% bed (unchanged in gaps)
-        def _ramp(n):                                                            # raised-cosine 0 -> 1 over n samples
-            return 0.5 - 0.5 * np.cos(np.pi * np.arange(n) / max(n - 1, 1))
-        pre = int(round(DUCK_PRE * SR)); rel = int(round(DUCK_RELEASE * SR)); depth = 1.0 - DUCK_GAIN
-        for L in ln:
-            a = min(N, max(0, int(round(float(L['start']) * SR)))); b = min(N, max(a, int(round(float(L['end']) * SR))))
-            a0 = max(0, a - pre); b1 = min(N, b + rel)
-            if a > a0: g[a0:a] = np.minimum(g[a0:a], 1.0 - depth * _ramp(a - a0))
-            g[a:b] = np.minimum(g[a:b], 1.0 - depth)
-            if b1 > b: g[b:b1] = np.minimum(g[b:b1], 1.0 - depth * (1.0 - _ramp(b1 - b)))
-        m *= g[:, None]
+    m *= _speech_gain(DUCK_GAIN)[:, None]
     for dp in script.get('musicDips') or []:                                   # script.json musicDips: dip the bed at a line
         t0 = float(ln[int(dp['line'])]['start']) + float(dp.get('lead', 0.0)); dl = float(dp.get('dur', 2.0)); dd = float(dp.get('depth', 0.5))
         e = np.ones(N); a = int(max(0.0, t0) * SR); b = min(N, a + int(dl * SR))
         if b - a > 8: e[a:b] = 1 - dd * np.hanning(b - a)
         m *= e[:, None]
     mix += m
-# effects
+# effects (collected on their own bus so the speech duck can be applied to SFX only)
+sfx = np.zeros_like(mix)
 for c in cj['cues']:
     fn = FX.get(c['type'])
     if not fn: print('unknown cue type, skipped:', c['type']); continue
@@ -305,7 +310,8 @@ for c in cj['cues']:
         x = x / k + h / (np.abs(h).max() + 1e-9)
     x = x * db(LEVEL[c['type']]) * c.get('gain', 1.0) / (np.abs(x).max() + 1e-9) * 0.9
     i = int(c['t'] * SR); n = min(len(x), N - i)
-    if n > 0 and i >= 0: pan = c.get('pan', 0.0); mix[i:i + n, 0] += x[:n] * (1 - max(0, pan)); mix[i:i + n, 1] += x[:n] * (1 + min(0, pan))
+    if n > 0 and i >= 0: pan = c.get('pan', 0.0); sfx[i:i + n, 0] += x[:n] * (1 - max(0, pan)); sfx[i:i + n, 1] += x[:n] * (1 + min(0, pan))
+mix += sfx * _speech_gain(SFX_DUCK_GAIN)[:, None]
 # master: gentle soft-clip, peak -1 dBFS
 mix = np.tanh(mix * 1.2) / 1.2
 mix *= db(-1) / (np.abs(mix).max() + 1e-9)

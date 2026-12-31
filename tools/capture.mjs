@@ -94,6 +94,12 @@ else {
       for (const s of await P.ev('OP.shots()')) console.log(`${s.id.padEnd(5)} ${s.at.toFixed(2).padStart(6)} → ${s.end.toFixed(2).padStart(6)}  (${(s.end - s.at).toFixed(2)} s)  ${s.note}`);
       console.log('captions:'); for (const c of await P.ev('OP.captions()')) console.log(`  ${c.s.toFixed(2).padStart(6)}–${c.e.toFixed(2).padEnd(6)} ${c.text}`);
       let bad = 0; for (let t = 0; t < dur; t += 0.25) { try { await P.ev(`OP.draw(${t})`); } catch (e) { bad++; console.log(`ERROR at ${t.toFixed(2)}: ${e.message.split('\n')[0]}`); } }
+      const camRep = await P.ev('OP.camReport ? OP.camReport() : null').catch(() => null);
+      if (camRep) {
+        console.log(`camera plans: ${camRep.count} shots, ${camRep.issues} issue(s)`);
+        for (const c of camRep.shots) console.log(`  ${String(c.id || c.i).padEnd(5)} ${c.kind.padEnd(8)} fov ${String(c.fov).padEnd(3)} d ${c.d0.toFixed(2)}>${c.d1.toFixed(2)} travel ${c.travel.toFixed(2)}m arc ${c.arc.toFixed(1)}deg speed ${c.speed.toFixed(2)}m/s subj[${c.subj}]${c.issues.length ? '  ISSUE: ' + c.issues.join('; ') : ''}`);
+        if (camRep.issues) bad += camRep.issues;
+      }
       if (P.logs.length) console.log(P.logs.join('\n'));
       console.log(bad || P.logs.length ? 'CHECK FAILED' : 'CHECK OK');
     } else if (mode === 'cues') {

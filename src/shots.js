@@ -7,9 +7,10 @@ import * as THREE from 'three';
 import { clamp, lerp, seg, eo, eio, eob, ctx, W, H } from './core/lib.js';
 import { L, Le, Wd, T } from './core/timing.js';
 import { camera } from './core/engine.js';
+import { CAM, makeCameraKit, eyeLead } from './core/camera.js';
 import * as TW from './core/town.js';
 import * as WD from './core/world.js';
-import { Blocky, POSE, SKIN, crowd, randomLook } from './core/blocky.js';
+import { Blocky, POSE, SKIN, crowd, randomLook, naturalBlink, setIdleEnv } from './core/blocky.js';
 import { mat, canvasTex } from './core/world.js';
 import * as P from './props13.js';
 
@@ -17,8 +18,10 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, k) => a.clone().lerp(b, k);
 const D2R = Math.PI / 180;
 const talk = (t, on = 1) => (on ? 0.25 + 0.75 * Math.abs(Math.sin(t * 13)) * (0.6 + 0.4 * Math.sin(t * 5.3)) : 0);
-const blink = (t, off = 0) => (((t + off) % 3.2) < 0.12 ? 1 : 0);
-const bio = (t) => blink(t, 0.33);
+// natural per-actor blink: own period 2.6-4.6 s, own phase, occasional double-blink. 'off' only seeds the phase.
+const seedOf = (k) => { const x = String(k); let h = 0; for (let i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) % 9973; return 1 + (h % 89); };
+const blink = (t, off = 0) => naturalBlink(t, seedOf('b' + off));
+const bio = (t, who = 0.33) => naturalBlink(t, typeof who === 'string' ? seedOf(who) : seedOf('s' + who));
 const p01 = (t, at, d) => clamp((t - at) / d);
 const box = (w, h, d, col, x = 0, y = 0, z = 0, parent = null, r = 0.03) => P.blk(w, h, d, col, x, y, z, parent, r);
 
@@ -538,7 +541,8 @@ function mkGate(E2) {
 
 // ==== SHOTS ====
 export function buildShots(E) {
-  const S = [], CUES = [], add = (o) => (S.push(o), o);
+  let curShotId = 'X', curDur = 1;
+  const S = [], CUES = [], add = (o) => { const d0 = o.draw; o.draw = function (lt, d, t, blit) { curShotId = o.id; curDur = d; return d0.call(this, lt, d, t, blit); }; S.push(o); return o; };
   const cue = (t, type, o = {}) => CUES.push({ t: +Math.max(0, t).toFixed(3), type, ...o });
   const cut = (i) => (i === 0 ? 0 : L(i) - 0.02);
   const cam = camera(36);
@@ -555,33 +559,59 @@ export function buildShots(E) {
   // - every people shot travels at least 0.72 m and its authored move is amplified 1.25x, with a small alternating
   //   lateral arc (left/right) so the camera changes ANGLE during the shot, not only distance;
   // - macro inserts (wall board, tray, etc.) carry macro: true and keep their tight authored framing.
-  let camSign = 1;
-  const shoot = (scene, from, to, at, at2, k, look, t = 0) => {
+  // ── camera kit v2 (2026-12-31): one smooth eased path per shot, no camSign / x1.25 / minD snapping ──────────
+  // The authored from/to/at/at2 of each shot is kept; people fovs are rebalanced into 34-42 (tight telephoto
+  // crops widened and the camera moved closer to hold the same subject size), true prop macros stay tight,
+  // and every plan is auto-fitted to the kit contract (speed, arc, minimum travel, camera height, focus distance).
+  const kit = makeCameraKit(E, cam);
+  const _V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const _fixDist = (p, tgt, minD) => {
+    const d = p.distanceTo(tgt);
+    if (d < minD) { const dir = d > 1e-4 ? p.clone().sub(tgt).normalize() : _V3(0, 0, 1); p.copy(tgt).addScaledVector(dir, minD); }
+  };
+  const mkPlan = (from0, to0, at0, at2_0, look, id, dur) => {
     const macro = !!look.macro;
-    const fov = macro ? (look.fov || 36) : Math.max(look.fov || 36, 36);
-    if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
-    const tgt = at2 ? mix(at, at2, k) : at;
-    let A = from, B = to;
-    if (!macro) {
-      const dlt = to.clone().sub(from);
-      const aimMid = at2 ? mix(at, at2, 0.5) : at;
-      const inward = aimMid.clone().sub(from); inward.y = 0;
-      if (inward.lengthSq() < 1e-5) inward.set(0, 0, -1);
-      inward.normalize();
-      let mv;
-      if (dlt.length() < 0.45) mv = dlt.clone().multiplyScalar(0.35).addScaledVector(inward, 0.72);
-      else mv = dlt.clone().multiplyScalar(1.25);
-      const side = new THREE.Vector3(-inward.z, 0, inward.x).multiplyScalar(0.20 * camSign);
-      mv.add(side);
-      B = from.clone().add(mv);
-      camSign = -camSign;
+    let f0 = look.fov ?? 36, f = f0, wide = false;
+    let from = from0.clone(), to = to0.clone(), at = at0.clone(), at2 = (at2_0 || at0).clone();
+    if (macro) { f = clamp(f0, 26, 46); }
+    else {
+      if (f0 > 42) { wide = true; f = clamp(f0, 42, 50); } else f = clamp(f0, 34, 42);
+      if (Math.abs(f0 - f) > 0.01) {                        // same subject size after the fov change
+        const s = Math.tan(f0 * D2R / 2) / Math.tan(f * D2R / 2);
+        from = at.clone().add(from.clone().sub(at).multiplyScalar(s));
+        to = at2.clone().add(to.clone().sub(at2).multiplyScalar(s));
+      }
+      from.y = Math.max(0.3, from.y); to.y = Math.max(0.3, to.y);
     }
-    const pos = mix(A, B, k);
-    const dir = pos.clone().sub(tgt); const dist = dir.length(); const minD = macro ? (look.minD ?? 0.6) : Math.max(1.0, look.minD ?? 1.0);
-    if (dist < minD) pos.copy(tgt).addScaledVector(dir.normalize(), minD);
-    cam.position.copy(pos); cam.lookAt(tgt);
-    const { macro: _macro, ...lookR } = look;
-    E.render(scene, cam, { ...lookR, fov, t, focus: look.focus ?? cam.position.distanceTo(tgt) });
+    const minD = macro ? 0.25 : 1.15;
+    _fixDist(from, at, minD); _fixDist(to, at2, minD);
+    const D = Math.max(0.2, dur || 1), maxT = 2.55 * D;
+    let travel = to.distanceTo(from);
+    if (travel > maxT) to = from.clone().lerp(to, maxT / travel);
+    let dir0 = at.clone().sub(from).normalize(), dir1 = at2.clone().sub(to).normalize();
+    let arc = Math.acos(clamp(dir0.dot(dir1), -1, 1)) / D2R;
+    const maxArc = Math.min(54, 19.5 * D);
+    if (arc > maxArc) {                                      // too much pan/swing: shorten the move and the pan together
+      const q = Math.max(0, maxArc / arc - 0.02);
+      to = from.clone().lerp(to, q); at2 = at.clone().lerp(at2, q);
+    }
+    travel = to.distanceTo(from);
+    dir0 = at.clone().sub(from).normalize(); dir1 = at2.clone().sub(to).normalize();
+    arc = Math.acos(clamp(dir0.dot(dir1), -1, 1)) / D2R;
+    if (travel < 0.26 && arc < 8.2) {                        // too static: add a small dolly in (or out if close)
+      const inward = at.clone().sub(from).normalize();
+      const cand = to.clone().addScaledVector(inward, 0.42);
+      to = cand.distanceTo(at2) >= minD + 0.02 ? cand : to.clone().addScaledVector(inward, -0.42);
+    }
+    _fixDist(to, at2, minD);
+    travel = to.distanceTo(from);
+    if (travel > maxT * 1.01) to = from.clone().lerp(to, maxT / travel);
+    return CAM.free(from, to, at, at2, { kind: 'move', fov: f, macro, wide, minD, ease: 'linear', dur: D, id });
+  };
+  const shoot = (scene, from, to, at, at2, k, look = {}, t = 0) => {
+    const pl = mkPlan(from, to, at, at2, look, curShotId, curDur);
+    const { macro: _m, fov: _f, minD: _md, keyWarm, rimCool, ...lookR } = look;
+    kit.shoot(scene, pl, clamp(k, 0, 1), { ...lookR, keyWarm: keyWarm ?? 0, rimCool: rimCool ?? 0 }, t, curDur);
   };
   const say = (i, t) => (t >= L(i) - 0.06 && t <= Le(i) + 0.06 ? talk(t) : 0);
 
@@ -766,9 +796,10 @@ export function buildShots(E) {
   // S00 — "In this town, the school canteen doesn't take money."
   { const st = cut(0);
     add({ id: 'S00', at: st, note: 'canteen wide: the counter, the till with its NO MONEY sign, the chalk debt wall behind, Okafor at the till; Bea, Clara and Ollie in the queue', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 15); CANT.winMat.color.set('#FFFFFF');
       const k = eo(clamp(lt / d));
-      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'neutral', armL: [28, 6], armR: [60, -6], look: [0.25, 0], blink: bio(t), talk: 0.14 * Math.abs(Math.sin(t * 6.5)) }));
+      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'neutral', armL: [28, 6], armR: [60, -6], look: [0.25, 0], blink: bio(t, 'cOkafor'), talk: 0.14 * Math.abs(Math.sin(t * 6.5)) }));
       pStand(cBea, -2.15, -5.25, 166, STAND({ mood: 'neutral', armL: [26, 60], armR: [26, 60], look: [0, -0.2], blink: bio(t, 0.3) }));
       pStand(cClara, -1.5, -5.4, 176, STAND({ mood: 'neutral', armL: POSE.down, armR: POSE.down, look: [0, -0.2], blink: bio(t, 0.6) }));
       pStand(cOllie, -0.6, -5.5, 180, STAND({ mood: 'neutral', armL: POSE.down, armR: POSE.down, look: [0, -0.4] }));
@@ -782,8 +813,9 @@ export function buildShots(E) {
   // S01 — "Whatever you can't pay for, it takes off your house."
   { const st = cut(1);
     add({ id: 'S01', at: st, note: 'close on the till: the NO MONEY sign, then tilt up to the chalk debt wall behind the counter', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 16); CANT.winMat.color.set('#FFFFFF');
-      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'neutral', armR: [62, -6], armL: [28, 6], look: [0.2, 0], blink: bio(t) }));
+      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'neutral', armR: [62, -6], armL: [28, 6], look: [0.2, 0], blink: bio(t, 'cOkafor') }));
       const k = eio(clamp(lt / d));
       shoot(CANT.scene, V3(1.78, 1.5, -4.15), V3(1.62, 1.64, -3.85), V3(1.25, 1.46, -6.15), V3(1.45, 1.95, -8.4), k, { ...LOOKS.room, fov: 38 }, t);
       blit(); vignette2D(0.16, '10,14,18');
@@ -793,8 +825,9 @@ export function buildShots(E) {
   // S02 — "You find out at home time."
   { const st = cut(2);
     add({ id: 'S02', at: st, note: 'school gate at home time: the bell has gone, children spill through the open gate toward camera; Bea and Ollie come through together', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(GATE_ALL); const k = eo(clamp(lt / d)), kk = eio(clamp(lt / d));
-      pStand(gBea, 0.15, lerp(1.4, 2.6, kk), 2, { legs: 'walk', phase: lt * 6.4, mood: 'happy', armL: POSE.forward, armR: POSE.forward, look: [0, 0], blink: bio(t) });
+      pStand(gBea, 0.15, lerp(1.4, 2.6, kk), 2, { legs: 'walk', phase: lt * 6.4, mood: 'happy', armL: POSE.forward, armR: POSE.forward, look: [0, 0], blink: bio(t, 'gBea') });
       pStand(gOllie, 0.62, lerp(1.1, 2.35, kk), 2, { legs: 'walk', phase: lt * 6.8 + 1, mood: 'neutral', armL: POSE.forward, armR: POSE.forward, look: [0, 0] });
       gKids.forEach((p, i) => { p.group.visible = true; p.at(-1.5 + i * 0.95, 0, lerp(-1.2, 1.5, clamp((lt + i * 0.2) / d))).turn(4 - i * 4); p.set({ legs: 'walk', phase: lt * 6.2 + i, mood: 'happy', blink: bio(t, i * 0.4), armL: POSE.forward, armR: POSE.forward }); });
       shoot(GATE.scene, V3(1.9, 2.2, 8.2), V3(1.1, 1.5, 6.2), V3(0, 1.35, 0.5), V3(0.1, 1.05, 1.8), k, { ...LOOKS.day, fov: 40 }, t);
@@ -805,10 +838,11 @@ export function buildShots(E) {
   // S03 — "The dinner lady writes every debt on the wall behind her."
   { const st = cut(3);
     add({ id: 'S03', at: st, note: 'Okafor behind the counter, back half-turned, chalking a new row on the wall; slow push past the till toward the board', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 20); CANT.winMat.color.set('#FFFFFF');
       const k = eo(clamp(lt / d));
       cOkafor.hold('R', chalkA);
-      pStand(cOkafor, -0.85, -8.2, 146, STAND({ mood: 'determined', armR: [148 + 8 * Math.sin(t * 9), -10 + 8 * Math.sin(t * 5)], armL: POSE.down, head: [0, -10, 0], look: [0, 0.2], blink: bio(t) }));
+      pStand(cOkafor, -0.85, -8.2, 146, STAND({ mood: 'determined', armR: [148 + 8 * Math.sin(t * 9), -10 + 8 * Math.sin(t * 5)], armL: POSE.down, head: [0, -10, 0], look: [0, 0.2], blink: bio(t, 'cOkafor') }));
       shoot(CANT.scene, V3(0.75, 1.56, -4.05), V3(0.15, 1.5, -4.6), V3(-0.25, 1.9, -8.5), V3(-0.35, 2.0, -8.55), k, { ...LOOKS.room, fov: 32 }, t);
       blit(); vignette2D(0.18, '10,14,18');
     } });
@@ -817,6 +851,7 @@ export function buildShots(E) {
   // S04 — "When you pay, she rubs it off. All that's left is a white square."
   { const st = cut(4), trub = Wd('pay', 4) + 0.25, tws = Wd('white', 5);
     add({ id: 'S04', at: st, note: 'wall close-up: DANNY P. / 2 PUDDINGS is wiped away as the line says "rubs it off", leaving a clean white square; push in on the square', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       resetWall(0, false); wlCloth.visible = false;
       const k = eo(clamp(lt / d)), k2 = eio(clamp((t - tws + 0.25) / 0.9));
       const wiped = t >= trub;
@@ -832,6 +867,7 @@ export function buildShots(E) {
   // S05 — "One white square on that wall is older than the school. Someone's pencilled Rule 13 in the corner."
   { const st = cut(6), tpen = L(7) - 0.06;
     add({ id: 'S05', at: st, note: 'wall close-up drifting down to the old yellowed white square in the lower corner; push in as the pencilled Rule 13 comes up, camera creeping to its corner', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       resetWall(0); wlCloth.visible = false;
       const k = eo(clamp(lt / d)), k2 = eio(clamp((t - tpen) / 1.3));
       shoot(WL, V3(1.78, 1.78, 4.7), V3(1.34, 1.1, 3.32), V3(1.32, 1.18, 0), mix(V3(1.32, 1.18, 0), V3(1.35, 0.86, 0), k2), k * 0.5 + k2 * 0.5, { ...LOOKS.wall, fov: 32 }, t);
@@ -843,6 +879,7 @@ export function buildShots(E) {
   // S06 — "Nobody rubs that one off."
   { const st = cut(8);
     add({ id: 'S06', at: st, note: 'the old Rule 13 square: a wiping cloth drifts in from the right, hovers at the corner, then withdraws without touching it', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       resetWall(0); wlCloth.visible = true;
       const k = eo(clamp(lt / d));
       const kin = eio(clamp(lt / 0.45)), kout = eio(clamp((lt - 0.62) / 0.5));
@@ -855,6 +892,7 @@ export function buildShots(E) {
   // S07 — "That's the rule."
   { const st = cut(9);
     add({ id: 'S07', at: st, note: 'the wall in one slow pull-back: the old square with Rule 13 in the corner, OLLIE\'s five chalk rows above it, the whole board of debts', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       resetWall(0); wlCloth.visible = false;
       const k = eio(clamp(lt / d));
       shoot(WL, V3(1.5, 1.12, 3.9), V3(1.3, 1.45, 5.4), V3(1.25, 0.9, 0), V3(1.15, 1.65, 0), k, { ...LOOKS.wall, fov: 34 }, t);
@@ -869,12 +907,13 @@ export function buildShots(E) {
   // S08 — "Clara in my class never has money for chips."
   { const st = cut(10);
     add({ id: 'S08', at: st, note: 'table 1: Clara sits with an empty plate and turns out her pockets, worried; Bea beside her; two kids eating behind them', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 35); CANT.winMat.color.set('#FFFFFF');
       const k = eo(clamp(lt / d)), kp = eio(clamp(lt / 1.0));
       cEmptyTray.visible = true;
-      pSit(cClara, -2.82, -0.04, -4.02, 0, SIT({ mood: 'sad', armL: [34 + 26 * kp, -8 - 26 * kp], armR: [34 + 26 * kp, 8 + 26 * kp], look: [0, 0.4], blink: bio(t), head: [0, 8, -4 + 6 * Math.sin(lt * 3)] }));
+      pSit(cClara, -2.82, -0.04, -4.02, 0, SIT({ mood: 'sad', armL: [34 + 26 * kp, -8 - 26 * kp], armR: [34 + 26 * kp, 8 + 26 * kp], look: [0, 0.4], blink: bio(t, 'cClara'), head: [0, 8, -4 + 6 * Math.sin(lt * 3)] }));
       pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'worried', armL: [50, -6], armR: [50, 8], look: [-0.4, 0.1], blink: bio(t, 0.4) }));
-      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [58, -4], armR: [70, 10], look: [0, 0.2], blink: bio(t) })); pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [64, 8], look: [0, 0.2] }));
+      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [58, -4], armR: [70, 10], look: [0, 0.2], blink: bio(t, 'cK1') })); pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [64, 8], look: [0, 0.2] }));
       cK1Tray.visible = true; cK2Tray.visible = true;
       shoot(CANT.scene, V3(-1.0, 1.44, -0.55), V3(-1.72, 1.2, -1.6), V3(-2.68, 0.98, -3.95), V3(-2.74, 0.96, -3.96), k, { ...LOOKS.room, fov: 34 }, t);
       blit(); vignette2D(0.16, '10,14,18');
@@ -884,10 +923,11 @@ export function buildShots(E) {
   // S09 — "Last Monday she got four chips and paid for none."
   { const st = cut(11), tf = Wd('four', 11), tn = Wd('none', 11);
     add({ id: 'S09', at: st, note: 'close-up: Clara\'s tray with exactly four chips in front of her; as "paid for none" lands, tilt up to her worried face', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 36); CANT.winMat.color.set('#FFFFFF');
       cClaraTray.visible = true;
       const k = eo(clamp(lt / d)), kt = eio(clamp((t - tn + 0.15) / 0.6));
-      pSit(cClara, -2.82, -0.04, -4.02, 0, SIT({ mood: 'worried', armL: [64, -10], armR: [64, 10], look: [0, 0.3], blink: bio(t) }));
+      pSit(cClara, -2.82, -0.04, -4.02, 0, SIT({ mood: 'worried', armL: [64, -10], armR: [64, 10], look: [0, 0.3], blink: bio(t, 'cClara') }));
       shoot(CANT.scene, V3(-1.9, 1.32, -2.25), V3(-2.42, 1.16, -2.92), V3(-2.66, 0.9, -3.5), mix(V3(-2.66, 0.9, -3.5), V3(-2.7, 1.02, -3.98), kt), k * 0.55 + kt * 0.45, { ...LOOKS.room, fov: 36 }, t);
       blit();
       if (t > tf - 0.1 && t < tf + 0.7) sparkles2D(t, { x: 0.47, y: 0.52, n: 7, spread: 0.09, dy: 0.07, a: 0.6 * clamp((t - tf + 0.1) / 0.2), seed: 5, col: '255,214,120' });
@@ -897,6 +937,7 @@ export function buildShots(E) {
   // S10 — "She got home and there were four tiles missing from her roof."
   { const st = cut(12), tm = Wd('missing', 12);
     add({ id: 'S10', at: st, note: 'Clara\'s roof against the sky: four tiles are gone, dark holes in the tiles; light rain starts; slow push in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       const k = eo(clamp(lt / d));
       shoot(RF.scene, V3(0.7, 3.3, 6.6), V3(0.25, 4.25, 4.9), V3(0, 4.25, -1.5), V3(0, 4.7, -2.1), k, { ...LOOKS.day, fov: 38 }, t);
       blit(); softSun(0.2, 0.78, 0.08); puffs2D(t, { x: 0.2, y: 0.25, n: 5, a: 0.4, spread: 0.16, rise: 0.05, col: '255,255,255', seed: 3 });
@@ -907,8 +948,9 @@ export function buildShots(E) {
   // S11 — "Her dad couldn't work out where the rain was getting in."
   { const st = cut(13);
     add({ id: 'S11', at: st, note: 'Clara\'s hallway: rain drips through the ceiling into a bucket; her dad scratches his head staring up at the ceiling, Clara holding the bucket, baffled', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       const k = eo(clamp(lt / d));
-      pStand(clDad, -0.62, -2.55, 8, STAND({ mood: 'worried', armR: [140, -24], armL: POSE.hips, head: [-6, -24, 4], look: [0, -0.8], blink: bio(t) }));
+      pStand(clDad, -0.62, -2.55, 8, STAND({ mood: 'worried', armR: [140, -24], armL: POSE.hips, head: [-6, -24, 4], look: [0, -0.8], blink: bio(t, 'clDad') }));
       pStand(clClara, 0.86, -2.1, -10, STAND({ mood: 'worried', armL: [40, -6], armR: [86 + 5 * Math.sin(t * 8), 10], head: [4, 6, -6], look: [0, 0.4], blink: bio(t, 0.5) }));
       shoot(CLH.sc, V3(2.3, 1.55, 2.9), V3(1.6, 1.36, 1.5), V3(-0.15, 1.3, -2.45), V3(0.05, 1.26, -2.45), k, { ...LOOKS.room, fov: 40 }, t);
       blit();
@@ -922,6 +964,7 @@ export function buildShots(E) {
   // S12 — "Marcus Odey owed the canteen for a whole month."
   { const st = cut(14);
     add({ id: 'S12', at: st, note: 'wall close-up: MARCUS ODEY / 30 DAYS on the top row of the chalk debt wall; slow push in on the row', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       resetWall(0); wlCloth.visible = false;
       const k = eo(clamp(lt / d));
       shoot(WL, V3(-1.88, 3.3, 8.7), V3(-1.85, 3.15, 7.95), V3(-1.85, 3.08, 0), V3(-1.85, 3.08, 0), k, { ...LOOKS.wall, fov: 32 }, t);
@@ -932,6 +975,7 @@ export function buildShots(E) {
   // S13 — "His house shrank to one room."
   { const st = cut(15), tsh = Wd('shrank', 15);
     add({ id: 'S13', at: st, note: 'a little house on its lawn squeezes inward with a wobble and a puff of dust until it is one tiny room', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       const k = eo(clamp(lt / d)), ks = eio(clamp((t - tsh + 0.18) / 1.1));
       SHRINK.house.scale.set(lerp(1, 0.42, ks), lerp(1, 0.62, ks), lerp(1, 0.62, ks));
       SHRINK.house.position.y = 0.04 * Math.sin(ks * 22) * (1 - ks);
@@ -943,8 +987,9 @@ export function buildShots(E) {
   // S14 — "His family share one chair."
   { const st = cut(16);
     add({ id: 'S14', at: st, note: 'Marcus\'s one room: the whole family of five crowded around a single wooden chair; his little sister sits in it, the rest stand', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       const k = eo(clamp(lt / d));
-      pSit(mSis, 0.15, 0.14, -1.72, 0, SIT({ mood: 'neutral', armL: [48, -6], armR: [48, 8], look: [0, 0], blink: bio(t) }));
+      pSit(mSis, 0.15, 0.14, -1.72, 0, SIT({ mood: 'neutral', armL: [48, -6], armR: [48, 8], look: [0, 0], blink: bio(t, 'mSis') }));
       pStand(mMum, -0.2, -2.85, 5, STAND({ mood: 'sad', armL: POSE.down, armR: [28, 6], look: [0.1, 0.2], blink: bio(t, 0.3) }));
       pStand(mDad, 0.62, -2.9, -5, STAND({ mood: 'sad', armL: POSE.down, armR: POSE.down, look: [-0.1, 0.2], blink: bio(t, 0.6) }));
       pStand(mMarcus, -0.62, -2.0, 16, STAND({ mood: 'sad', armL: POSE.down, armR: POSE.down, look: [0.3, 0.1], blink: bio(t, 0.2) }));
@@ -957,11 +1002,12 @@ export function buildShots(E) {
   // S15 — "His little sister carries her toothbrush in her coat."
   { const st = cut(17), tt = Wd('toothbrush', 17);
     add({ id: 'S15', at: st, note: 'close on Marcus\'s little sister in the chair: she pulls a blue toothbrush out of her coat pocket and holds it up with a proud grin', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       const k = eo(clamp(lt / d)), kt = eio(clamp((t - tt + 0.12) / 0.45));
       mPocket.visible = true; mTooth.visible = t >= tt - 0.12;
       mTooth.position.set(0.32 - 0.04 * kt, 0.68 + 0.1 * kt, -1.56 + 0.12 * kt); mTooth.rotation.z = -0.25 - 0.25 * kt;
-      pSit(mSis, 0.15, 0.14, -1.72, 0, SIT({ mood: kt > 0.5 ? 'grin' : 'happy', armL: [48, -6], armR: [48 + 46 * kt, 8 - 10 * kt], look: [0, -0.1], blink: bio(t) }));
-      mMum.at(-0.2, 0, -2.85).turn(5).set(STAND({ mood: 'sad', blink: bio(t) })); mDad.at(0.62, 0, -2.9).turn(-5).set(STAND({ mood: 'sad', blink: bio(t) })); mMarcus.at(-0.62, 0, -2.0).turn(16).set(STAND({ mood: 'sad', blink: bio(t) })); mBro.at(0.9, 0, -2.08).turn(-16).set(STAND({ mood: 'sad', blink: bio(t) }));
+      pSit(mSis, 0.15, 0.14, -1.72, 0, SIT({ mood: kt > 0.5 ? 'grin' : 'happy', armL: [48, -6], armR: [48 + 46 * kt, 8 - 10 * kt], look: [0, -0.1], blink: bio(t, 'mSis') }));
+      mMum.at(-0.2, 0, -2.85).turn(5).set(STAND({ mood: 'sad', blink: bio(t, 'mMum') })); mDad.at(0.62, 0, -2.9).turn(-5).set(STAND({ mood: 'sad', blink: bio(t, 'mDad') })); mMarcus.at(-0.62, 0, -2.0).turn(16).set(STAND({ mood: 'sad', blink: bio(t, 'mMarcus') })); mBro.at(0.9, 0, -2.08).turn(-16).set(STAND({ mood: 'sad', blink: bio(t, 'mBro') }));
       shoot(MARC.sc, V3(0.62, 1.06, 0.78), V3(0.44, 0.95, 0.12), V3(0.32, 0.8, -1.72), V3(0.33, 0.82, -1.72), k, { ...LOOKS.room, fov: 34 }, t);
       blit();
       if (t > tt + 0.15) sparkles2D(t, { x: 0.6, y: 0.48, n: 8, spread: 0.06, dy: 0.06, a: 0.55 * clamp((t - tt - 0.15) / 0.3), seed: 6, col: '190,230,255' });
@@ -976,8 +1022,9 @@ export function buildShots(E) {
   // S16 — "But me?"
   { const st = cut(18), tm = Wd('me', 18);
     add({ id: 'S16', at: st, note: 'the school gate: Bea stops, turns square to camera with one eyebrow up, half a smile - "But me?"; snap push-in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(GATE_ALL); const k = eo(clamp(lt / d));
-      pStand(gBea, 0.3, 2.2, 0, STAND({ mood: t > tm ? 'smug' : 'neutral', armL: [30, -8], armR: [30, 8], head: [0, 0, t > tm ? 5 : 0], look: [0, 0], blink: bio(t), talk: t > tm - 0.05 ? talk(t) : 0 }));
+      pStand(gBea, 0.3, 2.2, 0, STAND({ mood: t > tm ? 'smug' : 'neutral', armL: [30, -8], armR: [30, 8], head: [0, 0, t > tm ? 5 : 0], look: [0, 0], blink: bio(t, 'gBea'), talk: t > tm - 0.05 ? talk(t) : 0 }));
       shoot(GATE.scene, V3(0.55, 1.3, 5.9), V3(0.36, 1.17, 4.55), V3(0.3, 1.1, 2.2), V3(0.3, 1.1, 2.2), k, { ...LOOKS.day, fov: 32 }, t);
       blit(); softSun(0.22, 0.84, 0.1);
     } });
@@ -986,9 +1033,10 @@ export function buildShots(E) {
   // S17 — "I'm Bea. I'm eleven. Year Seven."
   { const st = cut(19);
     add({ id: 'S17', at: st, note: 'Bea front and centre at the gate: she waves hello, then hooks her thumbs into her backpack straps; TOWN SCHOOL behind her', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(GATE_ALL); const k = eo(clamp(lt / d)), tw = Wd('eleven', 19);
       const wave = eio(clamp((lt - 0.1) / 0.3)) * (1 - eio(clamp((t - tw + 0.05) / 0.3)));
-      pStand(gBea, 0.3, 2.2, 0, STAND({ mood: 'happy', armR: [lerp(30, 150 + 12 * Math.sin(t * 9), wave), lerp(8, 18, wave)], armL: [30, -8], head: [0, 0, 3], look: [0, 0], blink: bio(t), talk: say(19, t) }));
+      pStand(gBea, 0.3, 2.2, 0, STAND({ mood: 'happy', armR: [lerp(30, 150 + 12 * Math.sin(t * 9), wave), lerp(8, 18, wave)], armL: [30, -8], head: [0, 0, 3], look: [0, 0], blink: bio(t, 'gBea'), talk: say(19, t) }));
       shoot(GATE.scene, V3(0.95, 1.36, 6.3), V3(0.5, 1.2, 5.2), V3(0.3, 1.05, 2.2), V3(0.3, 1.08, 2.2), k, { ...LOOKS.day, fov: 34 }, t);
       blit(); softSun(0.24, 0.84, 0.1);
     } });
@@ -997,8 +1045,9 @@ export function buildShots(E) {
   // S18 — "I've got a little brother. Ollie. He's seven."
   { const st = cut(20), to = Wd('Ollie', 20);
     add({ id: 'S18', at: st, note: 'two-shot at the gate: Bea points a thumb at Ollie, who waves shyly with his too-long sleeve; the school behind them', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(GATE_ALL); const k = eo(clamp(lt / d));
-      pStand(gBea, 0.06, 2.3, 4, STAND({ mood: 'happy', armL: [30, -8], armR: [30, 34], look: [0.3, 0.05], blink: bio(t), talk: say(20, t) }));
+      pStand(gBea, 0.06, 2.3, 4, STAND({ mood: 'happy', armL: [30, -8], armR: [30, 34], look: [0.3, 0.05], blink: bio(t, 'gBea'), talk: say(20, t) }));
       pStand(gOllie, 0.84, 2.6, -4, STAND({ mood: t > to ? 'happy' : 'neutral', armL: POSE.down, armR: [t > to ? 128 + 12 * Math.sin(t * 8) : POSE.down[0], t > to ? 16 : 6], look: [0.25, 0.05], blink: bio(t, 0.4) }));
       shoot(GATE.scene, V3(0.95, 1.28, 5.9), V3(0.55, 1.16, 5.0), V3(0.48, 0.95, 2.4), V3(0.48, 0.95, 2.4), k, { ...LOOKS.day, fov: 36 }, t);
       blit(); softSun(0.22, 0.84, 0.1);
@@ -1009,6 +1058,7 @@ export function buildShots(E) {
   // S19 — "Mum works nights at the hospital."
   { const st = cut(21);
     add({ id: 'S19', at: st, note: 'night: TOWN HOSPITAL with its lit windows and 7:00 on the clock; Mum in her dark coat walks out of the glowing doors, tired', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       const k = eo(clamp(lt / d));
       pStand(hMum, 0.1, lerp(-1.1, -0.2, k), 0, { legs: 'walk', phase: lt * 5.2, mood: 'sleepy', armL: POSE.down, armR: [12, 8], look: [0, 0], blink: 0, lean: 3 });
       shoot(HOSP.scene, V3(1.35, 1.5, 6.8), V3(0.9, 1.32, 5.5), V3(0.2, 1.45, -1.0), V3(0.12, 1.32, -0.6), k, { ...LOOKS.night, fov: 46 }, t);
@@ -1019,9 +1069,10 @@ export function buildShots(E) {
   // S20 — "She leaves before we wake up."
   { const st = cut(22), tl = Wd('leaves', 22);
     add({ id: 'S20', at: st, note: 'pre-dawn kitchen: two bowls set out on the table; the camera pans left to Mum at the side door in her coat, looking back over her shoulder before she goes', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.35 });
       KIT.clock.userData.set(5, 40); KIT.skyMat.color.set('#16203C'); KIT.lamp.intensity = 9;
       const k = eo(clamp(lt / d)), kp = eio(clamp((t - tl + 0.2) / 0.75));
-      pStand(kMum, -2.92, -2.6, -90, STAND({ mood: t > tl ? 'sad' : 'sleepy', armR: [78, 0], armL: POSE.down, head: [48, 0, 0], look: [0.4, 0], blink: bio(t), bob: 0.02 }));
+      pStand(kMum, -2.92, -2.6, -90, STAND({ mood: t > tl ? 'sad' : 'sleepy', armR: [78, 0], armL: POSE.down, head: [48, 0, 0], look: [0.4, 0], blink: bio(t, 'kMum'), bob: 0.02 }));
       shoot(KIT.sc, V3(1.85, 1.32, 1.0), V3(1.05, 1.2, 0.15), V3(-0.5, 0.95, -3.7), mix(V3(-0.5, 0.95, -3.7), V3(-2.78, 1.12, -2.62), kp), k * 0.35 + kp * 0.65, { ...LOOKS.room, fov: 40 }, t);
       blit(); vignette2D(0.32, '6,8,16');
     } });
@@ -1030,8 +1081,9 @@ export function buildShots(E) {
   // S21 — "So I get Ollie to school. And I get him fed."
   { const st = cut(23);
     add({ id: 'S21', at: st, note: 'morning at the school gate: Bea walks Ollie in with their hands linked and backpacks on, both leaning into the walk', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.2 });
       hide(GATE_ALL); const k = eo(clamp(lt / d)), z = lerp(4.4, 3.15, k);
-      pStand(gBea, -0.27, z, 3, { legs: 'walk', phase: lt * 6.2, mood: 'determined', armL: [22, -30], armR: [34, 8], look: [0.2, 0], blink: bio(t), bob: 0 });
+      pStand(gBea, -0.27, z, 3, { legs: 'walk', phase: lt * 6.2, mood: 'determined', armL: [22, -30], armR: [34, 8], look: [0.2, 0], blink: bio(t, 'gBea'), bob: 0 });
       pStand(gOllie, 0.26, z + 0.08, 3, { legs: 'walk', phase: lt * 6.2 + 1.1, mood: 'neutral', armR: [22, 30], armL: [34, -8], look: [0, 0], blink: bio(t, 0.4), armL2: 0 });
       shoot(GATE.scene, V3(0.7, 1.5, 7.3), V3(0.3, 1.24, 5.8), V3(0, 1.0, 3.4), V3(0, 1.0, 3.2), k, { ...LOOKS.day, fov: 38 }, t);
       blit(); softSun(0.24, 0.84, 0.1);
@@ -1042,11 +1094,12 @@ export function buildShots(E) {
   // S22 — "Since half term, Ollie cries at lunchtime."
   { const st = cut(24);
     add({ id: 'S22', at: st, note: 'table 1 at lunchtime: Ollie sits in front of a full tray of fish pie and peas, crying; Bea pats his back; two kids eat noisily at the next table', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 30); CANT.winMat.color.set('#FFFFFF');
       cOllieTray.visible = true;
       pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'cry', tears: 1, tearPh: (t * 1.4) % 1, armL: [50, -8], armR: [50, 8], look: [0, 0.35], head: [0, 6, 0], blink: 0 }));
-      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'worried', armL: [50, -6], armR: [62 + 8 * Math.sin(t * 6), -16], look: [-0.55, 0.1], blink: bio(t) }));
-      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [60 + 22 * Math.abs(Math.sin(t * 5)), 8], look: [0, 0.2], blink: bio(t) }));
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'worried', armL: [50, -6], armR: [62 + 8 * Math.sin(t * 6), -16], look: [-0.55, 0.1], blink: bio(t, 'cBea') }));
+      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [60 + 22 * Math.abs(Math.sin(t * 5)), 8], look: [0, 0.2], blink: bio(t, 'cK1') }));
       pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [58 + 18 * Math.abs(Math.sin(t * 5 + 1)), 8], look: [0, 0.2] }));
       cK1Tray.visible = true; cK2Tray.visible = true;
       shoot(CANT.scene, V3(-1.05, 1.4, -0.55), V3(-1.6, 1.2, -1.5), V3(-2.42, 0.94, -3.98), V3(-2.52, 0.94, -4.0), eo(clamp(lt / d)), { ...LOOKS.room, fov: 36 }, t);
@@ -1057,11 +1110,12 @@ export function buildShots(E) {
   // S23 — "Every lunchtime. Every single day."
   { const st = cut(25);
     add({ id: 'S23', at: st, note: 'same table: Ollie still crying, Bea pulls him close with an arm round his shoulders; a MON-FRI strip spins through the week at the top of frame', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 31); CANT.winMat.color.set('#FFFFFF');
       cOllieTray.visible = true;
       pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'cry', tears: 1, tearPh: (t * 1.5) % 1, armL: [56, 6], armR: [56, -6], look: [0, 0.4], head: [0, 8, 0], blink: 0 }));
-      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'sad', armL: [50, -6], armR: [74, -30], look: [-0.6, 0.15], blink: bio(t), lean: 6 }));
-      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [60 + 22 * Math.abs(Math.sin(t * 5)), 8], look: [0, 0.2], blink: bio(t) }));
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'sad', armL: [50, -6], armR: [74, -30], look: [-0.6, 0.15], blink: bio(t, 'cBea'), lean: 6 }));
+      pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [60 + 22 * Math.abs(Math.sin(t * 5)), 8], look: [0, 0.2], blink: bio(t, 'cK1') }));
       pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [56, -6], armR: [58 + 18 * Math.abs(Math.sin(t * 5 + 1)), 8], look: [0, 0.2] }));
       cK1Tray.visible = true; cK2Tray.visible = true;
       shoot(CANT.scene, V3(-0.85, 1.42, -0.3), V3(-1.3, 1.22, -1.15), V3(-2.45, 0.95, -3.98), V3(-2.52, 0.94, -4.0), eo(clamp(lt / d)), { ...LOOKS.room, fov: 36 }, t);
@@ -1072,6 +1126,7 @@ export function buildShots(E) {
   // S24 — "He doesn't like the noise. Or the fish pie."
   { const st = cut(26), tf = Wd('fish', 26);
     add({ id: 'S24', at: st, note: 'close on Ollie\'s tray: grey fish pie and bright peas, steam curling up; as "Or the fish pie" lands the camera tilts up to his crying face', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 32); CANT.winMat.color.set('#FFFFFF');
       cOllieTray.visible = true;
       const k = eo(clamp(lt / d)), kt = eio(clamp((t - tf + 0.2) / 0.65));
@@ -1084,12 +1139,13 @@ export function buildShots(E) {
   // S25 — "He leaves his whole tray. Fish pie. Peas. The lot."
   { const st = cut(27);
     add({ id: 'S25', at: st, note: 'Ollie slides off his chair and walks out of frame left, leaving his whole tray untouched on table 1; Bea watches him go', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 33); CANT.winMat.color.set('#FFFFFF');
       cOllieTray.visible = true;
       const k = eio(clamp((lt - 0.3) / 1.35)), kw = eo(clamp(lt / d));
       if (k <= 0.001) pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'cry', tears: 1, tearPh: (t * 1.4) % 1, armL: [50, -8], armR: [50, 8], look: [0, 0.4], blink: 0 }));
       else pStand(cOllie, lerp(-2.82, -4.45, k), lerp(-4.02, -3.25, k), lerp(0, -72, k), { legs: 'walk', phase: lt * 6.6, mood: 'sad', tears: 1, tearPh: (t * 1.4) % 1, armL: POSE.down, armR: POSE.down, look: [0, 0], blink: 0 });
-      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'worried', armL: [50, -6], armR: [60, -14], look: [-0.6, 0.1], head: [-14, 4, 0], blink: bio(t) }));
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'worried', armL: [50, -6], armR: [60, -14], look: [-0.6, 0.1], head: [-14, 4, 0], blink: bio(t, 'cBea') }));
       pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', look: [0, 0.2] })); pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', look: [0, 0.2] }));
       cK1Tray.visible = true; cK2Tray.visible = true;
       shoot(CANT.scene, V3(-1.05, 1.36, -0.85), V3(-1.45, 1.12, -1.95), V3(-2.45, 0.9, -3.6), V3(-2.62, 0.86, -3.52), kw, { ...LOOKS.room, fov: 36 }, t);
@@ -1100,6 +1156,7 @@ export function buildShots(E) {
   // S26 — "It goes in the bin."
   { const st = cut(28), tb = Wd('bin', 28);
     add({ id: 'S26', at: st, note: 'a full tray tips over the rim of the grey bin and the whole lunch slides in with a clang', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 34); CANT.winMat.color.set('#FFFFFF');
       const k = eo(clamp(lt / d)), kt = eio(clamp((lt - 0.06) / 0.62));
       cBinTray.visible = true;
@@ -1118,9 +1175,10 @@ export function buildShots(E) {
   // S27 — "Friday, the dinner lady calls me to the till."
   { const st = cut(29), tc = Wd('calls', 29);
     add({ id: 'S27', at: st, note: 'the canteen after lunch: Okafor at the till waves Bea over with two fingers; Bea walks up the aisle toward the counter, back to camera', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 50); CANT.winMat.color.set('#FFFFFF');
       const k = eo(clamp(lt / d)), kw = eio(clamp(lt / 1.4));
-      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'neutral', armR: [tc - 0.2 < t ? 120 + 12 * Math.sin(t * 10) : 60, -10], armL: [28, 6], look: [-0.3, 0], blink: bio(t), talk: 0 }));
+      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'neutral', armR: [tc - 0.2 < t ? 120 + 12 * Math.sin(t * 10) : 60, -10], armL: [28, 6], look: [-0.3, 0], blink: bio(t, 'cOkafor'), talk: 0 }));
       pStand(cBea, lerp(-1.05, -0.5, kw), lerp(-3.5, -4.95, kw), 180, { legs: 'walk', phase: lt * 6.2, mood: 'worried', armL: POSE.down, armR: POSE.down, look: [0, 0] });
       shoot(CANT.scene, V3(2.35, 1.6, -1.6), V3(1.45, 1.34, -2.8), V3(0.15, 1.35, -6.35), V3(0.1, 1.38, -6.5), k, { ...LOOKS.room, fov: 36 }, t);
       blit(); vignette2D(0.16, '10,14,18');
@@ -1130,10 +1188,11 @@ export function buildShots(E) {
   // S28 — "She's got a stub of chalk in her hand. She points it at the wall."
   { const st = cut(30), tch = Wd('chalk', 30), tp = Wd('points', 30);
     add({ id: 'S28', at: st, note: 'Okafor behind the till lifts a stub of chalk, then points it up at the debt wall; the camera follows her chalk to the board', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 51); CANT.winMat.color.set('#FFFFFF');
       const k = eo(clamp(lt / d)), kp = eio(clamp((t - tp + 0.12) / 0.8)), kc = eio(clamp((t - tch + 0.15) / 0.5));
       cOkafor.hold('R', chalkA);
-      pStand(cOkafor, 0.55, -7.15, lerp(4, 34, kp), STAND({ mood: 'neutral', armR: [lerp(40, 118, kc) + 32 * kp, lerp(-2, -8, kc) + 8 * kp], armL: [28, 6], head: [-8 * kp, 0, 0], look: [0.2, 0], blink: bio(t) }));
+      pStand(cOkafor, 0.55, -7.15, lerp(4, 34, kp), STAND({ mood: 'neutral', armR: [lerp(40, 118, kc) + 32 * kp, lerp(-2, -8, kc) + 8 * kp], armL: [28, 6], head: [-8 * kp, 0, 0], look: [0.2, 0], blink: bio(t, 'cOkafor') }));
       shoot(CANT.scene, V3(1.05, 1.5, -5.0), V3(-0.25, 1.56, -4.25), V3(0.55, 1.46, -6.95), mix(V3(0.55, 1.46, -6.95), V3(0.85, 1.95, -8.45), kp), k * 0.35 + kp * 0.65, { ...LOOKS.room, fov: 32 }, t);
       blit(); vignette2D(0.16, '10,14,18');
     } });
@@ -1142,6 +1201,7 @@ export function buildShots(E) {
   // S29 — "Five rows. All under one name. OLLIE."
   { const st = cut(31), tf = Wd('Five', 31), to = Wd('OLLIE', 31);
     add({ id: 'S29', at: st, note: 'wall close-up: the name OLLIE over five chalk rows - MON TUE WED THU FRI, one lunch each - each row flashing as she counts them, then push on the name', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       resetWall(0); wlCloth.visible = false;
       for (let i = 0; i < 5; i++) { const lit = clamp(1 - Math.abs((t - (tf + 0.12 + i * 0.2)) / 0.16)); wlWall.rowsChalk[2 * i].material.emissiveIntensity = 0.34 + 1.1 * lit; wlWall.rowsChalk[2 * i + 1].material.emissiveIntensity = 0.34 + 1.1 * lit; }
       const k = eo(clamp(lt / d)), ku = eio(clamp((t - to + 0.2) / 0.55));
@@ -1153,6 +1213,7 @@ export function buildShots(E) {
   // S30 — "That's a week of lunches, love," she says.
   { const st = cut(32);
     add({ id: 'S30', at: st, note: 'close-up on Okafor behind the counter: chalk in hand at her side, head tilted toward Bea, kind but firm; slow push-in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 52); CANT.winMat.color.set('#FFFFFF');
       cOkafor.hold('R', chalkA);
       pStand(cOkafor, 0.5, -7.15, 0, STAND({ mood: 'neutral', armR: [42, 2], armL: [26, 6], head: [-15, 2, -3], look: [-0.4, 0.02], blink: bio(t, 0.2), talk: say(32, t) }));
@@ -1164,6 +1225,7 @@ export function buildShots(E) {
   // S31 — "I haven't got any money," I say.
   { const st = cut(33);
     add({ id: 'S31', at: st, note: 'reverse close-up on Bea in front of the counter, hands tight on her backpack straps, eyes wide and worried', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 53); CANT.winMat.color.set('#FFFFFF');
       pStand(cBea, -0.52, -5.28, 157, STAND({ mood: 'worried', armL: [30, -10], armR: [30, 10], look: [0.2, 0.08], head: [0, 3, 0], blink: bio(t, 0.5), talk: say(33, t) }));
       shoot(CANT.scene, V3(0.2, 1.42, -7.3), V3(0.08, 1.36, -6.88), V3(-0.48, 1.23, -5.3), V3(-0.48, 1.24, -5.3), eo(clamp(lt / d)), { ...LOOKS.room, fov: 30 }, t);
@@ -1174,6 +1236,7 @@ export function buildShots(E) {
   // S32 — "I know," she says. "The canteen doesn't take money."
   { const st = cut(34);
     add({ id: 'S32', at: st, note: 'close-up on Okafor leaning over the counter toward Bea, chalk raised, tapping the words "doesn\'t take money" softly', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 54); CANT.winMat.color.set('#FFFFFF');
       cOkafor.hold('R', chalkA);
       const kn = eio(clamp((lt) / 0.5));
@@ -1186,9 +1249,10 @@ export function buildShots(E) {
   // S33 — "I didn't understand. Not then."
   { const st = cut(35);
     add({ id: 'S33', at: st, note: 'Bea looks to Okafor, then up at the wall behind her, then straight to camera, baffled; slow push-in on her face', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(0); CANT.clock.userData.set(12, 55); CANT.winMat.color.set('#FFFFFF');
       const k = eio(clamp(lt / d)), ka = eio(clamp(lt / 0.7)), kb = eio(clamp((lt - 0.82) / 0.4));
-      pStand(cBea, -0.52, -5.28, 157, STAND({ mood: 'worried', armL: [30, -10], armR: [30, 10], head: [14 - 28 * ka + 28 * kb, 2, 2 + 5 * kb], look: [0.3 - 0.7 * ka + 0.4 * kb, 0], blink: t > 0.6 && t < 0.72 ? 1 : bio(t) }));
+      pStand(cBea, -0.52, -5.28, 157, STAND({ mood: 'worried', armL: [30, -10], armR: [30, 10], head: [14 - 28 * ka + 28 * kb, 2, 2 + 5 * kb], look: [0.3 - 0.7 * ka + 0.4 * kb, 0], blink: t > 0.6 && t < 0.72 ? 1 : bio(t, 'cBea') }));
       shoot(CANT.scene, V3(0.2, 1.4, -7.25), V3(0.02, 1.34, -6.85), V3(-0.48, 1.22, -5.3), V3(-0.48, 1.22, -5.3), k, { ...LOOKS.room, fov: 29 }, t);
       blit(); vignette2D(0.22, '10,14,18');
     } });
@@ -1201,8 +1265,9 @@ export function buildShots(E) {
   // S34 — "I walked Ollie home at quarter past three."
   { const st = cut(36);
     add({ id: 'S34', at: st, note: 'the sunny street at home time: Bea and Ollie walk toward camera along the pavement, backpacks on, Bea keeping him close', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       const k = eo(clamp(lt / d)), z = lerp(-6.9, -5.65, k);
-      wBea.at(-5.25, 0.12, z).turn(0).set({ legs: 'walk', phase: lt * 6.0, mood: 'neutral', armL: [24, -24], armR: [30, 6], look: [0.1, 0], blink: bio(t) });
+      wBea.at(-5.25, 0.12, z).turn(0).set({ legs: 'walk', phase: lt * 6.0, mood: 'neutral', armL: [24, -24], armR: [30, 6], look: [0.1, 0], blink: bio(t, 'wBea') });
       wOllie.at(-4.7, 0.12, z + 0.16).turn(0).set({ legs: 'walk', phase: lt * 6.0 + 1.2, mood: 'neutral', armR: [22, 26], armL: [34, -6], look: [0, 0], blink: bio(t, 0.4) });
       shoot(ST.scene, V3(-4.3, 1.38, -1.7), V3(-4.2, 1.34, -1.05), V3(-5.05, 0.98, -6.1), V3(-5.08, 0.98, -6.0), k, { ...LOOKS.day, fov: 38 }, t);
       blit(); softSun(0.24, 0.84, 0.1);
@@ -1212,8 +1277,9 @@ export function buildShots(E) {
   // S35 — "I knew before I reached our gate."
   { const st = cut(37), tk = Wd('knew', 37);
     add({ id: 'S35', at: st, note: 'at the gate: Bea slows, stops, and looks up at the house; her face drops; Ollie stops beside her, unsure', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.3 });
       setHouse(HS, { door: true, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
-      pStand(sBea, 0.16, lerp(6.3, 6.05, k), 8, { legs: 'walk', phase: lt * 4.6, mood: t > tk - 0.15 ? 'worried' : 'neutral', armL: POSE.down, armR: POSE.down, head: [0, -8 + 8 * k, 0], look: [0, -0.2], blink: bio(t) });
+      pStand(sBea, 0.16, lerp(6.3, 6.05, k), 8, { legs: 'walk', phase: lt * 4.6, mood: t > tk - 0.15 ? 'worried' : 'neutral', armL: POSE.down, armR: POSE.down, head: [0, -8 + 8 * k, 0], look: [0, -0.2], blink: bio(t, 'sBea') });
       pStand(sOllie, 0.8, lerp(6.45, 6.25, k), 4, { legs: 'walk', phase: lt * 4.8 + 1, mood: 'neutral', armL: POSE.down, armR: POSE.down, head: [0, -6, 0], look: [0, -0.2] });
       shoot(HS.scene, V3(0.6, 1.42, 8.35), V3(0.32, 1.3, 7.75), V3(0.32, 1.12, 6.05), V3(0.3, 1.1, 6.0), k, { ...LOOKS.day, fov: 32 }, t);
       blit(); softSun(0.22, 0.84, 0.1);
@@ -1223,6 +1289,7 @@ export function buildShots(E) {
   // S36 — "Our front door was gone."
   { const st = cut(38);
     add({ id: 'S36', at: st, note: 'wide of the house from the road: the front door has vanished - a bare, open doorway with the warm hall inside; Bea and Ollie stand tiny at the gate, backs to us', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.3 });
       setHouse(HS, { door: false, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
       shoot(HS.scene, V3(0.85, 1.5, 9.85), V3(0.45, 1.36, 7.9), V3(0.1, 1.75, 0.2), V3(0.08, 1.72, 0.2), k, { ...LOOKS.day, fov: 38 }, t);
       blit(); vignette2D(0.12, '10,14,18');
@@ -1232,6 +1299,7 @@ export function buildShots(E) {
   // S37 — "Just a doorway. Open."
   { const st = cut(39);
     add({ id: 'S37', at: st, note: 'closer on the empty doorway: no door, no frame - just an open rectangle of warm hallway in the brick; slow push', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.25 });
       setHouse(HS, { door: false, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
       shoot(HS.scene, V3(0.62, 1.46, 5.55), V3(0.3, 1.34, 4.0), V3(0, 1.42, 0.3), V3(0, 1.4, 0.1), k, { ...LOOKS.day, fov: 34 }, t);
       blit(); vignette2D(0.16, '10,14,18');
@@ -1241,6 +1309,7 @@ export function buildShots(E) {
   // S38 — "You could see our hall. Our stairs. Our kitchen."
   { const st = cut(40);
     add({ id: 'S38', at: st, note: 'the camera walks up to and into the open doorway: the hall floor, the stairs climbing at the back, the fridge and the warm kitchen glow are all on show to the street', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       setHouse(HS, { door: false, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
       shoot(HS.scene, V3(0.46, 1.46, 5.7), V3(0.12, 1.4, 3.05), V3(0.05, 1.32, -1.9), V3(0.05, 1.3, -2.3), k, { ...LOOKS.day, fov: 36 }, t);
       blit(); vignette2D(0.16, '10,14,18');
@@ -1250,6 +1319,7 @@ export function buildShots(E) {
   // S39 — "Anyone on the road could see right in."
   { const st = cut(41);
     add({ id: 'S39', at: st, note: 'from inside the dark hall looking out through the open doorway: a neighbour walks past on the road, slows, turns and stares straight in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.3 });
       setHouse(HS, { door: false, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
       const kw = clamp(lt / 2.2);
       pStand(sNeigh, lerp(3.1, 0.7, kw), 10.5, lerp(-95, 182, eio(clamp((lt - 0.75) / 0.45))), { legs: lt < 0.75 ? 'walk' : 'stand', phase: lt * 5.6, mood: lt > 0.75 ? 'shock' : 'neutral', armL: POSE.down, armR: POSE.down, look: [0, 0], head: [0, -6, 0], blink: 0 });
@@ -1261,6 +1331,7 @@ export function buildShots(E) {
   // S40 — Ollie said, "Is it broken?"
   { const st = cut(42), tq = Wd('broken', 42);
     add({ id: 'S40', at: st, note: 'close on Ollie at the gate: he tilts his head at the doorway and tugs Bea\'s sleeve, worried - "Is it broken?"; Bea\'s shoulder in the left foreground', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.3 });
       setHouse(HS, { door: false, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
       pStand(sBea, 0.26, 6.62, 4, STAND({ mood: 'worried', armL: POSE.down, armR: POSE.down, look: [0.4, -0.1] }));
       pStand(sOllie, 0.84, 6.78, 10, STAND({ mood: 'worried', armL: [58, -18], armR: POSE.down, head: [-8, 10, -8], look: [0, -0.15], blink: bio(t, 0.5), talk: say(42, t) }));
@@ -1272,6 +1343,7 @@ export function buildShots(E) {
   // S41 — "Then the kitchen window went. One brick. Then another."
   { const st = cut(43), t1 = Wd('One', 43), t2 = Wd('another', 43) - 0.14, t3 = Wd('another', 43);
     add({ id: 'S41', at: st, note: 'the kitchen window: three loose bricks burst out of the wall one after another, tumbling toward camera, and the glass is gone - a jagged hole behind them', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.2 });
       setHouse(HS, { door: false, broken: false }); hide(HS_ALL); const k = eo(clamp(lt / d));
       HS.glass.visible = t < t3; HS.broke.visible = t >= t3;
       HS.bricks.forEach((b, i) => {
@@ -1287,6 +1359,7 @@ export function buildShots(E) {
   // S42 — "Mum finishes at seven."
   { const st = cut(44), t7 = Wd('seven', 44);
     add({ id: 'S42', at: st, note: 'the hospital doors slide open at seven; Mum steps out into the cold night, one hand holding her collar closed, worn out', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       HOSP.clock.userData.set(7, 0); const k = eo(clamp(lt / d));
       pStand(hMum, 0.12, lerp(-0.5, 0.4, k), 0, { legs: 'walk', phase: lt * 5.2, mood: 'sleepy', armL: POSE.down, armR: [12, 8], look: [0, 0], blink: 0, lean: 3 });
       shoot(HOSP.scene, V3(1.3, 1.5, 6.6), V3(0.95, 1.34, 5.6), V3(0.15, 1.42, -0.9), V3(0.12, 1.34, -0.5), k, { ...LOOKS.night, fov: 44 }, t);
@@ -1297,6 +1370,7 @@ export function buildShots(E) {
   // S43 — "She'd come home to a house with no door."
   { const st = cut(45);
     add({ id: 'S43', at: st, note: 'dusk: Mum walks up the path from the gate toward the house - and the doorway ahead of her is dark and empty; slow push after her', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.6 });
       setHouse(HN, { door: false, broken: true }); hide(HN_ALL); const k = eo(clamp(lt / d));
       pStand(hnMum, 0.55, lerp(5.7, 4.3, k), 180, { legs: 'walk', phase: lt * 5.2, mood: 'sleepy', armL: POSE.down, armR: [42, 4], look: [0, 0], blink: 0 });
       shoot(HN.scene, V3(1.6, 1.72, 9.7), V3(1.1, 1.5, 8.3), V3(-0.1, 1.45, 0.9), V3(-0.1, 1.5, 0.7), k, { ...LOOKS.night, fov: 40 }, t);
@@ -1307,6 +1381,7 @@ export function buildShots(E) {
   // S44 — "She'd think someone had broken in."
   { const st = cut(46);
     add({ id: 'S44', at: st, note: 'Mum frozen on the step facing the doorway, one hand flying to her mouth, eyes wide in shock; the empty doorway frames her like a wound in the house', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.5 });
       setHouse(HN, { door: false, broken: true }); hide(HN_ALL); const k = eo(clamp(lt / d)), kh = eio(clamp(lt / 0.4));
       pStand(hnMum, 0, 1.55, 0, STAND({ mood: 'shock', armR: [lerp(40, 136, kh), -20], armL: [30, 12], head: [0, 4, 0], look: [0, 0.1], blink: 0, lean: -3 }));
       shoot(HN.scene, V3(0.45, 1.36, 4.7), V3(0.22, 1.28, 3.65), V3(0, 1.27, 1.4), V3(0, 1.27, 1.4), k, { ...LOOKS.night, fov: 32 }, t);
@@ -1317,6 +1392,7 @@ export function buildShots(E) {
   // S45 — "She'd think it was her fault for working."
   { const st = cut(47);
     add({ id: 'S45', at: st, note: 'close-up on Bea at the gate: eyes brimming, tears sliding, jaw set - she is thinking about what Mum will think; slow push-in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.4 });
       setHouse(HS, { door: false, broken: true }); hide(HS_ALL); const k = eo(clamp(lt / d));
       pStand(sBea, 0.35, 6.4, 0, STAND({ mood: 'sad', tears: 1, tearPh: (t * 1.1) % 1, armL: [30, -14], armR: [30, 14], look: [0, 0.1], head: [0, 4, 0], blink: 0 }));
       shoot(HS.scene, V3(0.48, 1.26, 8.0), V3(0.37, 1.16, 7.4), V3(0.35, 1.1, 6.4), V3(0.35, 1.1, 6.4), k, { ...LOOKS.day, fov: 28 }, t);
@@ -1331,8 +1407,9 @@ export function buildShots(E) {
   // S46 — "I told Ollie to wait by the gate. I ran back to school."
   { const st = cut(48), tr = Wd('ran', 48);
     add({ id: 'S46', at: st, note: 'wide: Ollie waits by the gate, back to us, staring at the broken house; Bea sprints past him down the path and out toward the road, running for school', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.35 });
       setHouse(HS, { door: false, broken: true }); hide(HS_ALL); const k = eo(clamp(lt / d)), kr = eio(clamp((t - L(48) + 0.05) / 1.9));
-      pStand(sOllie, 0.02, 6.95, 195, STAND({ mood: 'sad', armL: POSE.down, armR: POSE.down, head: [0, -8, 0], look: [0, -0.2], blink: bio(t) }));
+      pStand(sOllie, 0.02, 6.95, 195, STAND({ mood: 'sad', armL: POSE.down, armR: POSE.down, head: [0, -8, 0], look: [0, -0.2], blink: bio(t, 'sOllie') }));
       pStand(sBea, lerp(0.25, 0.26, kr), lerp(1.5, 7.35, kr), 0, { legs: 'run', phase: lt * 13, mood: 'determined', armL: [40, -10], armR: [40, 10], look: [0, 0], lean: 9, bob: 0.03 });
       shoot(HS.scene, V3(0.5, 1.52, 9.3), V3(0.42, 1.38, 8.55), V3(0.25, 1.3, 2.8), V3(0.28, 1.2, 3.8), k, { ...LOOKS.day, fov: 48 }, t);
       blit(); softSun(0.18, 0.84, 0.1);
@@ -1342,10 +1419,11 @@ export function buildShots(E) {
   // S47 — "The canteen was empty. The dinner lady was wiping down the tables."
   { const st = cut(49);
     add({ id: 'S47', at: st, note: 'evening canteen: chairs down, lights low, tables empty; Okafor wipes table 1 in slow circles with a cloth; Bea comes in from the right, breathless, and stops', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 5); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
       const k = eo(clamp(lt / d)), kw = eio(clamp((lt - 0.2) / 1.6));
       eOkafor.hold('R', ragB);
-      pStand(eOkafor, -1.32, -3.3, -112, { legs: 'stand', mood: 'neutral', armR: [82 + 14 * Math.sin(t * 7), -8 + 12 * Math.cos(t * 7)], armL: [52, 10], look: [0, 0.5], head: [0, 14, 0], blink: bio(t), lean: 14, bob: 0 });
+      pStand(eOkafor, -1.32, -3.3, -112, { legs: 'stand', mood: 'neutral', armR: [82 + 14 * Math.sin(t * 7), -8 + 12 * Math.cos(t * 7)], armL: [52, 10], look: [0, 0.5], head: [0, 14, 0], blink: bio(t, 'eOkafor'), lean: 14, bob: 0 });
       shoot(CANTE.scene, V3(-0.1, 1.5, 1.0), V3(-0.5, 1.34, 0.2), V3(-1.45, 1.02, -3.5), V3(-1.42, 1.0, -3.5), k, { ...LOOKS.eve, fov: 44 }, t);
       blit(); vignette2D(0.22, '8,10,18');
     } });
@@ -1354,6 +1432,7 @@ export function buildShots(E) {
   // S48 — "Please," I said. "How do I pay for Ollie's lunches?"
   { const st = cut(50);
     add({ id: 'S48', at: st, note: 'close on Bea at the counter: hands clasped tight, leaning in, pleading with Okafor off-screen; evening light', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 10); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
       pStand(eBea, -0.65, -5.3, 155, STAND({ mood: 'worried', armL: [70, -14], armR: [70, 14], look: [0.2, 0.02], head: [0, 4, 0], blink: bio(t, 0.6), talk: say(50, t), lean: 5 }));
       shoot(CANTE.scene, V3(0.28, 1.42, -7.25), V3(0.08, 1.36, -6.85), V3(-0.62, 1.23, -5.3), V3(-0.62, 1.23, -5.3), eo(clamp(lt / d)), { ...LOOKS.eve, fov: 30 }, t);
@@ -1364,6 +1443,7 @@ export function buildShots(E) {
   // S49 — She said, "What's left on his plates?"
   { const st = cut(51);
     add({ id: 'S49', at: st, note: 'close on Okafor behind the counter, cloth in hand, head tilted, asking quietly; deep evening canteen behind her', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 11); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
       eOkafor.hold('R', ragB);
       pStand(eOkafor, 0.15, -7.1, 2, STAND({ mood: 'neutral', armR: [42, 2], armL: [28, 6], head: [6, 2, -4], look: [-0.3, 0.05], blink: bio(t, 0.3), talk: say(51, t) }));
@@ -1375,6 +1455,7 @@ export function buildShots(E) {
   // S50 — I said, "Everything. He doesn't eat any of it."
   { const st = cut(52);
     add({ id: 'S50', at: st, note: 'close on Bea, hands opening out, blurting it: everything; her eyes shine', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 12); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
       const k = eio(clamp(lt / 0.5));
       pStand(eBea, -0.65, -5.3, 157, STAND({ mood: 'worried', armL: [lerp(68, 60, k), lerp(-12, 26, k)], armR: [lerp(68, 60, k), lerp(12, 26, k)], look: [0.2, 0.05], head: [0, 3, 0], blink: bio(t, 0.4), talk: say(52, t) }));
@@ -1386,10 +1467,11 @@ export function buildShots(E) {
   // S51 — "Then it's all still owing," she said.
   { const st = cut(53), to = Wd('owing', 53);
     add({ id: 'S51', at: st, note: 'Okafor turns and lifts her chalk toward the debt wall behind her; the camera follows the chalk up to OLLIE\'s rows; evening canteen', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 13); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
       const k = eo(clamp(lt / d)), kp = eio(clamp((t - L(53) - 0.25) / 0.8));
       eOkafor.hold('R', chalkB);
-      pStand(eOkafor, 0.15, -7.1, lerp(2, 32, kp), STAND({ mood: 'neutral', armR: [lerp(44, 120, kp) + 28 * kp, lerp(-2, -8, kp) + 8 * kp], armL: [30, 6], head: [-6 * kp, 0, 0], look: [0.2, 0], blink: bio(t), talk: say(53, t) }));
+      pStand(eOkafor, 0.15, -7.1, lerp(2, 32, kp), STAND({ mood: 'neutral', armR: [lerp(44, 120, kp) + 28 * kp, lerp(-2, -8, kp) + 8 * kp], armL: [30, 6], head: [-6 * kp, 0, 0], look: [0.2, 0], blink: bio(t, 'eOkafor'), talk: say(53, t) }));
       shoot(CANTE.scene, V3(0.65, 1.46, -4.95), V3(-0.1, 1.54, -4.45), V3(0.18, 1.44, -7.0), mix(V3(0.18, 1.44, -7.0), V3(0.8, 1.95, -8.45), kp), k * 0.35 + kp * 0.65, { ...LOOKS.eve, fov: 32 }, t);
       blit(); vignette2D(0.22, '8,10,18');
     } });
@@ -1398,6 +1480,7 @@ export function buildShots(E) {
   // S52 — "The canteen only charges for what's left."
   { const st = cut(54);
     add({ id: 'S52', at: st, note: 'Okafor leans her forearms on the counter, chalk held up between two fingers like a teacher; slow push-in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 14); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
       eOkafor.hold('R', chalkB);
       const k = eo(clamp(lt / d)), kl = eio(clamp(lt / 0.5));
@@ -1410,6 +1493,7 @@ export function buildShots(E) {
   // S53 — "Not what's gone. What's left."
   { const st = cut(55), tl = Wd('left', 55);
     add({ id: 'S53', at: st, note: 'close on Bea as the words land: her eyes flick aside, then back; her jaw sets - she has understood', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 15); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
       const ka = eio(clamp((lt - 0.15) / 0.5)), kb = eio(clamp((t - tl + 0.2) / 0.4));
       pStand(eBea, -0.65, -5.3, 157, STAND({ mood: t > tl ? 'determined' : 'worried', armL: [30, -10], armR: [30, 10], head: [-8 + 16 * ka + 8 * kb, 2, 0], look: [-0.5 + 0.7 * ka, 0.15], blink: bio(t, 0.2) }));
@@ -1421,9 +1505,10 @@ export function buildShots(E) {
   // S54 — "I looked at the dinner hall. Four hundred kids eat in there."
   { const st = cut(56);
     add({ id: 'S54', at: st, note: 'Bea walks out from the counter into the empty hall and stops, looking across the rows of tables; the camera rises behind her', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 20); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
       const k = eo(clamp(lt / d)), kw = eio(clamp(lt / 1.6));
-      pStand(eBea, 0.0, lerp(-3.55, -2.3, kw), 0, { legs: kw < 0.95 ? 'walk' : 'stand', phase: lt * 5.6, mood: 'worried', armL: POSE.down, armR: POSE.down, head: [16 * Math.sin(lt * 2.6), 0, 0], look: [0.4 * Math.sin(lt * 2.6), 0], blink: bio(t) });
+      pStand(eBea, 0.0, lerp(-3.55, -2.3, kw), 0, { legs: kw < 0.95 ? 'walk' : 'stand', phase: lt * 5.6, mood: 'worried', armL: POSE.down, armR: POSE.down, head: [16 * Math.sin(lt * 2.6), 0, 0], look: [0.4 * Math.sin(lt * 2.6), 0], blink: bio(t, 'eBea') });
       shoot(CANTE.scene, V3(0.45, 1.72, -4.3), V3(-0.55, 2.5, -2.75), V3(-0.6, 1.18, -2.3), V3(-2.25, 0.86, -0.95), k, { ...LOOKS.eve, fov: 42 }, t);
       blit(); vignette2D(0.26, '8,10,18');
     } });
@@ -1432,6 +1517,7 @@ export function buildShots(E) {
   // S55 — "Four hundred plates."
   { const st = cut(57);
     add({ id: 'S55', at: st, note: 'high overhead of the hall: every table is covered with trays and plates, rows of them waiting; slow drift forward', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 22); CANTE.wall.group.visible = true; eDirty.visible = true;
       const k = eo(clamp(lt / d));
       shoot(CANTE.scene, V3(0.45, 1.5, -1.6), V3(-0.3, 1.3, -2.2), V3(-2.1, 0.84, -3.3), V3(-2.3, 0.82, -3.35), k, { ...LOOKS.eve, fov: 44 }, t);
@@ -1442,11 +1528,12 @@ export function buildShots(E) {
   // S56 — She slid a tray along the counter. "Better get clearing," she said.
   { const st = cut(58), tbt = Wd('Better', 58);
     add({ id: 'S56', at: st, note: 'a grey tray slides along the steel counter from Okafor\'s hand toward Bea; the camera tilts up from the tray to Okafor as she nods at it - "Better get clearing"', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 25); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0); eSlideTray.visible = true;
       const k = eo(clamp(lt / d)), ks = eio(clamp((t - L(58) - 0.05) / 0.8)), kt = eio(clamp((t - tbt + 0.25) / 0.6));
       eSlideTray.position.set(lerp(0.82, 0.12, ks), 1.115, -6.0);
-      pStand(eOkafor, 0.2, -7.1, 4, STAND({ mood: 'neutral', armR: [lerp(58, 82, ks), -8], armL: [lerp(40, 76, ks), 8], head: [0, 6, 0], look: [-0.2, 0.3], blink: bio(t), talk: say(58, t) }));
-      pStand(eBea, -0.75, -5.28, 172, STAND({ mood: 'worried', armL: [56, -8], armR: [56, 8], look: [0, 0.5], head: [0, 6, 0], blink: bio(t) }));
+      pStand(eOkafor, 0.2, -7.1, 4, STAND({ mood: 'neutral', armR: [lerp(58, 82, ks), -8], armL: [lerp(40, 76, ks), 8], head: [0, 6, 0], look: [-0.2, 0.3], blink: bio(t, 'eOkafor'), talk: say(58, t) }));
+      pStand(eBea, -0.75, -5.28, 172, STAND({ mood: 'worried', armL: [56, -8], armR: [56, 8], look: [0, 0.5], head: [0, 6, 0], blink: bio(t, 'eBea') }));
       shoot(CANTE.scene, V3(0.4, 1.4, -4.3), V3(0.15, 1.44, -4.6), V3(0.42, 1.18, -6.05), mix(V3(0.42, 1.18, -6.05), V3(0.12, 1.42, -7.0), kt), k * 0.4 + kt * 0.6, { ...LOOKS.eve, macro: true, fov: 40 }, t);
       blit(); vignette2D(0.24, '8,10,18');
     } });
@@ -1459,10 +1546,11 @@ export function buildShots(E) {
   // S57 — "I started at table one."
   { const st = cut(59);
     add({ id: 'S57', at: st, note: 'evening hall: Bea stands at table 1 with a tray in her hands, four dirty trays waiting in front of her; she squares up to it', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 30); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0); eDirty.visible = true;
       eBea.hold('R', stackTray);
       const k = eo(clamp(lt / d));
-      pStand(eBea, -1.44, -2.86, -100, STAND({ mood: 'determined', armR: [62, -8], armL: [40, 10], look: [0.1, 0.4], blink: bio(t), lean: 4 }));
+      pStand(eBea, -1.44, -2.86, -100, STAND({ mood: 'determined', armR: [62, -8], armL: [40, 10], look: [0.1, 0.4], blink: bio(t, 'eBea'), lean: 4 }));
       shoot(CANTE.scene, V3(-0.25, 1.55, -0.45), V3(-0.95, 1.38, -1.45), V3(-2.2, 0.95, -3.45), V3(-2.2, 0.94, -3.45), k, { ...LOOKS.eve, fov: 36 }, t);
       blit(); vignette2D(0.24, '8,10,18');
     } });
@@ -1471,6 +1559,7 @@ export function buildShots(E) {
   // S58 — "Cold peas. Pizza crusts. A mountain of sweetcorn."
   { const st = cut(60), tpe = Wd('peas', 60), tpy = Wd('Pizza', 60), tm = Wd('mountain', 60);
     add({ id: 'S58', at: st, note: 'close-up on a plate scraped onto a tray: cold peas, a pizza crust, and a wobbling mountain of sweetcorn; the camera pushes in on the corn', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 31); CANTE.wall.group.visible = true; eMush.visible = true;
       const k = eo(clamp(lt / d));
       eMush.rotation.y = 0.02 * Math.sin(t * 5);
@@ -1483,6 +1572,7 @@ export function buildShots(E) {
   // S59 — "A half-eaten sausage the size of my thumb."
   { const st = cut(61), tt = Wd('thumb', 61);
     add({ id: 'S59', at: st, note: 'extreme close-up: a tiny half-eaten sausage on a plate, a thumb propped beside it for scale - the sausage is smaller; slow push', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 32); CANTE.wall.group.visible = true; eSaus.visible = true;
       const k = eo(clamp(lt / d));
       shoot(CANTE.scene, V3(-1.5, 1.3, -0.7), V3(-1.8, 1.06, -1.35), V3(-2.02, 0.86, -3.44), V3(-2.02, 0.86, -3.44), k, { ...LOOKS.eve, macro: true, fov: 30 }, t);
@@ -1494,6 +1584,7 @@ export function buildShots(E) {
   // S60 — "I cleared every plate in that hall."
   { const st = cut(62);
     add({ id: 'S60', at: st, note: 'tracking shot: Bea moves down the aisle between the tables scraping plates into a tray, the dirty tables stretching ahead of her', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(16, 35); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0); eDirty.visible = true;
       eBea.hold('L', stackTray);
       const k = eo(clamp(lt / d)), kw = eio(clamp(lt / 1.5));
@@ -1507,6 +1598,7 @@ export function buildShots(E) {
   // S61 — "It took from four o'clock until dark."
   { const st = cut(63);
     add({ id: 'S61', at: st, note: 'the canteen wall clock: hands spin from four o\'clock to seven as the room dims around it and stars come up over the windows', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
       const k = eio(clamp(lt / d));
       CANTE.clock.userData.set(4 + 3 * k, k * 180);
@@ -1519,9 +1611,10 @@ export function buildShots(E) {
   // S62 — "My stomach hurt. My hands went sticky."
   { const st = cut(64), tst = Wd('sticky', 64);
     add({ id: 'S62', at: st, note: 'close on Bea standing by the tables: one hand pressed to her stomach, the other held up, fingers sticking together; tired and queasy', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(18, 20); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0);
       const k = eo(clamp(lt / d));
-      pStand(eBea, -1.86, -2.62, 8, { legs: 'stand', mood: 'sad', armL: [70, -30], armR: [70 + 4 * Math.sin(t * 9), 20 + 3 * Math.cos(t * 9)], head: [0, 10, -5], look: [0, 0.2], blink: bio(t), lean: 6, bob: 0.02 });
+      pStand(eBea, -1.86, -2.62, 8, { legs: 'stand', mood: 'sad', armL: [70, -30], armR: [70 + 4 * Math.sin(t * 9), 20 + 3 * Math.cos(t * 9)], head: [0, 10, -5], look: [0, 0.2], blink: bio(t, 'eBea'), lean: 6, bob: 0.02 });
       shoot(CANTE.scene, V3(-0.45, 1.45, -0.05), V3(-1.0, 1.15, -0.75), V3(-1.88, 0.84, -2.66), V3(-1.88, 0.8, -2.64), k, { ...LOOKS.eve, fov: 34 }, t);
       blit(); vignette2D(0.26, '8,10,18');
       if (t > tst - 0.1) sparkles2D(t, { x: 0.3, y: 0.56, n: 6, spread: 0.035, dy: 0.03, a: 0.35, seed: 12, col: '200,230,255' });
@@ -1531,6 +1624,7 @@ export function buildShots(E) {
   // S63 — "Then I got to table nine."
   { const st = cut(65), tn = Wd('nine', 65);
     add({ id: 'S63', at: st, note: 'wide: Bea, tray in hand, walks across to table 9 by the wall; one full tray sits alone on it; she slows as she sees whose it is', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(18, 30); CANTE.wall.group.visible = true; setOllieWhite(CANTE.wall, 0); eFull.visible = true; eCard.visible = true;
       const k = eo(clamp(lt / d)), kw = eio(clamp(lt / 1.0));
       eBea.hold('L', stackTray);
@@ -1543,6 +1637,7 @@ export function buildShots(E) {
   // S64 — "Ollie's tray. Still whole."
   { const st = cut(66);
     add({ id: 'S64', at: st, note: 'close-up on the tray at table 9: full plate of fish pie and peas, untouched, a little OLLIE card beside it; steam rising; slow push-in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(18, 31); CANTE.wall.group.visible = true; eFull.visible = true; eCard.visible = true;
       const k = eo(clamp(lt / d));
       shoot(CANTE.scene, V3(1.2, 1.5, -1.0), V3(0.95, 1.3, -1.65), V3(2.45, 0.88, -3.12), V3(2.4, 0.85, -3.05), k, { ...LOOKS.eve, macro: true, fov: 40 }, t);
@@ -1553,6 +1648,7 @@ export function buildShots(E) {
   // S65 — "Fish pie. Peas. The lot."
   { const st = cut(67);
     add({ id: 'S65', at: st, note: 'extreme close-up, pushing in on the untouched fish pie and bright peas; steam curls across the lens', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(18, 32); CANTE.wall.group.visible = true; eFull.visible = true;
       const k = eo(clamp(lt / d));
       shoot(CANTE.scene, V3(1.6, 1.25, -1.7), V3(1.3, 1.05, -2.1), V3(2.36, 0.86, -3.2), V3(2.34, 0.85, -3.15), k, { ...LOOKS.eve, macro: true, fov: 30 }, t);
@@ -1563,9 +1659,10 @@ export function buildShots(E) {
   // S66 — "I put my hand over it."
   { const st = cut(68), th = Wd('hand', 68);
     add({ id: 'S66', at: st, note: 'Bea sits down at table 9; as the line lands, her right arm comes up and her head bows over the tray, hiding it from view - her hand over it', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(18, 33); CANTE.wall.group.visible = true; eFull.visible = true; eCard.visible = true;
       const km = eio(clamp((t - th + 0.25) / 0.55)), k = eo(clamp(lt / d));
-      pSit(eBea, 1.78, -0.04, -4.02, 8, SIT({ mood: 'sad', armL: [52, -6], armR: [lerp(42, 98, km), lerp(10, -14, km)], look: [0.3, 0.4], head: [0, 6 + 10 * km, 0], lean: 10 * km, blink: bio(t) }));
+      pSit(eBea, 1.78, -0.04, -4.02, 8, SIT({ mood: 'sad', armL: [52, -6], armR: [lerp(42, 98, km), lerp(10, -14, km)], look: [0.3, 0.4], head: [0, 6 + 10 * km, 0], lean: 10 * km, blink: bio(t, 'eBea') }));
       shoot(CANTE.scene, V3(1.2, 1.5, -1.0), V3(0.95, 1.32, -1.65), V3(2.4, 1.0, -3.2), V3(2.32, 1.05, -3.35), k, { ...LOOKS.eve, fov: 42 }, t);
       blit(); vignette2D(0.26, '8,10,18');
     } });
@@ -1574,12 +1671,13 @@ export function buildShots(E) {
   // S67 — "I didn't want to. I did it anyway. Every bite."
   { const st = cut(69), ta = Wd('anyway', 69), te = Wd('Every', 69);
     add({ id: 'S67', at: st, note: 'close on Bea at table 9 eating the fish pie from the tray by her elbow: three slow forkfuls, face crumpling, jaw set, tears starting', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(18, 34); CANTE.wall.group.visible = true; eNear.visible = true; eCard.visible = true;
       const k = eo(clamp(lt / d));
       const cyc = ((lt - 0.05) % 0.6) / 0.6, up = cyc < 0.3 ? eio(clamp(cyc / 0.3)) : 1 - eio(clamp((cyc - 0.3) / 0.28));
       const sad = t < ta, tears = t > ta + 0.35 ? 1 : 0;
       eBea.hold('R', forkB);
-      pSit(eBea, 1.78, -0.04, -4.02, 8, SIT({ mood: sad ? 'sad' : 'determined', tears, tearPh: (t * 1.2) % 1, armL: [52, -6], armR: [lerp(50, 122, up), lerp(-4, -10, up)], look: [0.25, 0.3 - 0.2 * up], head: [0, 8 + 4 * up, 0], talk: up < 0.35 ? 0.35 + 0.3 * Math.abs(Math.sin(t * 10)) : 0, blink: up > 0.6 ? 1 : bio(t), lean: 3 }));
+      pSit(eBea, 1.78, -0.04, -4.02, 8, SIT({ mood: sad ? 'sad' : 'determined', tears, tearPh: (t * 1.2) % 1, armL: [52, -6], armR: [lerp(50, 122, up), lerp(-4, -10, up)], look: [0.25, 0.3 - 0.2 * up], head: [0, 8 + 4 * up, 0], talk: up < 0.35 ? 0.35 + 0.3 * Math.abs(Math.sin(t * 10)) : 0, blink: up > 0.6 ? 1 : bio(t, 'eBea'), lean: 3 }));
       shoot(CANTE.scene, V3(1.9, 1.18, -2.22), V3(2.0, 1.05, -2.62), V3(1.82, 1.02, -3.96), V3(1.82, 1.02, -3.94), k, { ...LOOKS.eve, fov: 30 }, t);
       blit(); vignette2D(0.28, '8,10,18');
     } });
@@ -1588,10 +1686,11 @@ export function buildShots(E) {
   // S68 — "The dinner lady watched me."
   { const st = cut(70), tw = Wd('watched', 70);
     add({ id: 'S68', at: st, note: 'the camera drifts from Bea eating at table 9 across the dark hall to Okafor, standing by the counter with her arms folded, watching her', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(18, 36); CANTE.wall.group.visible = true; eNear.visible = true;
       eBea.hold('R', forkB);
       const k = eo(clamp(lt / d)), kp = eio(clamp((lt - 0.32) / 0.72));
-      pSit(eBea, 1.78, -0.04, -4.02, 8, SIT({ mood: 'sad', tears: 1, tearPh: (t * 1.2) % 1, armL: [52, -6], armR: [70 + 10 * Math.sin(t * 6), -8], look: [0.2, 0.3], head: [0, 8, 0], blink: bio(t) }));
+      pSit(eBea, 1.78, -0.04, -4.02, 8, SIT({ mood: 'sad', tears: 1, tearPh: (t * 1.2) % 1, armL: [52, -6], armR: [70 + 10 * Math.sin(t * 6), -8], look: [0.2, 0.3], head: [0, 8, 0], blink: bio(t, 'eBea') }));
       pStand(eOkafor, 0.72, -5.5, 42, STAND({ mood: 'neutral', armL: POSE.cross, armR: POSE.cross, look: [-0.15, 0.2], blink: bio(t, 0.5), bob: 0.01 }));
       shoot(CANTE.scene, V3(1.12, 1.26, -2.3), V3(1.02, 1.26, -2.72), V3(1.85, 1.0, -3.95), mix(V3(1.85, 1.0, -3.95), V3(0.72, 1.34, -5.5), kp), k * 0.3 + kp * 0.7, { ...LOOKS.eve, fov: 34 }, t);
       blit(); vignette2D(0.28, '8,10,18');
@@ -1601,6 +1700,7 @@ export function buildShots(E) {
   // S69 — "Then she took out her chalk."
   { const st = cut(71), tc = Wd('chalk', 71);
     add({ id: 'S69', at: st, note: 'close on Okafor: her hand goes to her apron pocket, comes out with the stub of chalk and lifts it; her eyes stay on Bea; slow push-in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       canteReset(); CANTE.clock.userData.set(18, 37); CANTE.wall.group.visible = true;
       const k = eo(clamp(lt / d)), kc = eio(clamp((t - tc + 0.3) / 0.5));
       eOkafor.hold('R', t > tc - 0.25 ? chalkB : null);
@@ -1613,6 +1713,7 @@ export function buildShots(E) {
   // S70 — "One by one, the rows under OLLIE went white."
   { const st = cut(72), t0 = L(72) + 0.12;
     add({ id: 'S70', at: st, note: 'wall close-up: under the name OLLIE, the five chalk rows (MON to FRI) flip to clean white squares one after another with little chalk puffs; slow push-in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       resetWall(0); wlCloth.visible = false;
       let n = 0; for (let i = 0; i < 5; i++) { if (t >= t0 + i * 0.25) n = i + 1; }
       setOllieWhite(wlWall, n);
@@ -1632,8 +1733,9 @@ export function buildShots(E) {
   // S71 — "I ran home."
   { const st = cut(73);
     add({ id: 'S71', at: st, note: 'night street under the lamps: Bea runs toward camera along the pavement, arms pumping, backpack bouncing; tracking with her', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       const k = eo(clamp(lt / d)), z = lerp(-1.5, 1.3, k);
-      rBea.at(-5.25, 0.12, z).turn(0).set({ legs: 'run', phase: lt * 13, mood: 'determined', armL: [42, -10], armR: [42, 10], look: [0, 0], lean: 9, blink: bio(t), bob: 0.03 });
+      rBea.at(-5.25, 0.12, z).turn(0).set({ legs: 'run', phase: lt * 13, mood: 'determined', armL: [42, -10], armR: [42, 10], look: [0, 0], lean: 9, blink: bio(t, 'rBea'), bob: 0.03 });
       shoot(STN.scene, V3(-4.35, 1.46, 4.7), V3(-4.15, 1.38, 3.7), V3(-5.1, 0.95, -0.6), V3(-5.1, 0.95, 0.3), k, { ...LOOKS.night, fov: 40 }, t);
       blit(); vignette2D(0.26, '6,8,16');
     } });
@@ -1642,6 +1744,7 @@ export function buildShots(E) {
   // S72 — "Our front door was back."
   { const st = cut(74), tb = Wd('back', 74);
     add({ id: 'S72', at: st, note: 'dusk, from the road: the whole front door is there again, green and shut, warm lamp glow on the step; slow push in on the door', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.3 });
       setHouse(HN, { door: true, broken: false }); hide(HN_ALL); const k = eo(clamp(lt / d));
       shoot(HN.scene, V3(1.0, 1.45, 9.45), V3(0.6, 1.32, 8.0), V3(0.1, 1.62, 0.2), V3(0.1, 1.66, 0.2), k, { ...LOOKS.night, fov: 38 }, t);
       blit(); vignette2D(0.18, '8,10,20');
@@ -1651,6 +1754,7 @@ export function buildShots(E) {
   // S73 — "The kitchen window. Back. Every curtain. Every brick."
   { const st = cut(75);
     add({ id: 'S73', at: st, note: 'dusk, closer: the kitchen window is whole again, curtains behind the glass, every brick back in the wall; the camera tilts up the wall and sparkles catch the glass', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.2 });
       setHouse(HN, { door: true, broken: false }); hide(HN_ALL); const k = eo(clamp(lt / d));
       shoot(HN.scene, V3(1.4, 1.5, 5.45), V3(1.78, 1.5, 4.4), V3(2.35, 1.72, 0.2), V3(2.42, 1.9, 0.2), k, { ...LOOKS.night, fov: 34 }, t);
       blit(); sparkles2D(t, { x: 0.58, y: 0.42, n: 12, spread: 0.14, dy: 0.1, a: 0.65 * clamp((lt - 0.25) / 0.5), seed: 7, col: '255,226,150' }); vignette2D(0.18, '8,10,20');
@@ -1660,8 +1764,9 @@ export function buildShots(E) {
   // S74 — "Ollie was sitting on the step."
   { const st = cut(76);
     add({ id: 'S74', at: st, note: 'dusk: Ollie sits on the front step with his backpack beside him, looking up the path; Bea walks in from the right and stops in front of him', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.25 });
       setHouse(HN, { door: true, broken: false }); hide(HN_ALL); const k = eo(clamp(lt / d));
-      pSit(hnOllie, 0.25, -0.185, 0.95, 10, SIT({ mood: 'sad', armL: [42, -6], armR: [42, 8], look: [0.15, 0.05], head: [0, 6, 0], blink: bio(t) }));
+      pSit(hnOllie, 0.25, -0.185, 0.95, 10, SIT({ mood: 'sad', armL: [42, -6], armR: [42, 8], look: [0.15, 0.05], head: [0, 6, 0], blink: bio(t, 'hnOllie') }));
       shoot(HN.scene, V3(1.02, 1.05, 3.4), V3(0.74, 0.95, 2.6), V3(0.22, 0.8, 1.0), V3(0.24, 0.76, 1.0), k, { ...LOOKS.night, fov: 36 }, t);
       blit(); vignette2D(0.18, '8,10,20');
     } });
@@ -1670,9 +1775,10 @@ export function buildShots(E) {
   // S75 — He said, "I saw it come back."
   { const st = cut(77), ts = Wd('saw', 77);
     add({ id: 'S75', at: st, note: 'close two-shot on the step: Ollie looks up, smiles and points at the house - "I saw it come back"; Bea leans down toward him, hand on his shoulder, half laughing, half crying', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0.2 });
       setHouse(HN, { door: true, broken: false }); hide(HN_ALL); const k = eo(clamp(lt / d)), kp = eio(clamp((lt - 0.1) / 0.5));
-      pSit(hnOllie, 0.34, -0.185, 0.98, 12, SIT({ mood: 'happy', armL: [42, -6], armR: [lerp(50, 128 + 6 * Math.sin(t * 7), kp), 4], look: [0.1, -0.15], head: [0, -4, 6], blink: bio(t), talk: say(77, t) }));
-      pStand(hnBea, -0.44, 1.62, -8, STAND({ mood: t > ts ? 'happy' : 'sad', tears: 1, tearPh: (t * 1.1) % 1, armL: [64, -26], armR: [36, 8], look: [0.4, 0.35], head: [0, 10, -4], blink: bio(t), lean: 11 }));
+      pSit(hnOllie, 0.34, -0.185, 0.98, 12, SIT({ mood: 'happy', armL: [42, -6], armR: [lerp(50, 128 + 6 * Math.sin(t * 7), kp), 4], look: [0.1, -0.15], head: [0, -4, 6], blink: bio(t, 'hnOllie'), talk: say(77, t) }));
+      pStand(hnBea, -0.44, 1.62, -8, STAND({ mood: t > ts ? 'happy' : 'sad', tears: 1, tearPh: (t * 1.1) % 1, armL: [64, -26], armR: [36, 8], look: [0.4, 0.35], head: [0, 10, -4], blink: bio(t, 'hnBea'), lean: 11 }));
       shoot(HN.scene, V3(0.48, 1.16, 4.45), V3(0.32, 1.02, 3.7), V3(-0.05, 0.86, 1.2), V3(-0.05, 0.86, 1.2), k, { ...LOOKS.night, fov: 46 }, t);
       blit(); sparkles2D(t, { x: 0.6, y: 0.36, n: 8, spread: 0.08, dy: 0.06, a: 0.45 * clamp((t - ts + 0.2) / 0.4), seed: 5, col: '255,226,150' }); vignette2D(0.18, '8,10,20');
     } });
@@ -1685,6 +1791,7 @@ export function buildShots(E) {
   // S76 — "Next morning, the five squares were white."
   { const st = cut(78);
     add({ id: 'S76', at: st, note: 'the wall in morning light: under OLLIE, all five rows are clean white squares now; slow push-in on the name and the five squares', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       resetWall(5); wlCloth.visible = false;
       const k = eo(clamp(lt / d));
       shoot(WL, V3(1.1, 2.8, 6.3), V3(1.05, 2.52, 5.45), V3(1.06, 2.46, 0), V3(1.05, 2.4, 0), k, { ...LOOKS.wall, fov: 34 }, t);
@@ -1695,10 +1802,11 @@ export function buildShots(E) {
   // S77 — "Ollie ate his lunch today."
   { const st = cut(79);
     add({ id: 'S77', at: st, note: 'the canteen at lunch: Ollie sits at table 1 with a full tray of fish pie and peas and tucks in happily with a fork; Bea beside him, smiling; kids eating behind', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(5); CANT.clock.userData.set(12, 20); CANT.winMat.color.set('#FFFFFF'); cOllieTray.visible = true;
       const k = eo(clamp(lt / d)), cyc = (lt % 0.55) / 0.55, up = cyc < 0.3 ? eio(clamp(cyc / 0.3)) : 1 - eio(clamp((cyc - 0.3) / 0.26));
       cOllie.hold('R', forkC);
-      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [lerp(48, 122, up), -8], look: [0, 0.3 - 0.25 * up], head: [0, 6 + 4 * up, 0], talk: up < 0.35 ? 0.35 + 0.3 * Math.abs(Math.sin(t * 10)) : 0, blink: bio(t) }));
+      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [lerp(48, 122, up), -8], look: [0, 0.3 - 0.25 * up], head: [0, 6 + 4 * up, 0], talk: up < 0.35 ? 0.35 + 0.3 * Math.abs(Math.sin(t * 10)) : 0, blink: bio(t, 'cOllie') }));
       pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [56, 10], look: [-0.5, 0.2], head: [-10, 2, 0], blink: bio(t, 0.4), talk: 0 }));
       pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [58, 8], look: [0, 0.2] })); pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [56, 8], look: [0, 0.2] }));
       cK1Tray.visible = true; cK2Tray.visible = true;
@@ -1710,6 +1818,7 @@ export function buildShots(E) {
   // S78 — "All of it. Then he asked for seconds."
   { const st = cut(80), ts = Wd('seconds', 80);
     add({ id: 'S78', at: st, note: 'Ollie grins and hoists his empty plate high above his head toward the counter - seconds!; Bea tips her head back laughing beside him; kids and trays behind', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(5); CANT.clock.userData.set(12, 22); CANT.winMat.color.set('#FFFFFF');
       const k = eo(clamp(lt / d)), ks = eio(clamp((t - ts + 0.2) / 0.4));
       cOllie.hold('R', plateEmpty);
@@ -1726,10 +1835,11 @@ export function buildShots(E) {
   // S79 — "I still clear my plate. Every day."
   { const st = cut(81), te = Wd('Every', 81);
     add({ id: 'S79', at: st, note: 'close on Bea at the table with her own clean plate and fork; she finishes the last bite, looks up at camera and gives a small, sure smile; Ollie beside her, content', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(5); CANT.clock.userData.set(12, 25); CANT.winMat.color.set('#FFFFFF'); cEmptyTray.visible = true;
       const k = eo(clamp(lt / d)), cyc = (lt % 0.6) / 0.6, up = cyc < 0.3 ? eio(clamp(cyc / 0.3)) : 1 - eio(clamp((cyc - 0.3) / 0.28));
       cBea.hold('R', forkC);
-      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [lerp(48, 118, up), -8], look: [lerp(-0.3, 0.05, eio(clamp((t - te + 0.3) / 0.4))), 0.15], head: [0, 4, 0], talk: t < te - 0.1 ? 0.3 + 0.25 * Math.abs(Math.sin(t * 10)) : 0, blink: bio(t) }));
+      pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [lerp(48, 118, up), -8], look: [lerp(-0.3, 0.05, eio(clamp((t - te + 0.3) / 0.4))), 0.15], head: [0, 4, 0], talk: t < te - 0.1 ? 0.3 + 0.25 * Math.abs(Math.sin(t * 10)) : 0, blink: bio(t, 'cBea') }));
       pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [52, 8], look: [0.4, 0.1], head: [10, 4, 0], blink: bio(t, 0.4) }));
       shoot(CANT.scene, V3(-1.32, 1.26, -1.8), V3(-1.66, 1.14, -2.35), V3(-1.86, 1.02, -3.84), V3(-1.82, 1.05, -3.9), k, { ...LOOKS.room, fov: 30 }, t);
       blit(); vignette2D(0.16, '10,14,18');
@@ -1739,15 +1849,16 @@ export function buildShots(E) {
   // S80 — "In this town, the canteen doesn't take money."
   { const st = cut(82);
     add({ id: 'S80', at: st, note: 'canteen wide, busier now: kids at every table with trays, Ollie and Bea eating at table 1, Okafor behind the till, the debt wall with OLLIE\'s five white squares behind her; the camera cranes up and back', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(5); CANT.clock.userData.set(12, 30); CANT.winMat.color.set('#FFFFFF');
       const k = eo(clamp(lt / d));
       cOllieTray.visible = true; cEmptyTray.visible = true; cK1Tray.visible = true; cK2Tray.visible = true;
       cOllie.hold('R', forkC);
-      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [66 + 10 * Math.sin(t * 6), -8], look: [0, 0.2], blink: bio(t) }));
+      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [66 + 10 * Math.sin(t * 6), -8], look: [0, 0.2], blink: bio(t, 'cOllie') }));
       pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [56, 10], look: [0.1, 0.1], blink: bio(t, 0.4) }));
       pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [58, 8], look: [0, 0.2], blink: bio(t, 0.2) }));
       pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [56, 8], look: [0, 0.2] }));
-      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'happy', armL: POSE.cross, armR: POSE.cross, look: [0.2, 0], blink: bio(t), bob: 0.02 }));
+      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'happy', armL: POSE.cross, armR: POSE.cross, look: [0.2, 0], blink: bio(t, 'cOkafor'), bob: 0.02 }));
       shoot(CANT.scene, V3(2.65, 1.62, -1.3), V3(0.4, 2.35, 1.75), V3(-0.4, 1.25, -6.2), V3(-0.15, 1.38, -6.4), k, { ...LOOKS.room, fov: 40 }, t);
       blit(); vignette2D(0.16, '10,14,18');
     } });
@@ -1756,6 +1867,7 @@ export function buildShots(E) {
   // S81 — "It takes what you leave."
   { const st = cut(83), tt = Wd('takes', 83);
     add({ id: 'S81', at: st, note: 'wall close-up: drift from the left-hand white squares across to the old yellowed square with Rule 13 pencilled in its corner; push in on the corner', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       resetWall(5); wlCloth.visible = false;
       const k = eo(clamp(lt / d)), kp = eio(clamp((lt - 0.08) / 0.55));
       shoot(WL, V3(-0.55, 1.5, 4.3), V3(1.24, 1.14, 3.32), V3(-0.4, 1.3, 0), mix(V3(-0.4, 1.3, 0), V3(1.28, 0.86, 0), kp), k * 0.35 + kp * 0.65, { ...LOOKS.wall, fov: 34 }, t);
@@ -1766,20 +1878,21 @@ export function buildShots(E) {
   // S82 — "So nobody leaves anything anymore."
   { const st = cut(84);
     add({ id: 'S82', at: st, note: 'final crane shot: the whole canteen full of kids with clean trays, Ollie holding up his empty plate at table 1, Bea beside him, Okafor at the till; the debt wall with five white squares; pull up and back to end', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       cantReset(); cantWallState(5); CANT.clock.userData.set(12, 35); CANT.winMat.color.set('#FFFFFF');
       const k = eo(clamp(lt / d));
       cOllieTray.visible = true; cEmptyTray.visible = true; cK1Tray.visible = true; cK2Tray.visible = true;
       cOllie.hold('R', plateEmpty);
-      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'grin', armL: [50, -6], armR: [148 + 4 * Math.sin(t * 6), 8], look: [0.1, -0.1], head: [0, -4, 0], blink: bio(t) }));
+      pSit(cOllie, -2.82, 0.055, -4.02, 0, SIT({ mood: 'grin', armL: [50, -6], armR: [148 + 4 * Math.sin(t * 6), 8], look: [0.1, -0.1], head: [0, -4, 0], blink: bio(t, 'cOllie') }));
       pSit(cBea, -1.78, -0.04, -4.02, 0, SIT({ mood: 'happy', armL: [50, -6], armR: [58, 10], look: [0.3, 0.15], blink: bio(t, 0.4) }));
       pSit(cK1, 1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [58, 8], look: [0, 0.2] })); pSit(cK2, 2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [56, 8], look: [0, 0.2] }));
       cK1Tray.visible = true; cK2Tray.visible = true; cK3Tray.visible = true; cK4Tray.visible = true;
       pSit(cK3, -2.82, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [58, 8], look: [0, 0.2], blink: bio(t, 0.3) })); pSit(cK4, -1.78, -0.04, -1.52, 0, SIT({ mood: 'happy', armL: [52, -6], armR: [56, 8], look: [0, 0.2] }));
-      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'happy', armL: POSE.cross, armR: POSE.cross, look: [0.2, 0], blink: bio(t) }));
+      pStand(cOkafor, 0.55, -7.15, 4, STAND({ mood: 'happy', armL: POSE.cross, armR: POSE.cross, look: [0.2, 0], blink: bio(t, 'cOkafor') }));
       shoot(CANT.scene, V3(-2.6, 1.56, -2.9), V3(-0.2, 2.45, 3.3), V3(-0.1, 1.15, -5.2), V3(0, 1.56, -6.3), k, { ...LOOKS.room, fov: 40 }, t);
       blit(); vignette2D(0.18, '10,14,18');
     } });
     cue(st + 0.02, 'chirp', { gain: 0.34, dur: 1.5 }); cue(st + 0.1, 'whoosh', { gain: 0.3, dur: 1.0 }); cue(st + 0.45, 'ding', { gain: 0.22 }); }
 
-  return { shots: S, cues: CUES };
+  return { shots: S, cues: CUES, camReport: () => kit.report() };
 }
