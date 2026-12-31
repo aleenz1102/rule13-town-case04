@@ -6,8 +6,9 @@ import * as THREE from 'three';
 import { clamp, lerp, seg, eo, eio, eob, ctx, W, H } from './core/lib.js';
 import { L, Le, Wd, T } from './core/timing.js';
 import { camera } from './core/engine.js';
+import { CAM, makeCameraKit, eyeLead } from './core/camera.js';
 import * as TW from './core/town.js';
-import { Blocky, POSE, SKIN } from './core/blocky.js';
+import { Blocky, POSE, SKIN, naturalBlink, setIdleEnv } from './core/blocky.js';
 import { mat, canvasTex } from './core/world.js';
 import * as P from './props13.js';
 
@@ -15,8 +16,10 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const mix = (a, b, k) => a.clone().lerp(b, k);
 const D2R = Math.PI / 180;
 const talk = (t, on = 1) => (on ? 0.25 + 0.75 * Math.abs(Math.sin(t * 13)) * (0.6 + 0.4 * Math.sin(t * 5.3)) : 0);
-const blink = (t, off = 0) => (((t + off) % 3.2) < 0.12 ? 1 : 0);
-const bio = (t) => blink(t, 0.33);
+// natural per-actor blink: own period 2.6-4.6 s, own phase, occasional double-blink. 'off' only seeds the phase.
+const seedOf = (k) => { const x = String(k); let h = 0; for (let i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) % 9973; return 1 + (h % 89); };
+const blink = (t, off = 0) => naturalBlink(t, seedOf('b' + off));
+const bio = (t, who = 0.33) => naturalBlink(t, typeof who === 'string' ? seedOf(who) : seedOf('s' + who));
 const p01 = (t, at, d) => clamp((t - at) / d);
 const mix2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
 const ease = (t, a, b) => eio(clamp(seg(t, a, b)));
@@ -128,7 +131,8 @@ function softSun(a = 0.4, x = 0.82, y = 0.1) {
 }
 
 export function buildShots(E) {
-  const S = [], CUES = [], add = (o) => (S.push(o), o);
+  let curShotId = 'X', curDur = 1;
+  const S = [], CUES = [], add = (o) => { const d0 = o.draw; o.draw = function (lt, d, t, blit) { curShotId = o.id; curDur = d; return d0.call(this, lt, d, t, blit); }; S.push(o); return o; };
   const cue = (t, type, o = {}) => CUES.push({ t: +Math.max(0, t).toFixed(3), type, ...o });
   const cut = (i) => (i === 0 ? 0 : L(i) - 0.02);
   const cam = camera(36);
@@ -144,36 +148,59 @@ export function buildShots(E) {
   // - every people shot travels at least 0.70 m and its authored move is amplified 1.25x, with a small alternating
   //   lateral arc (left/right) so the camera changes ANGLE during the shot, not only distance;
   // - macro inserts (notes / wall / phone screen / tray) carry macro: true and keep their tight authored framing.
-  let camSign = 1;
-  const shoot = (scene, from, to, at, at2, k, look, t = 0, sh = 0) => {
+  // ── camera kit v2 (2026-12-31): one smooth eased path per shot, no camSign / x1.25 / minD snapping ──────────
+  // The authored from/to/at/at2 of each shot is kept; people fovs are rebalanced into 34-42 (tight telephoto
+  // crops widened and the camera moved closer to hold the same subject size), true prop macros stay tight,
+  // and every plan is auto-fitted to the kit contract (speed, arc, minimum travel, camera height, focus distance).
+  const kit = makeCameraKit(E, cam);
+  const _V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const _fixDist = (p, tgt, minD) => {
+    const d = p.distanceTo(tgt);
+    if (d < minD) { const dir = d > 1e-4 ? p.clone().sub(tgt).normalize() : _V3(0, 0, 1); p.copy(tgt).addScaledVector(dir, minD); }
+  };
+  const mkPlan = (from0, to0, at0, at2_0, look, id, dur) => {
     const macro = !!look.macro;
-    const fov = macro ? (look.fov || 36) : Math.max(look.fov || 36, 36);
-    if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
-    const tgt = at2 ? mix(at, at2, k) : at;
-    let A = from, B = to;
-    if (!macro) {
-      const dlt = to.clone().sub(from);
-      const aimMid = at2 ? mix(at, at2, 0.5) : at;
-      const inward = aimMid.clone().sub(from); inward.y = 0;
-      if (inward.lengthSq() < 1e-5) inward.set(0, 0, -1);
-      inward.normalize();
-      let mv;
-      if (dlt.length() < 0.45) mv = dlt.clone().multiplyScalar(0.35).addScaledVector(inward, 0.72);
-      else mv = dlt.clone().multiplyScalar(1.25);
-      // horizontal right-vector of the push-in direction: end the move a little to one side (camera arc)
-      const side = new THREE.Vector3(-inward.z, 0, inward.x).multiplyScalar(0.20 * camSign);
-      mv.add(side);
-      B = from.clone().add(mv);
-      camSign = -camSign;
+    let f0 = look.fov ?? 36, f = f0, wide = false;
+    let from = from0.clone(), to = to0.clone(), at = at0.clone(), at2 = (at2_0 || at0).clone();
+    if (macro) { f = clamp(f0, 26, 46); }
+    else {
+      if (f0 > 42) { wide = true; f = clamp(f0, 42, 50); } else f = clamp(f0, 34, 42);
+      if (Math.abs(f0 - f) > 0.01) {                        // same subject size after the fov change
+        const s = Math.tan(f0 * D2R / 2) / Math.tan(f * D2R / 2);
+        from = at.clone().add(from.clone().sub(at).multiplyScalar(s));
+        to = at2.clone().add(to.clone().sub(at2).multiplyScalar(s));
+      }
+      from.y = Math.max(0.3, from.y); to.y = Math.max(0.3, to.y);
     }
-    const pos = mix(A, B, k);
-    const dir = pos.clone().sub(tgt); const dist = dir.length(); const minD = macro ? (look.minD ?? 3.85) : Math.max(1.0, look.minD ?? 3.85);
-    if (dist < minD) pos.copy(tgt).addScaledVector(dir.normalize(), minD);
-    cam.position.copy(pos);
-    if (sh) { cam.position.x += sh; cam.position.y += sh * 0.55; }
-    cam.lookAt(tgt);
-    const { macro: _macro, ...lookR } = look;
-    E.render(scene, cam, { ...lookR, fov, t, focus: look.focus ?? cam.position.distanceTo(tgt) });
+    const minD = macro ? 0.25 : 1.15;
+    _fixDist(from, at, minD); _fixDist(to, at2, minD);
+    const D = Math.max(0.2, dur || 1), maxT = 2.55 * D;
+    let travel = to.distanceTo(from);
+    if (travel > maxT) to = from.clone().lerp(to, maxT / travel);
+    let dir0 = at.clone().sub(from).normalize(), dir1 = at2.clone().sub(to).normalize();
+    let arc = Math.acos(clamp(dir0.dot(dir1), -1, 1)) / D2R;
+    const maxArc = Math.min(54, 19.5 * D);
+    if (arc > maxArc) {                                      // too much pan/swing: shorten the move and the pan together
+      const q = Math.max(0, maxArc / arc - 0.02);
+      to = from.clone().lerp(to, q); at2 = at.clone().lerp(at2, q);
+    }
+    travel = to.distanceTo(from);
+    dir0 = at.clone().sub(from).normalize(); dir1 = at2.clone().sub(to).normalize();
+    arc = Math.acos(clamp(dir0.dot(dir1), -1, 1)) / D2R;
+    if (travel < 0.26 && arc < 8.2) {                        // too static: add a small dolly in (or out if close)
+      const inward = at.clone().sub(from).normalize();
+      const cand = to.clone().addScaledVector(inward, 0.42);
+      to = cand.distanceTo(at2) >= minD + 0.02 ? cand : to.clone().addScaledVector(inward, -0.42);
+    }
+    _fixDist(to, at2, minD);
+    travel = to.distanceTo(from);
+    if (travel > maxT * 1.01) to = from.clone().lerp(to, maxT / travel);
+    return CAM.free(from, to, at, at2, { kind: 'move', fov: f, macro, wide, minD, ease: 'linear', dur: D, id });
+  };
+  const shoot = (scene, from, to, at, at2, k, look = {}, t = 0) => {
+    const pl = mkPlan(from, to, at, at2, look, curShotId, curDur);
+    const { macro: _m, fov: _f, minD: _md, keyWarm, rimCool, ...lookR } = look;
+    kit.shoot(scene, pl, clamp(k, 0, 1), { ...lookR, keyWarm: keyWarm ?? 0, rimCool: rimCool ?? 0 }, t, curDur);
   };
   const person = (k, o) => new Blocky({ ...LOOK[k], extra: [...(LOOK[k].extra || [])] }, k === 'wren' ? { height: 0.84, ...(o || {}) } : (o || {}));
   const pg = (scene, k, x = 0, z = 0, deg = 0, o = {}) => { const p = person(k, o); scene.add(p.group); p.at(x, 0, z).turn(deg); return p; };
@@ -592,6 +619,8 @@ export function buildShots(E) {
   const gnMum = pg(GN.sc, 'mum', 1.35, 4.75, 12);
   const gnTess = pg(GN.sc, 'tess', 2.3, 4.95, -4);
   const gnWren = pg(GN.sc, 'wren', 1.7, 4.8, 12);
+  // location-aware idle: Wren is carried/held almost every shot -> gentle rock; seated long-wait kids shift a little
+  [kitWren, kitChWren, scWren, gnWren].forEach((w) => (w.idleMode = 'rock'));
   const gnNote = P.makeNote('gnNote', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Wren has finished coughing.', size: 44 }, { t: 'She will sleep tonight.', size: 44 }, { t: 'And Tess will sit her maths', size: 44 }, { t: 'test on Monday.', size: 44 }], sign: 'mum', top: 0.3 }, { w: 0.44, h: 0.31 }); gnNote.position.set(1.62, 1.2, 4.6); gnNote.visible = false; GN.sc.add(gnNote);
   const gnNote2 = P.makeNote('gnNote2', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Wren has finished coughing.', size: 44 }, { t: 'She will sleep tonight.', size: 44 }], sign: 'mum', top: 0.33 }, { w: 0.44, h: 0.31 }); gnNote2.position.set(1.62, 1.2, 4.6); gnNote2.visible = false; GN.sc.add(gnNote2);
   // the big readable version of Mum's note, flat in front of the hatch for the writing close-up
@@ -630,19 +659,20 @@ export function buildShots(E) {
     clsPriya.at(-0.35, -0.04, -4.58).turn(0).set(SIT({ mood: 'neutral', look: [0, 0] }));
     clsKidA.at(1.35, -0.04, -4.88).turn(0).set(SIT({ mood: 'happy', look: [0, 0] }));
     clsKidB.at(-1.95, -0.04, -5.08).turn(0).set(SIT({ mood: 'neutral', look: [0, 0] }));
-    clsTeacher.at(-2.75, 0, -5.85).turn(8).set(STAND({ mood: 'happy', armL: POSE.hips, armR: [70, 10], look: [0.3, 0], blink: bio(t) }));
+    clsTeacher.at(-2.75, 0, -5.85).turn(8).set(STAND({ mood: 'happy', armL: POSE.hips, armR: [70, 10], look: [0.3, 0], blink: bio(t, 'clsTeacher') }));
   };
   const clsReset = () => { clsBoard.visible = true; clsBoard2.visible = false; clsSheet.visible = true; clsSheetC.visible = false; clsCallum.group.visible = false; clsTess.group.visible = true; };
 
   // ── S00 · "In this town, whatever reason you write on a note from home comes true." ──
   { const st = cut(0);
     add({ id: 'S00', at: st, note: 'crane-down over the school gates on a bright day: Tess walks in, the TOWN SCHOOL sign behind her', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(SC_ALL); const k = eio(clamp(lt / d));
       const z = lerp(4.4, 2.2, k);
-      scTess.at(1.05, 0, z).turn(-8).set({ legs: 'walk', phase: lt * 6, mood: 'neutral', armL: POSE.forward, armR: POSE.forward, talk: 0, blink: bio(t), look: [0, 0] });
-      scTeacher.at(-1.6, 0, 0.9).turn(16).set(STAND({ mood: 'happy', look: [0.2, 0], blink: bio(t) }));
-      scSam.at(-3.0, 0, 1.3).turn(10).set(STAND({ mood: 'happy', armR: [40, 10], blink: bio(t) }));
-      scPriya.at(2.7, 0, 0.7).turn(-14).set(STAND({ mood: 'happy', armL: POSE.forward, blink: bio(t) }));
+      scTess.at(1.05, 0, z).turn(-8).set({ legs: 'walk', phase: lt * 6, mood: 'neutral', armL: POSE.forward, armR: POSE.forward, talk: 0, blink: bio(t, 'scTess'), look: [0, 0] });
+      scTeacher.at(-1.6, 0, 0.9).turn(16).set(STAND({ mood: 'happy', look: [0.2, 0], blink: bio(t, 'scTeacher') }));
+      scSam.at(-3.0, 0, 1.3).turn(10).set(STAND({ mood: 'happy', armR: [40, 10], blink: bio(t, 'scSam') }));
+      scPriya.at(2.7, 0, 0.7).turn(-14).set(STAND({ mood: 'happy', armL: POSE.forward, blink: bio(t, 'scPriya') }));
       shoot(SC.sc, V3(1.35, 3.4, 8.0), V3(0.6, 2.0, 5.9), V3(0.9, 1.32, 2.6), V3(0.9, 1.15, 2.2), k, { ...LOOKS.day, fov: 40 }, t);
       blit(); softSun(0.32, 0.84, 0.1);
     } });
@@ -651,6 +681,7 @@ export function buildShots(E) {
   // ── S01 · "The school believes it. So does your body." ──
   { const st = cut(1);
     add({ id: 'S01', at: st, note: 'fridge close-up: a signed NOTE FROM HOME, the blank reason waiting; push in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(FR_ALL); frStack.visible = false; frUnsigned.visible = false; frSigned.visible = true;
       const k = eo(clamp(lt / d));
       shoot(FR, V3(0.14, 2.0, 3.5), V3(-0.04, 1.95, 2.55), V3(0, 1.9, 0), V3(0, 1.9, 0), k, { ...LOOKS.paper, fov: 34, minD: 0.8 }, t);
@@ -661,9 +692,10 @@ export function buildShots(E) {
   // ── S02 · "Write 'bad cold', and you get the cold before the register." ──
   { const st = cut(2), tr = Wd('register', 2);
     add({ id: 'S02', at: st, note: 'the Year Seven maths room: Tess at her desk mid-sneeze, the register on the teacher desk, the class looking round', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(CLS_ALL); clsReset();
       const k = eo(clamp(lt / d)), sn = clamp((t - (tr - 0.55)) / 0.16) * (1 - clamp((t - (tr - 0.36)) / 0.3));
-      clsTess.at(-0.35, -0.04, -2.98).turn(0).set(SIT({ mood: 'worried', armL: [108 + 26 * sn, -34], armR: [50, 8], head: [0, 10 + 14 * sn, 3], sweat: sn, look: [0, 0.1], blink: sn > 0.3 ? 1 : bio(t) }));
+      clsTess.at(-0.35, -0.04, -2.98).turn(0).set(SIT({ mood: 'worried', armL: [108 + 26 * sn, -34], armR: [50, 8], head: [0, 10 + 14 * sn, 3], sweat: sn, look: [0, 0.1], blink: sn > 0.3 ? 1 : bio(t, 'clsTess') }));
       clsFill(t);
       const ll = Wd('bad', 2);
       clsDanny.at(1.35, -0.04, -3.28).turn(-12).set(SIT({ look: [-0.5, 0], mood: t > ll ? 'worried' : 'neutral' }));
@@ -677,9 +709,10 @@ export function buildShots(E) {
   // ── S03 · "Write 'dodgy knee', and you get the limp before the bell." ──
   { const st = cut(3);
     add({ id: 'S03', at: st, note: 'corridor: Tess limps toward camera holding her right knee, other kids streaming past the lockers', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(COR_ALL); const k = eo(clamp(lt / d));
       const z = lerp(-6.3, -4.2, k), x = 0.35;
-      corTess.at(x, 0, z).turn(2).set({ legs: 'walk', phase: lt * 4.6, mood: 'worried', armL: [22, -8], armR: [64, -24], lean: 7, look: [0, 0.15], blink: bio(t), head: [0, 8, 4] });
+      corTess.at(x, 0, z).turn(2).set({ legs: 'walk', phase: lt * 4.6, mood: 'worried', armL: [22, -8], armR: [64, -24], lean: 7, look: [0, 0.15], blink: bio(t, 'corTess'), head: [0, 8, 4] });
       corSam.at(-1.55, 0, lerp(-7.6, -4.9, k)).turn(4).set({ legs: 'walk', phase: lt * 6 + 1, mood: 'neutral', armL: POSE.down, armR: POSE.down, look: [0.3, 0] });
       corPriya.at(1.75, 0, lerp(-8.2, -5.4, k)).turn(-6).set({ legs: 'walk', phase: lt * 6 + 2, mood: 'neutral', look: [-0.3, 0] });
       corCallum.at(0.95, 0, lerp(-9.2, -6.9, k)).turn(-8).set({ legs: 'walk', phase: lt * 5.4 + 0.6, mood: 'neutral', look: [0, 0] });
@@ -691,6 +724,7 @@ export function buildShots(E) {
   // ── S04 · "But a note only works with a parent's signature. Sign it, and any reason becomes a note from home." ──
   { const st = cut(4), tSign = Wd('Sign', 5);
     add({ id: 'S04', at: st, note: 'fridge close-up: the blank note with no signature; as the line says "sign it", the red signature and the SIGNED stamp land; camera pushes in on the signature', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(FR_ALL); frStack.visible = false;
       const signed = t >= tSign;
       frUnsigned.visible = !signed; frSigned.visible = signed;
@@ -703,9 +737,10 @@ export function buildShots(E) {
   // ── S05 · "It stays true until the hand that signed it writes another one. That's the rule." ──
   { const st = cut(6), tr = Wd('rule', 7);
     add({ id: 'S05', at: st, note: 'the kitchen: Mum beside the fridge, hand on the magnet, Tess under her arm; the signed notes stay put; push in as the rule lands', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false; KIT.door.userData.setOpen(0); kitClock.userData.set(8, 5);
       const k = eo(clamp(lt / d));
-      kitMum.at(1.02, 0, -4.62).turn(14).set(STAND({ mood: 'happy', armL: [76, -18], armR: POSE.down, talk: 0, look: [0.25, 0.1], blink: bio(t), bob: 0.02 + 0.015 * Math.sin(t * 3) }));
+      kitMum.at(1.02, 0, -4.62).turn(14).set(STAND({ mood: 'happy', armL: [76, -18], armR: POSE.down, talk: 0, look: [0.25, 0.1], blink: bio(t, 'kitMum'), bob: 0.02 + 0.015 * Math.sin(t * 3) }));
       kitTess.at(0.36, 0, -4.2).turn(-12).set(STAND({ mood: 'neutral', armL: POSE.hips, armR: [76, 14], talk: 0, look: [0.5, 0.15], blink: bio(t, 0.4) }));
       shoot(KIT.scene, V3(-0.1, 1.6, 2.9), V3(0.45, 1.4, 1.6), V3(0.72, 1.18, -4.9), V3(1.1, 1.28, -5.3), k, { ...LOOKS.room, fov: 38 }, t);
       blit();
@@ -716,6 +751,7 @@ export function buildShots(E) {
   // ── S06 · "Danny in my maths class wrote 'dentist appointment' in October." ──
   { const st = cut(8);
     add({ id: 'S06', at: st, note: 'the maths room: Danny two desks back has his hand up, very pleased with himself; Tess turns in her seat', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(CLS_ALL); clsReset(); clsSheet.visible = true;
       const k = eo(clamp(lt / d));
       clsFill(t);
@@ -730,6 +766,7 @@ export function buildShots(E) {
   // ── S07 · "His jaw locked open at the first bell." ──
   { const st = cut(9), tb = Wd('bell', 9);
     add({ id: 'S07', at: st, note: 'snap close-up on Danny: jaw wide open, hands flying to his face, eyes round; the class turns as one', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(CLS_ALL); clsReset();
       const k = eio(clamp(lt / d)), jolt = clamp((t - (tb - 0.45)) / 0.12);
       clsTess.at(-0.35, -0.04, -2.98).turn(20).set(SIT({ mood: 'shock', look: [0.5, 0], armL: [60, -10], armR: [60, 10], blink: 0 }));
@@ -743,6 +780,7 @@ export function buildShots(E) {
   // ── S08 · "He's been in that waiting room every Tuesday since. His teeth are perfect. He still has to go." ──
   { const st = cut(10), tp = Wd('perfect', 11);
     add({ id: 'S08', at: st, note: 'dentist waiting room: Danny sits between a granny and a small kid under the TUESDAY calendar; push in on his perfect teeth as they sparkle', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(WAIT_ALL); const k = eo(clamp(lt / d)), k2 = eio(clamp((t - tp + 0.35) / 1.2));
       waitDanny.at(-0.79, -0.018, -4.72).turn(0).set(SIT({ mood: t > tp - 0.15 ? 'grin' : 'neutral', armL: [46, -6], armR: [46, 6], look: [0.08, 0.05], blink: bio(t, 0.2), talk: 0.55 * clamp((t - tp) / 0.3) * (t < tp + 1.2 ? 1 : 0) }));
       waitGranny.at(0.33, -0.018, -4.73).turn(0).set(SIT({ mood: 'neutral', armL: [64, -6], armR: [64, 6], look: [0, 0.15], blink: bio(t, 0.5) }));
@@ -756,8 +794,9 @@ export function buildShots(E) {
   // ── S09 · "The head teacher keeps a 1987 note pinned to her door." ──
   { const st = cut(12);
     add({ id: 'S09', at: st, note: 'corridor: the head teacher stands beside her door, pointing up at the yellowed 1987 note pinned there; slow push toward the door', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(COR_ALL); const k = eo(clamp(lt / d));
-      corHead.at(-1.55, 0, -8.85).turn(18).set(STAND({ mood: 'neutral', armL: [112, 12], armR: POSE.down, look: [-0.3, 0.15], blink: bio(t), talk: 0 }));
+      corHead.at(-1.55, 0, -8.85).turn(18).set(STAND({ mood: 'neutral', armL: [112, 12], armR: POSE.down, look: [-0.3, 0.15], blink: bio(t, 'corHead'), talk: 0 }));
       shoot(COR.scene, V3(-0.35, 1.78, -1.9), V3(-1.65, 1.66, -4.7), V3(-2.3, 1.62, -9.6), V3(-2.42, 1.62, -9.7), k, { ...LOOKS.room, fov: 34, minD: 0.9 }, t);
       blit(); vignette2D(0.2, '0,0,0');
     } });
@@ -766,6 +805,7 @@ export function buildShots(E) {
   // ── S10 · "Please excuse the whole school. Snow day." ──
   { const st = cut(13);
     add({ id: 'S10', at: st, note: 'close on the 1987 note: yellowed paper, red pin, "Please excuse the whole school. Snow day."; slow push in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(COR_ALL); const k = eo(clamp(lt / d));
       shoot(COR.scene, V3(-2.2, 1.8, -6.7), V3(-2.32, 1.7, -7.15), V3(-2.42, 1.6, -9.8), V3(-2.42, 1.6, -9.8), k, { ...LOOKS.paper, fov: 31, minD: 0.8 }, t);
       blit(); vignette2D(0.22, '10,8,0');
@@ -775,6 +815,7 @@ export function buildShots(E) {
   // ── S11 · "It still works. In June, every kid in town got a snow day." ──
   { const st = cut(14), tSnow = Wd('snow', 14);
     add({ id: 'S11', at: st, note: 'the same school gates in June, buried in snow: five kids jump and run in the drifts, snow falling hard', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       hide(SN_ALL); const k = eo(clamp(lt / d));
       snKids.forEach((p, i) => { const ph = lt * (2.2 + i * 0.17) + i; p.at(-2.3 + i * 1.05, 0.05 + 0.16 * Math.abs(Math.sin(ph)), 0.9 - (i % 2) * 0.5).turn(-16 + i * 8).set({ legs: 'jump', phase: ph, mood: 'grin', armL: [128 + 20 * Math.sin(ph), -26], armR: [128 - 20 * Math.sin(ph), 26], talk: 0.6 + 0.4 * Math.abs(Math.sin(ph)), blink: 0, look: [0, 0.15], bob: 0 }); });
       snTess.at(0.2, 0, 2.1).turn(-8).set(STAND({ mood: 'laugh', armL: [118, -24], armR: [118, 24], look: [0, -0.15], blink: 0, talk: 0.5, bob: 0.04 * Math.abs(Math.sin(lt * 5)) }));
@@ -786,8 +827,9 @@ export function buildShots(E) {
   // ── S12 · "The caretaker shovelled it in his shorts." ──
   { const st = cut(15);
     add({ id: 'S12', at: st, note: 'the caretaker in shorts and a cap digs a path out of the snow, shovel swinging, breath steaming; kids play behind him', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       hide(SN_ALL); const k = eo(clamp(lt / d)), sw = Math.sin(lt * 4.2);
-      snCaretaker.at(0.55, 0, 1.5).turn(0).set(STAND({ mood: 'grin', armL: [56 + 34 * sw, -18], armR: [56 - 34 * sw, 18], lean: 6 + 6 * sw, look: [0, 0.1], blink: bio(t), talk: 0, head: [0, 6, 0] }));
+      snCaretaker.at(0.55, 0, 1.5).turn(0).set(STAND({ mood: 'grin', armL: [56 + 34 * sw, -18], armR: [56 - 34 * sw, 18], lean: 6 + 6 * sw, look: [0, 0.1], blink: bio(t, 'snCaretaker'), talk: 0, head: [0, 6, 0] }));
       snShovel.visible = true; snShovel.position.set(0.55 + 0.62, 0.66 + 0.05 * sw, 1.1 + 0.34 * sw); snShovel.rotation.set(0.9 + 0.35 * sw, 0.1, -0.35 - 0.3 * sw);
       snKids[0].at(-1.8, 0, 0.7).turn(18).set({ legs: 'walk', phase: lt * 5, mood: 'laugh', armL: POSE.forward, armR: POSE.forward, blink: 0, talk: 0.5 });
       snKids[3].at(-0.9, 0.05 + 0.1 * Math.abs(Math.sin(lt * 6)), 0.2).turn(-8).set({ legs: 'jump', phase: lt * 6, mood: 'grin', armL: [120, -24], armR: [120, 24], blink: 0 });
@@ -800,10 +842,11 @@ export function buildShots(E) {
   // ── S13 · "Then there was Callum's note. Year Ten." ──
   { const st = cut(16);
     add({ id: 'S13', at: st, note: 'the canteen hatch: Callum, Year Ten, tall in his hoodie, walks up holding a note out in front of him; his mum behind the hatch', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(CANT_ALL); const k = eo(clamp(lt / d));
-      cantMum.at(0.05, 0, -6.05).turn(0).set(STAND({ mood: 'happy', armL: [74, -12], armR: [64, 12], look: [0.35, 0.05], blink: bio(t), talk: 0 }));
+      cantMum.at(0.05, 0, -6.05).turn(0).set(STAND({ mood: 'happy', armL: [74, -12], armR: [64, 12], look: [0.35, 0.05], blink: bio(t, 'cantMum'), talk: 0 }));
       const x = lerp(3.9, 1.95, k);
-      cantCallum.at(x, 0, -5.15).turn(-8).set({ legs: 'walk', phase: lt * 5.2, mood: 'neutral', armL: POSE.down, armR: [86, 12], look: [0, 0], talk: 0, blink: bio(t) });
+      cantCallum.at(x, 0, -5.15).turn(-8).set({ legs: 'walk', phase: lt * 5.2, mood: 'neutral', armL: POSE.down, armR: [86, 12], look: [0, 0], talk: 0, blink: bio(t, 'cantCallum') });
       cantNote.visible = true; cantNote.position.set(x - 0.12, 1.3, -4.72); cantNote.rotation.set(-0.06, -0.1, 0.03);
       shoot(CANT, V3(4.6, 1.65, 0.9), V3(2.7, 1.5, -0.3), V3(3.0, 1.25, -5.25), V3(1.85, 1.25, -5.2), k, { ...LOOKS.day, fov: 38 }, t);
       blit(); vignette2D(0.14, '0,0,0');
@@ -813,9 +856,10 @@ export function buildShots(E) {
   // ── S14 · "Please excuse Callum, his mum's in hospital." ──
   { const st = cut(17);
     add({ id: 'S14', at: st, note: 'close-up on Callum note held up to camera: NOTE FROM HOME, "Please excuse Callum, his mum is in hospital." signed; slow push', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(CANT_ALL); const k = eo(clamp(lt / d));
       cantCallum.at(1.72, 0, -5.45).turn(-4).set(STAND({ mood: 'neutral', armR: [84, 14], armL: POSE.down, look: [0, 0] }));
-      cantMum.at(0.05, 0, -6.05).turn(0).set(STAND({ mood: 'happy', look: [0.5, 0], blink: bio(t) }));
+      cantMum.at(0.05, 0, -6.05).turn(0).set(STAND({ mood: 'happy', look: [0.5, 0], blink: bio(t, 'cantMum') }));
       cantNote.visible = true; cantNote.position.set(1.62, 1.28, -4.72); cantNote.rotation.set(-0.02, 0.04, -0.015);
       shoot(CANT, V3(1.66, 1.36, -1.8), V3(1.64, 1.32, -2.3), V3(1.62, 1.28, -4.72), V3(1.62, 1.28, -4.72), k, { ...LOOKS.paper, fov: 31, minD: 0.7 }, t);
       blit(); vignette2D(0.18, '10,6,0');
@@ -825,6 +869,7 @@ export function buildShots(E) {
   // ── S15 · "He only wanted to miss a maths test." ──
   { const st = cut(18);
     add({ id: 'S15', at: st, note: 'the maths room: Callum (too tall for the desk) slumped over the test paper, chin on hand, bored out of his skull', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(CLS_ALL); clsReset();
       const k = eo(clamp(lt / d));
       clsFill(t);
@@ -838,6 +883,7 @@ export function buildShots(E) {
   // ── S16 · "At ten past ten, an ambulance pulled up at the canteen." ──
   { const st = cut(19), tt = Wd('ten', 19);
     add({ id: 'S16', at: st, note: 'outside the canteen: an ambulance swings in past the serving hatch and stops, beacons up; the wall clock reads 10:10; Callum stands frozen with his note', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(CANT_ALL); const k = eo(clamp(lt / d)), ka = eio(clamp(lt / (d * 0.55)));
       cantAmb.visible = true; cantAmb.position.set(lerp(6.2, 1.3, ka), 0, lerp(3.6, -1.6, ka)); cantAmb.rotation.y = lerp(-0.9, -0.32, ka);
       cantMum.at(0.05, 0, -6.05).turn(0).set(STAND({ mood: 'shock', armL: [40, -18], armR: [40, 18], look: [0.6, 0], blink: 0 }));
@@ -851,9 +897,10 @@ export function buildShots(E) {
   // ── S17 · "Callum's mum runs the canteen." ──
   { const st = cut(20);
     add({ id: 'S17', at: st, note: 'the canteen hatch: Callum mum leans out of the serving hatch and waves, cheerful, apron on, ambulance parked to the side', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(CANT_ALL); const k = eo(clamp(lt / d));
       cantAmb.visible = true; cantAmb.position.set(3.1, 0, -2.6); cantAmb.rotation.y = -0.45;
-      cantMum.at(0.05, 0, -6.02).turn(0).set(STAND({ mood: 'happy', armL: [70, -10], armR: [132 + 16 * Math.sin(t * 9), 24], look: [0, 0], blink: bio(t), talk: 0, bob: 0.025 }));
+      cantMum.at(0.05, 0, -6.02).turn(0).set(STAND({ mood: 'happy', armL: [70, -10], armR: [132 + 16 * Math.sin(t * 9), 24], look: [0, 0], blink: bio(t, 'cantMum'), talk: 0, bob: 0.025 }));
       cantCallum.at(-1.5, 0, -4.9).turn(10).set(STAND({ mood: 'worried', look: [0.5, 0] }));
       shoot(CANT, V3(0.35, 1.65, 2.4), V3(0.2, 1.48, 1.5), V3(-0.15, 1.25, -5.4), V3(-0.2, 1.25, -5.2), k, { ...LOOKS.day, fov: 38 }, t);
       blit(); vignette2D(0.16, '0,0,0');
@@ -863,9 +910,10 @@ export function buildShots(E) {
   // ── S18 · "She's fine. Callum still had to sit the test." ──
   { const st = cut(21);
     add({ id: 'S18', at: st, note: 'canteen: Mum is fine and smiling at the hatch on the left; on the right Callum sits at a canteen table over a maths test paper, head on hand', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(CANT_ALL); const k = eo(clamp(lt / d));
       cantAmb.visible = false;
-      cantMum.at(0.05, 0, -6.02).turn(0).set(STAND({ mood: 'happy', armL: [70, -10], armR: [128 + 10 * Math.sin(t * 7), 20], look: [0.45, 0.1], blink: bio(t), talk: 0 }));
+      cantMum.at(0.05, 0, -6.02).turn(0).set(STAND({ mood: 'happy', armL: [70, -10], armR: [128 + 10 * Math.sin(t * 7), 20], look: [0.45, 0.1], blink: bio(t, 'cantMum'), talk: 0 }));
       cantCallum.at(4.35, -0.19, -4.62).turn(0).set(SIT({ mood: 'sleepy', armL: [58, -30], armR: [52, 6], head: [10, 6, 8], look: [0, 0.25], blink: bio(t, 0.4) }));
       CANT.testSheet.visible = true; CANT.testSheet.position.set(4.35, 0.748, -4.0); CANT.testSheet.rotation.z = 0.12;
       shoot(CANT, V3(2.0, 1.95, 6.9), V3(2.3, 1.82, 6.0), V3(2.05, 1.1, -5.0), V3(2.4, 1.05, -4.8), k, { ...LOOKS.day, fov: 48 }, t);
@@ -876,6 +924,7 @@ export function buildShots(E) {
   // ── S19 · "But me?" ──
   { const st = cut(22);
     add({ id: 'S19', at: st, note: 'school gate, day: Tess stops on the path and turns to the camera, one eyebrow up', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(SC_ALL); const k = eo(clamp(lt / d));
       scTess.at(0.65, 0, 2.15).turn(-6).set(STAND({ mood: 'neutral', armL: POSE.down, armR: POSE.hips, look: [0.1, 0.05], blink: 0, head: [6, 0, 0] }));
       shoot(SC.sc, V3(0.45, 1.55, 5.6), V3(0.55, 1.38, 4.7), V3(0.65, 1.08, 2.1), V3(0.65, 1.08, 2.1), k, { ...LOOKS.day, fov: 34, minD: 0.8 }, t);
@@ -886,11 +935,12 @@ export function buildShots(E) {
   // ── S20 · "I'm Tess. I'm twelve. Year Seven." ──
   { const st = cut(23), ty = Wd('Year', 23);
     add({ id: 'S20', at: st, note: 'Tess, front and centre at the gate: she waves hello, then hooks her thumbs in her bag straps; school behind her, kids drifting in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(SC_ALL); const k = eo(clamp(lt / d)), waveK = 1 - clamp((t - ty + 0.2) / 0.35);
       scTess.at(0.65, 0, 2.15).turn(-4).set(STAND({ mood: 'happy', armL: POSE.down, armR: waveK > 0.05 ? [136 + 14 * Math.sin(t * 13), -28] : [72, -10], look: [0, 0], blink: bio(t, 0.3), talk: talk(t) * 0.9, bob: 0.025 }));
       scSam.at(-1.5, 0, 0.8).turn(12).set({ legs: 'walk', phase: t * 5, mood: 'neutral', look: [0.2, 0] });
       scPriya.at(2.3, 0, 0.4).turn(-14).set({ legs: 'walk', phase: t * 5 + 1.2, mood: 'happy', look: [-0.2, 0] });
-      scTeacher.at(-2.6, 0, -2.0).turn(10).set(STAND({ mood: 'happy', look: [0, 0], blink: bio(t) }));
+      scTeacher.at(-2.6, 0, -2.0).turn(10).set(STAND({ mood: 'happy', look: [0, 0], blink: bio(t, 'scTeacher') }));
       shoot(SC.sc, V3(0.5, 1.42, 4.95), V3(0.25, 1.32, 4.05), V3(0.6, 1.04, 2.15), V3(0.6, 1.04, 2.15), k, { ...LOOKS.day, fov: 34, minD: 0.8 }, t);
       blit(); softSun(0.24, 0.86, 0.1);
     } });
@@ -899,6 +949,7 @@ export function buildShots(E) {
   // ── S21 · "Mum's a nurse. She works nights. She's never here when I leave." ──
   { const st = cut(24), tN = Wd('nights', 24), tL = Wd('leave', 25);
     add({ id: 'S21', at: st, note: 'kitchen, early morning: Mum in her nurse coat slips out of the side door with her bag (clock 6:40), Tess sits alone at the table with her cereal', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false;
       kitClock.userData.set(6, 40); KIT.door.userData.setOpen(0.55 + 0.3 * clamp(lt / 1.2));
       const k = eo(clamp(lt / d));
@@ -913,6 +964,7 @@ export function buildShots(E) {
   // ── S22 · "So on Sundays she signs ten blank notes. She leaves them on the fridge under the magnet." ──
   { const st = cut(26), tm = Wd('magnet', 27);
     add({ id: 'S22', at: st, note: 'the fridge door fills the frame: ten blank signed notes in two columns under one red magnet; slow push toward the magnet', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(FR_ALL); frStack.visible = true;
       const k = eo(clamp(lt / d));
       shoot(FR, V3(0.1, 2.3, 4.4), V3(0.0, 2.2, 3.7), V3(0, 1.9, 0), V3(0, 2.3, 0), k, { ...LOOKS.paper, fov: 40, minD: 0.8 }, t);
@@ -924,9 +976,10 @@ export function buildShots(E) {
   // ── S23 · "Just fill in the reason, love." ──
   { const st = cut(28);
     add({ id: 'S23', at: st, note: 'kitchen: Mum pats the stack of notes on the fridge and smiles down at Tess, who has her school bag on; the clock says Sunday morning', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false; kitClock.userData.set(8, 20); KIT.door.userData.setOpen(0);
       const k = eo(clamp(lt / d));
-      kitMum.at(1.15, 0, -4.45).turn(6).set(STAND({ mood: 'happy', armL: POSE.down, armR: [96 + 6 * Math.sin(t * 6), 14], look: [0.2, 0.15], blink: bio(t), talk: talk(t), bob: 0.025 }));
+      kitMum.at(1.15, 0, -4.45).turn(6).set(STAND({ mood: 'happy', armL: POSE.down, armR: [96 + 6 * Math.sin(t * 6), 14], look: [0.2, 0.15], blink: bio(t, 'kitMum'), talk: talk(t), bob: 0.025 }));
       kitTess.at(0.28, 0, -4.0).turn(-10).set(STAND({ mood: 'happy', armL: [56, -8], armR: [56, 8], look: [0.55, 0.15], blink: bio(t, 0.3), talk: 0 }));
       shoot(KIT.scene, V3(0.25, 1.58, 1.75), V3(0.7, 1.36, 0.55), V3(0.82, 1.16, -4.35), V3(0.9, 1.16, -4.35), k, { ...LOOKS.room, fov: 38 }, t);
       blit();
@@ -936,6 +989,7 @@ export function buildShots(E) {
   // ── S24 · "An old yellowed note sits at the bottom. It says: 'Please excuse ______ for Rule 13.' The name is scribbled out." ──
   { const st = cut(29), tR = Wd('Rule', 30);
     add({ id: 'S24', at: st, note: 'the fridge door, low: the old yellowed note, the blank before "for Rule 13." scribbled out in black ink; slow push in on the scribble', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(FR_ALL); frOld.visible = true;
       const k = eo(clamp(lt / d));
       shoot(FR, V3(-0.05, 1.3, 3.1), V3(0.0, 1.08, 2.65), V3(0, 0.97, 0), V3(0, 0.93, 0), k, { ...LOOKS.paper, fov: 34, minD: 0.6 }, t);
@@ -947,6 +1001,7 @@ export function buildShots(E) {
   // ── S25 · "I've never asked. And Wren? Wren is my sister." ──
   { const st = cut(31), tS = Wd('sister', 32);
     add({ id: 'S25', at: st, note: 'kitchen: Wren sits in her high chair; Tess leans in and tickles her, grinning; the fridge behind them', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false; kitClock.userData.set(9, 15);
       const k = eo(clamp(lt / d)), tk = 0.5 + 0.5 * Math.sin(lt * 7);
       kitWren.at(0.75, 0.082, -3.2).turn(0).set({ legs: 'sit', mood: 'laugh', armL: [120 + 14 * tk, -30], armR: [120 - 14 * tk, 30], talk: 0.5, blink: 0, look: [-0.3, 0.1], bob: 0.02 * tk });
@@ -959,6 +1014,7 @@ export function buildShots(E) {
   // ── S26 · "Ten months old. One tooth. She laughs at the ceiling light." ──
   { const st = cut(33), tT = Wd('tooth', 33);
     add({ id: 'S26', at: st, note: 'low close-up on Wren in the high chair, laughing up at the ceiling light, one tooth showing; camera tilts up toward the light', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false;
       const k = eo(clamp(lt / d)), lg = 0.4 + 0.6 * clamp((t - tT + 0.3) / 0.4);
       kitWren.at(0.75, 0.082, -3.2).turn(0).set({ legs: 'sit', mood: 'laugh', armL: [128 + 10 * Math.sin(lt * 8), -28], armR: [128 - 10 * Math.sin(lt * 8), 28], talk: 0.55, blink: 0, look: [-0.35, -0.75], bob: 0.03 * Math.abs(Math.sin(lt * 6)), head: [-10, -26, 0] });
@@ -975,9 +1031,10 @@ export function buildShots(E) {
   // ── S27 · "I'm not a bad kid. I'm just a kid who doesn't revise." ──
   { const st = cut(34), tJ = Wd('just', 35);
     add({ id: 'S27', at: st, note: 'Tess at the gate, day: she shrugs with both palms up, a little sheepish, then drops her hands and looks straight at camera', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(SC_ALL); const k = eo(clamp(lt / d)), sh = 1 - clamp((t - tJ + 0.25) / 0.35);
       scTess.at(0.55, 0, 2.2).turn(0).set(STAND({ mood: t > tJ ? 'neutral' : 'worried', armL: sh > 0.05 ? [50 + 30 * sh, -52 * sh] : POSE.down, armR: sh > 0.05 ? [50 + 30 * sh, 52 * sh] : POSE.down, look: [0, 0.02], blink: bio(t, 0.1), talk: talk(t) * 0.9, bob: 0.02 }));
-      scTeacher.at(-2.4, 0, -1.8).turn(10).set(STAND({ mood: 'happy', look: [0, 0], blink: bio(t) }));
+      scTeacher.at(-2.4, 0, -1.8).turn(10).set(STAND({ mood: 'happy', look: [0, 0], blink: bio(t, 'scTeacher') }));
       scSam.at(2.1, 0, 0.9).turn(-12).set(STAND({ mood: 'happy', look: [0, 0] }));
       shoot(SC.sc, V3(0.42, 1.5, 5.2), V3(0.55, 1.3, 4.2), V3(0.55, 1.04, 2.2), V3(0.55, 1.04, 2.2), k, { ...LOOKS.day, fov: 34, minD: 0.8 }, t);
       blit(); softSun(0.24, 0.86, 0.1);
@@ -987,6 +1044,7 @@ export function buildShots(E) {
   // ── S28 · "My first note was for cross-country. 'Tess has a bad knee.'" ──
   { const st = cut(36), tk = Wd('knee', 36);
     add({ id: 'S28', at: st, note: 'fridge close-up: NOTE FROM HOME — "Please excuse Tess from cross-country. Tess has a bad knee."; push in on the last line', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(FR_ALL); frKnee.visible = true;
       const k = eo(clamp(lt / d));
       shoot(FR, V3(0.08, 1.96, 4.1), V3(0.04, 1.82, 3.4), V3(0, 1.9, 0), V3(0, 1.72, 0), k, { ...LOOKS.paper, fov: 32, minD: 0.8 }, t);
@@ -997,6 +1055,7 @@ export function buildShots(E) {
   // ── S29 · "I sat in the hall while my class ran in the rain. My knee ached all day." ──
   { const st = cut(37), ta = Wd('ached', 38);
     add({ id: 'S29', at: st, note: 'the school hall: Tess sits on a blue plastic chair hugging her knee, rain streaking the big window behind her; slow push in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       const k = eo(clamp(lt / d)), th = 0.4 + 0.6 * clamp((t - ta + 0.3) / 0.5);
       hallTess.group.visible = true;
       hallTess.at(-1.28, -0.018, -3.56).turn(14).set({ legs: 'sit', mood: 'sad', armL: [72 + 6 * th, -30], armR: [72 + 6 * th, 30], look: [-0.1, 0.2], blink: bio(t, 0.2), talk: 0, head: [0, 10, 0], tears: 0 });
@@ -1008,6 +1067,7 @@ export function buildShots(E) {
   // ── S30 · "In November I wrote 'Tess has a sore throat'." ──
   { const st = cut(39), tt = Wd('throat', 39);
     add({ id: 'S30', at: st, note: 'fridge close-up: NOTE FROM HOME — "Please excuse Tess from school. Tess has a sore throat."; push in on the last line', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(FR_ALL); frThroat.visible = true;
       const k = eo(clamp(lt / d));
       shoot(FR, V3(0.08, 1.96, 4.1), V3(0.04, 1.82, 3.4), V3(0, 1.9, 0), V3(0, 1.72, 0), k, { ...LOOKS.paper, fov: 32, minD: 0.8 }, t);
@@ -1018,6 +1078,7 @@ export function buildShots(E) {
   // ── S31 · "The school believed it. So did my throat. I croaked for a week. 'You've gone quiet,' said Mum. 'Just a sore throat,' I said. She didn't ask." ──
   { const st = cut(40), tQ = Wd('quiet', 41), tJ = Wd('Just', 42), tA = Wd('ask', 42);
     add({ id: 'S31', at: st, note: 'kitchen: Tess stands by the counter croaking, hand at her throat; Mum beside her, tired from nights, looks at her then away; slow push', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false; kitClock.userData.set(15, 40);
       const k = eo(clamp(lt / d));
       const mTalk = t > tQ && t < tJ - 0.1, tTalk = t > tJ && t < tA - 0.05;
@@ -1031,6 +1092,7 @@ export function buildShots(E) {
   // ── S32 · "On Friday, we had a maths test. I had not revised. Not one line." ──
   { const st = cut(43), tr = Wd('revised', 44);
     add({ id: 'S32', at: st, note: 'the maths room, Friday: MATHS TEST FRIDAY 10:30 on the board; Tess at her desk staring at the blank test paper, everyone else writing', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(CLS_ALL); clsReset();
       const k = eo(clamp(lt / d));
       clsFill(t);
@@ -1044,6 +1106,7 @@ export function buildShots(E) {
   // ── S33 · "I stood at the fridge with a pen." ──
   { const st = cut(45);
     add({ id: 'S33', at: st, note: 'kitchen: Tess at the fridge door, pen in hand, the blank note under the magnet; side-on shot from the kitchen', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(8, 45); KIT.door.userData.setOpen(0);
       const k = eo(clamp(lt / d));
       const wp = 0.5 + 0.5 * Math.sin(lt * 10);
@@ -1058,6 +1121,7 @@ export function buildShots(E) {
   // ── S34 · I wrote: "Please excuse Tess from the maths test at ten thirty." ──
   { const st = cut(46), tt = Wd('thirty', 46);
     add({ id: 'S34', at: st, note: 'fridge close-up: the note reading "Please excuse Tess from the maths test at ten thirty."; the red pen moves across it as the line is spoken', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(FR_ALL); frMineA.visible = true; frPen.visible = true;
       const k = eo(clamp(lt / d)), kk = clamp((t - L(46)) / (tt - L(46)));
       frPen.position.set(lerp(0.32, -0.28, kk), lerp(1.7, 1.82, kk) + 0.05 * Math.sin(kk * 26), 0.09); frPen.rotation.set(0.4, 0.2, -0.8);
@@ -1069,6 +1133,7 @@ export function buildShots(E) {
   // ── S35 · Then: "Wren has a bad cough and kept Tess awake all night." ──
   { const st = cut(47), tW = Wd('Wren', 47);
     add({ id: 'S35', at: st, note: 'fridge close-up: the same note now carries a second paragraph — "Wren has a bad cough and kept Tess awake all night."; camera drifts down to the new words', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(FR_ALL); frMineB.visible = true; frPen.visible = true;
       const k = eo(clamp(lt / d)), kk = clamp((t - tW) / (Le(47) - tW));
       frPen.position.set(lerp(-0.3, 0.3, kk), 1.58 + 0.04 * Math.sin(kk * 30), 0.09); frPen.rotation.set(0.4, 0.2, -0.8);
@@ -1080,12 +1145,13 @@ export function buildShots(E) {
   // ── S36 · "I handed it in. The secretary stamped it and smiled. 'Off you go, Tess. Look after that little sister.'" ──
   { const st = cut(48), tStamp = Wd('stamped', 48), tGo = Wd('Off', 49);
     add({ id: 'S36', at: st, note: 'school office: Tess at the counter with her back to us, the secretary behind the glass lifts the rubber stamp and brings it down — STAMP — then beams at Tess', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(OFF_ALL); offNote.visible = true; OFF.stamp.visible = true;
       const k = eo(clamp(lt / d));
       const lift = clamp((t - (tStamp - 0.42)) / 0.2) * (1 - clamp((t - (tStamp - 0.06)) / 0.1));
       OFF.stamp.position.set(0.75, 1.14 + 0.24 * lift, -4.18);
       offSec.at(0.55, 0, -5.35).turn(4).set(STAND({ mood: t > tStamp ? 'happy' : 'neutral', armL: POSE.down, armR: [74 + 22 * lift, 14], look: [-0.15, 0.3], blink: bio(t, 0.3), talk: t > tGo ? talk(t) * 0.9 : 0, bob: 0.02 }));
-      offTess.at(-0.15, 0, -2.7).turn(170).set(STAND({ mood: 'worried', armL: POSE.down, armR: [74, -10], look: [0, 0], blink: bio(t), talk: 0, bob: 0.015 }));
+      offTess.at(-0.15, 0, -2.7).turn(170).set(STAND({ mood: 'worried', armL: POSE.down, armR: [74, -10], look: [0, 0], blink: bio(t, 'offTess'), talk: 0, bob: 0.015 }));
       shoot(OFF.scene, V3(1.35, 1.74, 0.8), V3(1.05, 1.58, 0.0), V3(0.45, 1.28, -4.6), V3(0.48, 1.3, -4.9), k, { ...LOOKS.room, fov: 38 }, t);
       blit(); vignette2D(0.16, '0,0,0');
     } });
@@ -1094,6 +1160,7 @@ export function buildShots(E) {
   // ── S37 · "At ten thirty-two, my phone buzzed." ──
   { const st = cut(50), tB = Wd('buzzed', 50);
     add({ id: 'S37', at: st, note: 'corridor close-up: Tess pulls her phone out of her blazer; the lock screen lights up — FRIDAY 12, 10:32, MUM, Voice note, with the red mic dot; the phone buzzes in her hand', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(COR_ALL); const k = eo(clamp(lt / d)), bz = t > tB - 0.5 ? Math.sin((t - tB + 0.5) * 46) * Math.exp(-Math.max(0, t - tB + 0.5) * 2.2) : 0;
       corTess.at(0.3, 0, -4.2).turn(0).set(STAND({ mood: 'neutral', armL: POSE.down, armR: [92, -6], look: [0.05, 0.3], blink: bio(t, 0.2), talk: 0 }));
       corPhone.visible = true; corPhone.position.set(0.47 + 0.012 * bz, 1.02, -3.6); corPhone.rotation.set(0, -0.08 + 0.05 * bz, 0.04 * bz); corPhone.scale.setScalar(2.3); corPhone.userData.setScreen('lock', 'mum');
@@ -1105,9 +1172,10 @@ export function buildShots(E) {
   // ── S38 · "A voice note from Mum. Behind her voice, a cough. Small and rough. Going on, and on." ──
   { const st = cut(51), tC = Wd('cough', 51), tOn = Wd('on', 52);
     add({ id: 'S38', at: st, note: 'extreme close-up on the phone: the voice note playing, waveform bars jumping, 0:07 / 0:14; the phone shakes a little at each cough behind Mum voice', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(COR_ALL); const k = eo(clamp(lt / d));
       const jit = t > tC ? Math.sin((t - tC) * 38) * Math.exp(-Math.max(0, t - tC) * 4) * 0.012 + (t > tOn ? Math.sin((t - tOn) * 34) * Math.exp(-Math.max(0, t - tOn) * 3) * 0.012 : 0) : 0;
-      corTess.at(0.3, 0, -4.2).turn(0).set(STAND({ mood: 'worried', armL: POSE.down, armR: [92, -6], look: [0.05, 0.3], blink: bio(t), talk: 0 }));
+      corTess.at(0.3, 0, -4.2).turn(0).set(STAND({ mood: 'worried', armL: POSE.down, armR: [92, -6], look: [0.05, 0.3], blink: bio(t, 'corTess'), talk: 0 }));
       corPhone.visible = true; corPhone.position.set(0.44 + jit, 1.05 + 0.4 * jit, -3.55); corPhone.rotation.set(0, -0.06, 0.03 + jit * 2); corPhone.scale.setScalar(3.3); corPhone.userData.setScreen('play', 'mum');
       shoot(COR.scene, V3(0.46, 1.1, -2.95), V3(0.45, 1.07, -3.12), V3(0.44, 1.05, -3.55), V3(0.44, 1.05, -3.55), k, { ...LOOKS.room, macro: true, fov: 34, minD: 0.35 }, t);
       blit(); vignette2D(0.26, '0,0,0');
@@ -1120,6 +1188,7 @@ export function buildShots(E) {
   // ── S39 · "Tess." Mum sounded frightened. "Wren hasn't stopped since ten." "It sounds like it's coming from the bottom of a note." ──
   { const st = cut(53), tH = Wd('hasn', 53), tB = Wd('bottom', 54);
     add({ id: 'S39', at: st, note: 'corridor: Tess has the phone pressed to her ear, frozen; kids blur past behind her; the colour drains from the frame as Mum says it sounds like it is coming from the bottom of a note', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(COR_ALL); const k = eo(clamp(lt / d));
       corTess.at(0.3, 0, -4.25).turn(0).set(STAND({ mood: t > tH - 0.1 ? 'scared' : 'worried', armL: [54, -6], armR: [t > tH - 0.3 ? 126 : 92, -14], look: [0, 0.05], blink: 0, talk: 0, head: [0, 0, 0], sweat: 0.4 * clamp((t - tB) / 0.6) }));
       corPhone.visible = true; corPhone.position.set(0.55, 1.1, -4.02); corPhone.rotation.set(0, -0.4, 0.1); corPhone.scale.setScalar(1.6); corPhone.userData.setScreen('play', 'mum');
@@ -1133,10 +1202,11 @@ export function buildShots(E) {
   // ── S40 · "I went cold. The school believed the note. So did Wren's body." ──
   { const st = cut(55), tW = Wd('Wren', 57);
     add({ id: 'S40', at: st, note: 'kitchen: Tess stands rigid with her arms hugged round herself, cold blue; behind her Wren in the high chair coughs and shakes', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = false; kitClock.userData.set(10, 50);
       const k = eo(clamp(lt / d)), cg = 0.45 + 0.35 * Math.abs(Math.sin(t * 9));
       kitTess.at(0.5, 0, -4.3).turn(4).set(STAND({ mood: 'scared', armL: [70, -42], armR: [70, 42], look: [0.05, 0.15], blink: 0, talk: 0, head: [0, 8, 0], bob: 0.012 }));
-      kitWren.at(0.75, 0.082, -3.2).turn(0).set({ legs: 'sit', mood: 'sad', armL: [70 + 20 * cg, -30], armR: [70 + 20 * cg, 30], talk: t > tW - 0.2 ? 0.55 + 0.45 * Math.abs(Math.sin(t * 17)) : 0, blink: bio(t), look: [0, 0.1], bob: 0.03 * cg, head: [0, 8, 0] });
+      kitWren.at(0.75, 0.082, -3.2).turn(0).set({ legs: 'sit', mood: 'sad', armL: [70 + 20 * cg, -30], armR: [70 + 20 * cg, 30], talk: t > tW - 0.2 ? 0.55 + 0.45 * Math.abs(Math.sin(t * 17)) : 0, blink: bio(t, 'kitWren'), look: [0, 0.1], bob: 0.03 * cg, head: [0, 8, 0] });
       shoot(KIT.scene, V3(0.25, 1.5, 1.5), V3(0.55, 1.24, 0.1), V3(0.72, 0.98, -3.6), V3(0.62, 0.95, -3.5), k, { ...LOOKS.room, fov: 36 }, t);
       blit(); cold2D(0.62); puffs2D(t, { x: 0.56, y: 0.42, n: 8, a: 0.4 * clamp((t - tW + 0.2) / 0.3), spread: 0.07, rise: 0.13, col: '235,242,255', seed: 12 });
     } });
@@ -1145,11 +1215,12 @@ export function buildShots(E) {
   // ── S41 · "I got home by ten past twelve." ──
   { const st = cut(58);
     add({ id: 'S41', at: st, note: 'kitchen, lunchtime: the side door swings open and Tess bursts in, bag still on; across the room Mum stands facing her with Wren on her hip; the wall clock reads 12:10', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 10); KIT.door.userData.setOpen(0.55 + 0.35 * clamp(lt / 0.8));
       const k = eo(clamp(lt / d));
       const tx = lerp(-2.6, -1.8, clamp(lt / d));
       kitTess.at(tx, 0, -4.2).turn(104).set({ legs: 'walk', phase: lt * 7, mood: 'scared', armL: POSE.forward, armR: POSE.forward, look: [0, 0.05], blink: 0, talk: 0, lean: 5 });
-      kitMum.at(1.1, 0, -4.2).turn(-62).set(STAND({ mood: 'worried', armL: [78, -32], armR: [78, 32], look: [0, 0.1], blink: bio(t), talk: 0 }));
+      kitMum.at(1.1, 0, -4.2).turn(-62).set(STAND({ mood: 'worried', armL: [78, -32], armR: [78, 32], look: [0, 0.1], blink: bio(t, 'kitMum'), talk: 0 }));
       putHipG(kitWren, kitMum, 1.1, -4.2, -62, 1, 0.42, 0.05, 168);
       kitWren.set({ legs: 'stand', mood: 'sad', talk: talk(t) * 0.8, armL: [80, -20], armR: [80, 20], look: [0, 0], blink: bio(t, 0.3), bob: 0.03 * Math.abs(Math.sin(t * 15)) });
       shoot(KIT.scene, V3(0.05, 1.72, 3.6), V3(-0.15, 1.52, 2.6), V3(-0.45, 1.12, -4.4), V3(-0.5, 1.12, -4.5), k, { ...LOOKS.room, fov: 50 }, t);
@@ -1160,6 +1231,7 @@ export function buildShots(E) {
   // ── S42 · "Wren was coughing into Mum's shoulder." ──
   { const st = cut(59);
     add({ id: 'S42', at: st, note: 'close two-shot: Wren held at Mum hip, face buried in her shoulder, coughing in little jerks; Mum pats her back, eyes on Tess off-screen', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 10);
       const k = eo(clamp(lt / d)), cg = Math.abs(Math.sin(t * 15));
       kitMum.at(0.95, 0, -4.3).turn(12).set(STAND({ mood: 'worried', armL: [78, -36], armR: [78, 36], look: [-0.35, 0.15], blink: bio(t, 0.3), talk: 0, bob: 0.012 + 0.012 * cg, head: [0, 6, 0] }));
@@ -1173,11 +1245,12 @@ export function buildShots(E) {
   // ── S43 · "Mum listened to her chest with her stethoscope." ──
   { const st = cut(60);
     add({ id: 'S43', at: st, note: 'kitchen: Mum holds the stethoscope bell to Wren chest while Wren sits on her hip; Tess hovers at the left, hands clasped, watching', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 12); KIT.highChair.visible = false;
       const k = eo(clamp(lt / d));
       kitMum.at(0.95, 0, -4.3).turn(8).set(STAND({ mood: 'worried', armL: [74, -26], armR: [78, 36], look: [0.25, 0.25], blink: bio(t, 0.3), talk: 0, head: [0, 8, 0], bob: 0.015 }));
       putHipG(kitWren, kitMum, 0.95, -4.3, 8, 1, 0.43, 0.05, 172);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0.35 + 0.25 * Math.sin(t * 9), armL: [70, -14], armR: [70, 14], look: [0, 0], blink: bio(t), bob: 0.02 * Math.abs(Math.sin(t * 11)) });
+      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0.35 + 0.25 * Math.sin(t * 9), armL: [70, -14], armR: [70, 14], look: [0, 0], blink: bio(t, 'kitWren'), bob: 0.02 * Math.abs(Math.sin(t * 11)) });
       kitSteth.visible = true; kitSteth.position.set(1.06, 0.93, -4.0); kitSteth.rotation.set(0.15, 0.25, 0.8); kitSteth.scale.setScalar(1.3);
       kitTess.at(-0.32, 0, -3.95).turn(24).set(STAND({ mood: 'scared', armL: [70, 6], armR: [70, -6], look: [0.5, 0.05], blink: bio(t, 0.4), talk: 0, bob: 0.012 }));
       shoot(KIT.scene, V3(0.42, 1.58, -0.7), V3(0.48, 1.5, -1.15), V3(0.9, 1.24, -4.3), V3(0.95, 1.25, -4.3), k, { ...LOOKS.room, fov: 36, minD: 0.7 }, t);
@@ -1188,11 +1261,12 @@ export function buildShots(E) {
   // ── S44 · "Nothing in her chest," she said. "It's a note cough." ──
   { const st = cut(61);
     add({ id: 'S44', at: st, note: 'close on Mum and Wren: Mum straightens up from listening, stethoscope in hand, and says it quietly — nothing in her chest, it is a note cough', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 12); KIT.highChair.visible = false;
       const k = eo(clamp(lt / d));
       kitMum.at(0.95, 0, -4.3).turn(8).set(STAND({ mood: 'worried', armL: [72, -24], armR: [70, 34], look: [0.12, 0.2], blink: bio(t, 0.3), talk: talk(t), head: [0, 4, 0], bob: 0.02 }));
       putHipG(kitWren, kitMum, 0.95, -4.3, 8, 1, 0.43, 0.05, 172);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [76, -18], armR: [76, 18], look: [0, 0], blink: bio(t), bob: 0.01 });
+      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [76, -18], armR: [76, 18], look: [0, 0], blink: bio(t, 'kitWren'), bob: 0.01 });
       kitSteth.visible = true; kitSteth.position.set(0.86, 0.86, -4.06); kitSteth.rotation.set(0.1, 0.2, 1.1); kitSteth.scale.setScalar(1.2);
       kitTess.group.visible = false;
       shoot(KIT.scene, V3(0.45, 1.58, -0.7), V3(0.5, 1.5, -1.15), V3(1.0, 1.26, -4.3), V3(1.0, 1.26, -4.3), k, { ...LOOKS.room, fov: 34, minD: 0.7 }, t);
@@ -1208,11 +1282,12 @@ export function buildShots(E) {
   // ── S45 · "Then she looked at me. 'What did you write?'" ──
   { const st = cut(62), tW = Wd('What', 62);
     add({ id: 'S45', at: st, note: 'kitchen, close on Mum: Wren on her hip, Mum lifts her head and looks straight across at Tess, stethoscope still in her hand; camera pushes in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 12); KIT.highChair.visible = false;
       const k = eo(clamp(lt / d));
       kitMum.at(0.95, 0, -4.3).turn(8).set(STAND({ mood: t > tW - 0.1 ? 'sad' : 'worried', armL: [72, -24], armR: [70, 34], look: [lerp(0.1, -0.45, clamp((t - tW + 0.5) / 0.4)), 0.12], blink: bio(t, 0.2), talk: t > tW + 0.35 ? talk(t) * 0.9 : 0, head: [lerp(0, -14, clamp((t - tW + 0.5) / 0.4)), 2, 0], bob: 0.018 }));
       putHipG(kitWren, kitMum, 0.95, -4.3, 8, 1, 0.42, 0.05, 172);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [74, -18], armR: [74, 18], look: [0, 0], blink: bio(t), bob: 0.012 });
+      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [74, -18], armR: [74, 18], look: [0, 0], blink: bio(t, 'kitWren'), bob: 0.012 });
       kitSteth.visible = true; kitSteth.position.set(0.86, 0.86, -4.06); kitSteth.rotation.set(0.1, 0.2, 1.1); kitSteth.scale.setScalar(1.2);
       shoot(KIT.scene, V3(0.45, 1.58, -0.7), V3(0.5, 1.5, -1.15), V3(0.95, 1.27, -4.3), V3(0.97, 1.27, -4.3), k, { ...LOOKS.room, fov: 34, minD: 0.7 }, t);
       blit(); vignette2D(0.22, '0,0,10');
@@ -1222,6 +1297,7 @@ export function buildShots(E) {
   // ── S46 · "I told her. Every word." ──
   { const st = cut(63), tE = Wd('Every', 63);
     add({ id: 'S46', at: st, note: 'kitchen, close on Tess: she looks down at her socks, then up at Mum, and says it all in a rush, hands twisting together', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 12); KIT.highChair.visible = false;
       const k = eo(clamp(lt / d));
       kitTess.at(-0.42, 0, -4.0).turn(10).set(STAND({ mood: t > tE ? 'sad' : 'scared', armL: [56, 6], armR: [56, -6], look: [0.05, lerp(0.35, 0.0, clamp((t - tE + 0.4) / 0.5))], blink: bio(t, 0.3), talk: talk(t) * 0.95, head: [0, lerp(12, 0, clamp((t - tE + 0.4) / 0.5)), 0], bob: 0.014 }));
@@ -1233,6 +1309,7 @@ export function buildShots(E) {
   // ── S47 · "Mum shut her eyes. 'I signed it. You wrote the reason.'" ──
   { const st = cut(64), tSig = Wd('signed', 64);
     add({ id: 'S47', at: st, note: 'kitchen, close on Mum: she shuts her eyes and holds Wren a little tighter; Wren rests her head on her shoulder; camera steady push', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 13); KIT.highChair.visible = false;
       const k = eo(clamp(lt / d)), shut = clamp((t - (L(64) + 0.3)) / 0.3) * (1 - clamp((t - tSig + 0.5) / 0.4) * 0 + 0);
       kitMum.at(0.95, 0, -4.3).turn(6).set(STAND({ mood: 'sad', armL: [76, -30], armR: [78, 34], look: [0, 0.15], blink: shut > 0.5 ? 1 : bio(t, 0.2), talk: t > tSig - 0.05 ? talk(t) * 0.85 : 0, head: [0, 8, 0], bob: 0.016 }));
@@ -1247,6 +1324,7 @@ export function buildShots(E) {
   // ── S48 · "'Can I write that she's better?'" ──
   { const st = cut(65), tC = Wd('Can', 65);
     add({ id: 'S48', at: st, note: 'kitchen, close on Tess: she leans forward, hands open and hopeful, eyes wide', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 13); KIT.highChair.visible = false;
       const k = eo(clamp(lt / d));
       kitTess.at(-0.42, 0, -4.0).turn(10).set(STAND({ mood: 'worried', armL: [62, -22], armR: [62, 22], look: [0.05, 0], blink: bio(t, 0.2), talk: talk(t) * 0.95, lean: 5, bob: 0.02 }));
@@ -1258,11 +1336,12 @@ export function buildShots(E) {
   // ── S49 · "'No.' Mum shook her head. 'It has to be the hand that signed it.'" ──
   { const st = cut(66), tNo = Wd('No', 66), tHand = Wd('hand', 66);
     add({ id: 'S49', at: st, note: 'kitchen, two-shot: Mum shakes her head, Wren on her hip; Tess at the left, arms dropping; the fridge with the signed note behind them', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 14); KIT.highChair.visible = false;
       const k = eo(clamp(lt / d)), shk = t > tNo - 0.05 && t < tNo + 0.75 ? Math.sin((t - tNo) * 15) : 0;
       kitMum.at(0.95, 0, -4.3).turn(-4).set(STAND({ mood: 'sad', armL: [74, -28], armR: [76, 32], look: [-0.4, 0.1], blink: bio(t, 0.3), talk: t > tHand - 0.3 ? talk(t) * 0.85 : t > tNo - 0.02 && t < tNo + 0.3 ? 0.6 : 0, head: [shk * 16, 6, 0], bob: 0.015 }));
       putHipG(kitWren, kitMum, 0.95, -4.3, -4, 1, 0.42, 0.05, 172);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [76, -16], armR: [76, 16], look: [-0.2, 0], blink: bio(t), bob: 0.02 * Math.abs(shk) });
+      kitWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [76, -16], armR: [76, 16], look: [-0.2, 0], blink: bio(t, 'kitWren'), bob: 0.02 * Math.abs(shk) });
       kitTess.at(-0.42, 0, -4.0).turn(12).set(STAND({ mood: 'sad', armL: [50, 4], armR: [50, -4], look: [0.35, 0], blink: bio(t, 0.4), talk: 0, head: [0, 10 + 4 * Math.abs(shk), 0], bob: 0.01 }));
       shoot(KIT.scene, V3(0.12, 1.62, 1.7), V3(0.18, 1.46, 1.0), V3(0.28, 1.15, -4.2), V3(0.3, 1.15, -4.2), k, { ...LOOKS.room, fov: 38 }, t);
       blit(); vignette2D(0.2, '0,0,10');
@@ -1272,6 +1351,7 @@ export function buildShots(E) {
   // ── S50 · "'Then write it!'" ──
   { const st = cut(67), tTh = Wd('Then', 67);
     add({ id: 'S50', at: st, note: 'kitchen, close on Tess: she throws her hands out, determined, almost shouting; snap push on the word', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 14); KIT.highChair.visible = false;
       const k = eio(clamp(lt / d)), thr = clamp((t - (tTh - 0.1)) / 0.18);
       kitTess.at(-0.42, 0, -4.0).turn(10).set(STAND({ mood: t > tTh - 0.05 ? 'determined' : 'sad', armL: [lerp(52, 78, thr), lerp(4, -44, thr)], armR: [lerp(52, 78, thr), lerp(-4, 44, thr)], look: [0.05, 0], blink: 0, talk: t > tTh - 0.05 ? talk(t) : 0, lean: 4 * thr, bob: 0.022 }));
@@ -1283,11 +1363,12 @@ export function buildShots(E) {
   // ── S51 · "Mum looked at the clock. Then at Wren. 'The office box. Before the caretaker locks the gate.'" ──
   { const st = cut(68), tCl = Wd('clock', 68), tWr = Wd('Wren', 68), tBox = Wd('office', 69), tLock = Wd('locks', 69);
     add({ id: 'S51', at: st, note: 'kitchen: Mum glances up at the wall clock (12:14), then down at Wren on her hip, then at Tess; the camera tilts up to include the clock, then settles back on the three of them', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 14); KIT.highChair.visible = false;
       const k = eo(clamp(lt / d)), up = clamp((t - (tCl - 0.45)) / 0.3) * (1 - clamp((t - tWr + 0.2) / 0.35));
       kitMum.at(0.95, 0, -4.3).turn(-6).set(STAND({ mood: 'sad', armL: [74, -28], armR: [76, 32], look: [lerp(-0.3, 0.3, up), lerp(0.08, -0.35, up)], blink: bio(t, 0.2), talk: t > tBox - 0.05 ? talk(t) * 0.9 : 0, head: [lerp(-8, 4, up), lerp(4, -16, up), 0], bob: 0.016 }));
       putHipG(kitWren, kitMum, 0.95, -4.3, -6, 1, 0.42, 0.05, 168);
-      kitWren.set({ legs: 'stand', mood: 'sad', talk: t < 113 ? 0 : 0.15, armL: [78, -18], armR: [78, 18], look: [0, 0], blink: bio(t), bob: 0.012 });
+      kitWren.set({ legs: 'stand', mood: 'sad', talk: t < 113 ? 0 : 0.15, armL: [78, -18], armR: [78, 18], look: [0, 0], blink: bio(t, 'kitWren'), bob: 0.012 });
       kitTess.at(-0.42, 0, -4.0).turn(14).set(STAND({ mood: 'worried', armL: [52, 4], armR: [52, -4], look: [0.35, -0.1 * up], blink: bio(t, 0.4), talk: 0, bob: 0.014 }));
       const tgt = mix(V3(0.25, 1.75, -5.54), V3(0.3, 1.16, -4.15), clamp((t - tWr + 0.2) / 0.7));
       const tg0 = V3(0.28, 1.5, -4.3);
@@ -1300,10 +1381,11 @@ export function buildShots(E) {
   // ── S52 · "At eight that night, we stood at the school gate. The office light was still on." ──
   { const st = cut(70), tL = Wd('light', 71);
     add({ id: 'S52', at: st, note: 'night: the school gate under the lamp, the tall brick gatehouse on the right; one office window still glows warm; Mum, Tess and Wren stand small at the gate looking at it; slow crane push in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       hide(GN_ALL); const k = eo(clamp(lt / d)), lit = 0.6 + 0.4 * clamp((t - tL + 0.6) / 0.6);
-      gnMum.at(2.7, 0, 4.65).turn(10).set(STAND({ mood: 'worried', armL: [70, -24], armR: [74, 26], look: [-0.2, 0.1], blink: bio(t), talk: 0, bob: 0.015 }));
+      gnMum.at(2.7, 0, 4.65).turn(10).set(STAND({ mood: 'worried', armL: [70, -24], armR: [74, 26], look: [-0.2, 0.1], blink: bio(t, 'gnMum'), talk: 0, bob: 0.015 }));
       putHipG(gnWren, gnMum, 2.7, 4.65, 10, 1, 0.42, 0.05, 170);
-      gnWren.set({ legs: 'stand', mood: 'neutral', talk: 0, armL: [74, -16], armR: [74, 16], look: [0, 0], blink: bio(t), bob: 0.01 });
+      gnWren.set({ legs: 'stand', mood: 'neutral', talk: 0, armL: [74, -16], armR: [74, 16], look: [0, 0], blink: bio(t, 'gnWren'), bob: 0.01 });
       gnTess.at(1.88, 0, 4.9).turn(-6).set(STAND({ mood: 'worried', armL: POSE.down, armR: POSE.down, look: [0.1, 0.15], blink: bio(t, 0.4), talk: 0, bob: 0.016 }));
       shoot(GN.sc, V3(1.5, 2.05, 9.7), V3(1.95, 1.75, 8.2), V3(2.4, 1.62, 3.9), V3(2.7, 1.45, 3.7), k, { ...LOOKS.night, fov: 40, exposure: 1.5, vignette: 0.22 }, t);
       blit(); vignette2D(0.3, '0,0,8');
@@ -1313,6 +1395,7 @@ export function buildShots(E) {
   // ── S53 · "Under the brass hatch, the sign read NOTES FROM HOME." ──
   { const st = cut(72), tSig = Wd('NOTES', 72);
     add({ id: 'S53', at: st, note: 'night, close on the brass hatch in the gatehouse wall: the plate under the lamp reads OFFICE BOX · AFTER HOURS and the hatch itself is engraved NOTES FROM HOME; slow push in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       hide(GN_ALL); const k = eo(clamp(lt / d));
       shoot(GN.sc, V3(2.55, 1.78, 6.2), V3(2.95, 1.62, 5.35), V3(3.28, 1.62, 3.36), V3(3.3, 1.56, 3.36), k, { ...LOOKS.night, macro: true, fov: 34, minD: 0.8 }, t);
       blit(); vignette2D(0.28, '0,0,8');
@@ -1323,12 +1406,13 @@ export function buildShots(E) {
   // ── S54 · "Mum wrote on her knee, Wren on her hip. Wren coughed at every line. I read it upside down." ──
   { const st = cut(73), tW1 = Wd('Wren', 74), tC = Wd('coughed', 74);
     add({ id: 'S54', at: st, note: 'night at the hatch: Mum holds the note flat on her raised knee and writes with a pen, Wren on her hip; the paper is tilted toward us; every few words Wren coughs and the page jumps', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       hide(GN_ALL); gnBigA.visible = true; gnBigA.position.set(3.42, 1.12, 4.42); gnBigA.rotation.set(-0.62, 0.02, -0.03);
       const k = eo(clamp(lt / d)), cg = clamp((t - (tC - 0.1)) / 0.15) * (1 - clamp((t - (tC + 0.35)) / 0.3)), cg2 = clamp((t - (L(74) + 0.1)) / 0.15) * (1 - clamp((t - (L(74) + 0.4)) / 0.3));
       const c = Math.max(cg, cg2), wp = 0.5 + 0.5 * Math.sin(lt * 11);
       gnMum.at(3.5, 0, 4.9).turn(-8).set(STAND({ mood: 'sad', armL: POSE.down, armR: [64 + 4 * wp, -6], look: [0, 0.35], blink: bio(t, 0.3), talk: 0, head: [0, 10, 0], bob: 0.012 + 0.02 * c }));
       putHipG(gnWren, gnMum, 3.5, 4.9, -8, -1, 0.42, 0.04, 170);
-      gnWren.set({ legs: 'stand', mood: 'sad', talk: c > 0.2 ? 0.6 + 0.4 * Math.abs(Math.sin(t * 17)) : 0, armL: [84, -18], armR: [84, 18], look: [0, 0], blink: c > 0.2 ? 1 : bio(t), bob: 0.03 * c, sweat: 0.3 });
+      gnWren.set({ legs: 'stand', mood: 'sad', talk: c > 0.2 ? 0.6 + 0.4 * Math.abs(Math.sin(t * 17)) : 0, armL: [84, -18], armR: [84, 18], look: [0, 0], blink: c > 0.2 ? 1 : bio(t, 'gnWren'), bob: 0.03 * c, sweat: 0.3 });
       gnTess.at(2.55, 0, 5.1).turn(14).set(STAND({ mood: 'worried', armL: [70, -6], armR: [86, 8], look: [0.35, -0.1], blink: bio(t, 0.4), talk: 0, bob: 0.012 }));
       gnTess.hold('R', gnPhone); gnPhone.visible = true;
       const jig = 0.006 * Math.sin(lt * 30) * (0.4 + c);
@@ -1341,6 +1425,7 @@ export function buildShots(E) {
   // ── S55 · "'Wren has finished coughing. She will sleep tonight.'" ──
   { const st = cut(75);
     add({ id: 'S55', at: st, note: 'close on the note in Mum hand, lit by the lamp: NOTE FROM HOME, Friday 12 — "Wren has finished coughing. She will sleep tonight."; the pen touches the page; slow push', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       hide(GN_ALL); gnBigA.visible = true; gnBigA.position.set(3.3, 1.42, 4.35); gnBigA.rotation.set(-0.1, 0.03, -0.02);
       const k = eo(clamp(lt / d));
       if (!gnPen) gnPen = makeGnPen(); gnPen.visible = true;
@@ -1353,6 +1438,7 @@ export function buildShots(E) {
   // ── S56 · "'And Tess will sit her maths test on Monday.'" ──
   { const st = cut(76), tM = Wd('Monday', 76);
     add({ id: 'S56', at: st, note: 'close on the note: a third and fourth line appear — "And Tess will sit her maths test on Monday." The pen rests on Monday; a tiny sparkle as it lands', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       hide(GN_ALL); gnBigB.visible = true; gnBigB.position.set(3.3, 1.42, 4.35); gnBigB.rotation.set(-0.1, 0.03, -0.02);
       const k = eo(clamp(lt / d));
       if (!gnPen) gnPen = makeGnPen(); gnPen.visible = true;
@@ -1366,13 +1452,14 @@ export function buildShots(E) {
   // ── S57 · "Mum posted it through the brass slot." ──
   { const st = cut(77), tPo = Wd('posted', 77);
     add({ id: 'S57', at: st, note: 'night at the gatehouse wall: Mum steps to the hatch and slides the folded note into the brass slot; Wren on her hip, Tess watching from the side; slow push toward the slot as the note goes in', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       hide(GN_ALL); gnSlip.visible = true;
       const k = eo(clamp(lt / d)), kp = clamp((t - (tPo - 0.55)) / 0.7);
       gnSlip.position.set(3.3, lerp(1.44, 1.47, kp), lerp(4.05, 3.36, kp)); gnSlip.rotation.set(0.02, 0.02, 0.04 * (1 - kp));
       const sx = lerp(2.72, 3.02, eo(kp));
       gnMum.at(sx, 0, lerp(4.75, 4.18, eo(kp))).turn(168).set(STAND({ mood: 'worried', armL: [72, -20], armR: [78 + 10 * kp, 10], look: [0, 0.1], blink: bio(t, 0.3), talk: 0, lean: 4 * kp, bob: 0.015 }));
       putHipG(gnWren, gnMum, sx, lerp(4.75, 4.18, eo(kp)), 168, 1, 0.42, 0.05, 170);
-      gnWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [76, -16], armR: [76, 16], look: [0, 0], blink: bio(t), bob: 0.01 });
+      gnWren.set({ legs: 'stand', mood: 'sad', talk: 0, armL: [76, -16], armR: [76, 16], look: [0, 0], blink: bio(t, 'gnWren'), bob: 0.01 });
       gnTess.at(2.0, 0, 5.4).turn(24).set(STAND({ mood: 'worried', armL: [66, -6], armR: [86, 8], look: [0, 0.1], blink: bio(t, 0.4), talk: 0, bob: 0.012 }));
       shoot(GN.sc, V3(5.3, 1.62, 5.7), V3(4.7, 1.52, 5.05), V3(3.45, 1.38, 3.8), V3(3.32, 1.42, 3.45), k, { ...LOOKS.night, fov: 36, minD: 0.9, exposure: 1.2 }, t);
       blit(); vignette2D(0.28, '0,0,8');
@@ -1382,6 +1469,7 @@ export function buildShots(E) {
   // ── S58 · "Ping. Wren stopped. Mid-cough. Just stopped." ──
   { const st = cut(78), tPing = Wd('Ping', 78), tMid = Wd('Mid', 79);
     add({ id: 'S58', at: st, note: 'night: Wren on Mum hip, mid-cough, mouth open, eyes squeezed — PING rings out from the brass hatch behind her — and she freezes: mouth shuts, eyes snap open, body still', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       hide(GN_ALL); gnNote.visible = false;
       const k = eo(clamp(lt / d)), after = t > tPing, cg = after ? 0 : 0.5 + 0.5 * Math.abs(Math.sin(t * 17));
       gnMum.at(3.05, 0, 4.55).turn(-8).set(STAND({ mood: 'worried', armL: [72, -26], armR: [76, 30], look: [0.15, 0.05], blink: bio(t, 0.3), talk: 0, bob: 0.012 }));
@@ -1397,6 +1485,7 @@ export function buildShots(E) {
   // ── S59 · "She looked at the ceiling light. And laughed." ──
   { const st = cut(80), tL = Wd('light', 80), tLa = Wd('laughed', 80);
     add({ id: 'S59', at: st, note: 'night: Wren lifts her head, looks up at the warm lamp over the hatch, and laughs — one tooth showing — the camera tilts up after her gaze into the light', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       hide(GN_ALL); const k = eo(clamp(lt / d)), up = eio(clamp((t - tL + 0.35) / 0.8)), la = clamp((t - tLa + 0.1) / 0.25);
       gnMum.at(3.05, 0, 4.55).turn(-8).set(STAND({ mood: 'neutral', armL: [72, -26], armR: [76, 30], look: [0.1, -0.3 * up], blink: bio(t, 0.3), talk: 0, bob: 0.012 }));
       putHipG(gnWren, gnMum, 3.05, 4.55, -8, 1, 0.5, 0.05, 0); // 2026-12-31: face Wren out so the look-up + laugh (one tooth) is visible
@@ -1416,6 +1505,7 @@ export function buildShots(E) {
   // ── S60 · "'Monday?' I said. 'The test was Friday.' 'Then you'd better revise,' said Mum." ──
   { const st = cut(81), tTh = Wd('Then', 82), tRev = Wd('revise', 82);
     add({ id: 'S60', at: st, note: 'night at the gate: two-shot of Tess on the left (phone still in hand, indignant) and Mum on the right with Wren on her hip (calm, one eyebrow up); the lit hatch glows behind them', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 1 });
       hide(GN_ALL); const k = eo(clamp(lt / d));
       const tessTalk = t < tTh - 0.15, mumTalk = t > tTh + 0.25 && t < tRev + 0.35;
       gnTess.at(2.12, 0, 4.9).turn(20).set(STAND({ mood: 'shock', armL: [58, -10], armR: [96 + 6 * Math.sin(t * 6), 10], look: [0.45, 0.02], blink: bio(t, 0.2), talk: tessTalk ? talk(t) * 0.95 : 0, head: [0, 0, 0], bob: 0.022 }));
@@ -1431,6 +1521,7 @@ export function buildShots(E) {
   // ── S61 · "I did. I got a C. Wren hasn't coughed since." ──
   { const st = cut(83), tC = Wd('C', 83), tW = Wd('Wren', 83);
     add({ id: 'S61', at: st, note: 'the maths room, Monday: Tess at her desk holds up her test paper — a big red C — grinning; the rest of the class writing; push in on the C', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(CLS_ALL); clsReset(); clsBoard.visible = false; clsBoard2.visible = true; clsSheet.visible = false; clsSheetC.visible = true;
       const k = eo(clamp(lt / d)), k2 = eio(clamp((t - tC + 0.35) / 0.9));
       clsFill(t); clsClock.userData.set(10, 5);
@@ -1445,12 +1536,13 @@ export function buildShots(E) {
   // ── S62 · "In this town, whatever reason you write on a note from home comes true." ──
   { const st = cut(84);
     add({ id: 'S62', at: st, note: 'late-afternoon sun at the school gate: Tess with her bag grinning at the camera, Mum beside her with Wren on her hip; kids spill out of the school behind them; the camera cranes up and pulls back', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(SC_ALL); const k = eio(clamp(lt / d));
       scTess.at(0.86, 0, 2.15).turn(-6).set(STAND({ mood: 'grin', armL: POSE.down, armR: [70, -10], look: [0, 0], blink: bio(t, 0.2), talk: 0, bob: 0.025 }));
       scMum.at(-0.08, 0, 1.7).turn(6).set(STAND({ mood: 'happy', armL: [72, -26], armR: [76, 30], look: [0.1, 0], blink: bio(t, 0.4), talk: 0, bob: 0.018 }));
       putHipG(scWren, scMum, -0.08, 1.7, 6, 1, 0.5, 0.27, 0); // 2026-12-31: Wren on Mum's left (camera side), raised + forward so her face clears Mum's arm, facing out so her laugh is seen in the final family shot
       scWren.set({ legs: 'stand', mood: 'laugh', talk: 0.4, armL: [86, -20], armR: [86, 20], look: [-0.2, 0], blink: 0, bob: 0.022 * Math.abs(Math.sin(t * 7)) });
-      scTeacher.at(1.9, 0, 0.4).turn(-14).set(STAND({ mood: 'happy', look: [0, 0], blink: bio(t) }));
+      scTeacher.at(1.9, 0, 0.4).turn(-14).set(STAND({ mood: 'happy', look: [0, 0], blink: bio(t, 'scTeacher') }));
       scSam.at(-2.0, 0, 0.6).turn(14).set({ legs: 'walk', phase: t * 5.5, mood: 'happy', look: [0.2, 0] });
       scPriya.at(3.0, 0, 0.2).turn(-16).set({ legs: 'walk', phase: t * 5 + 1, mood: 'grin', look: [-0.2, 0] });
       shoot(SC.sc, V3(0.36, 1.5, 6.7), V3(0.2, 3.4, 8.6), V3(0.36, 1.22, 2.2), V3(0.38, 1.4, 1.4), k, { ...LOOKS.day, fov: 38 }, t);
@@ -1461,6 +1553,7 @@ export function buildShots(E) {
   // ── S63 · "So Mum writes the reasons now. I'm only allowed to write the date." ──
   { const st = cut(85), tD = Wd('date', 86);
     add({ id: 'S63', at: st, note: 'kitchen, Sunday morning: Mum stands at the fridge writing a fresh note with the red pen, a little stack of blank signed notes under the magnet; Tess stands beside her holding the pen, sheepish, and taps the date at the top of the note; warm morning light', draw(lt, d, t, blit) {
+      setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(10, 20); KIT.door.userData.setOpen(0);
       const k = eio(clamp(lt / d)), wp = 0.5 + 0.5 * Math.sin(lt * 9), td = clamp((t - (tD - 0.25)) / 0.25);
       kitMum.at(1.12, 0, -4.62).turn(158).set(STAND({ mood: 'happy', armL: POSE.down, armR: [96 + 5 * wp, 8], look: [0, 0.15], blink: bio(t, 0.3), talk: Wd('writes', 85) && t > Wd('writes', 85) - 0.1 && t < Wd('writes', 85) + 0.7 ? talk(t) * 0.85 : 0, bob: 0.016 }));
@@ -1474,5 +1567,5 @@ export function buildShots(E) {
     cue(st + 0.08, 'chirp', { gain: 0.26 }); cue(st + 0.35, 'tock', { gain: 0.3 }); cue(tD - 0.05, 'ding', { gain: 0.35 }); cue(tD + 0.05, 'sparkle', { gain: 0.22, dur: 0.8 }); }
 
 
-  return { shots: S, cues: CUES };
+  return { shots: S, cues: CUES, camReport: () => kit.report() };
 }
