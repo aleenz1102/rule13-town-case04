@@ -137,19 +137,43 @@ export function buildShots(E) {
     room: { bloom: 0.10, bloomThreshold: 0.93, exposure: 1.03, aperture: 0.0010, maxblur: 0.008, vignette: 0.24, grain: 0.010 },
     snow: { bloom: 0.08, bloomThreshold: 0.94, exposure: 1.04, aperture: 0.0010, maxblur: 0.008, vignette: 0.18, grain: 0.008 },
     night: { bloom: 0.10, bloomThreshold: 0.93, exposure: 1.0, aperture: 0.0009, maxblur: 0.007, vignette: 0.3, grain: 0.012 },
-    paper: { bloom: 0.06, bloomThreshold: 0.95, exposure: 1.03, aperture: 0.0010, maxblur: 0.008, vignette: 0.2, grain: 0.008 },
+    paper: { bloom: 0.06, bloomThreshold: 0.95, exposure: 1.03, aperture: 0.0010, maxblur: 0.008, vignette: 0.2, grain: 0.008, macro: true },
   };
+  // 2026-12-31 camera pass (owner: zoom out, more movement / angles; S58 fix):
+  // - every people shot sits at fov >= 36 and minD >= 1.0 (the old tight 30-34° framing was a telephoto crop);
+  // - every people shot travels at least 0.70 m and its authored move is amplified 1.25x, with a small alternating
+  //   lateral arc (left/right) so the camera changes ANGLE during the shot, not only distance;
+  // - macro inserts (notes / wall / phone screen / tray) carry macro: true and keep their tight authored framing.
+  let camSign = 1;
   const shoot = (scene, from, to, at, at2, k, look, t = 0, sh = 0) => {
-    const fov = look.fov || 36;
+    const macro = !!look.macro;
+    const fov = macro ? (look.fov || 36) : Math.max(look.fov || 36, 36);
     if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
     const tgt = at2 ? mix(at, at2, k) : at;
-    const pos = mix(from, to, k);
-    const dir = pos.clone().sub(tgt); const dist = dir.length(); const minD = look.minD ?? 3.85;
+    let A = from, B = to;
+    if (!macro) {
+      const dlt = to.clone().sub(from);
+      const aimMid = at2 ? mix(at, at2, 0.5) : at;
+      const inward = aimMid.clone().sub(from); inward.y = 0;
+      if (inward.lengthSq() < 1e-5) inward.set(0, 0, -1);
+      inward.normalize();
+      let mv;
+      if (dlt.length() < 0.45) mv = dlt.clone().multiplyScalar(0.35).addScaledVector(inward, 0.72);
+      else mv = dlt.clone().multiplyScalar(1.25);
+      // horizontal right-vector of the push-in direction: end the move a little to one side (camera arc)
+      const side = new THREE.Vector3(-inward.z, 0, inward.x).multiplyScalar(0.20 * camSign);
+      mv.add(side);
+      B = from.clone().add(mv);
+      camSign = -camSign;
+    }
+    const pos = mix(A, B, k);
+    const dir = pos.clone().sub(tgt); const dist = dir.length(); const minD = macro ? (look.minD ?? 3.85) : Math.max(1.0, look.minD ?? 3.85);
     if (dist < minD) pos.copy(tgt).addScaledVector(dir.normalize(), minD);
     cam.position.copy(pos);
     if (sh) { cam.position.x += sh; cam.position.y += sh * 0.55; }
     cam.lookAt(tgt);
-    E.render(scene, cam, { ...look, t, focus: look.focus ?? cam.position.distanceTo(tgt) });
+    const { macro: _macro, ...lookR } = look;
+    E.render(scene, cam, { ...lookR, fov, t, focus: look.focus ?? cam.position.distanceTo(tgt) });
   };
   const person = (k, o) => new Blocky({ ...LOOK[k], extra: [...(LOOK[k].extra || [])] }, k === 'wren' ? { height: 0.84, ...(o || {}) } : (o || {}));
   const pg = (scene, k, x = 0, z = 0, deg = 0, o = {}) => { const p = person(k, o); scene.add(p.group); p.at(x, 0, z).turn(deg); return p; };
@@ -1085,7 +1109,7 @@ export function buildShots(E) {
       const jit = t > tC ? Math.sin((t - tC) * 38) * Math.exp(-Math.max(0, t - tC) * 4) * 0.012 + (t > tOn ? Math.sin((t - tOn) * 34) * Math.exp(-Math.max(0, t - tOn) * 3) * 0.012 : 0) : 0;
       corTess.at(0.3, 0, -4.2).turn(0).set(STAND({ mood: 'worried', armL: POSE.down, armR: [92, -6], look: [0.05, 0.3], blink: bio(t), talk: 0 }));
       corPhone.visible = true; corPhone.position.set(0.44 + jit, 1.05 + 0.4 * jit, -3.55); corPhone.rotation.set(0, -0.06, 0.03 + jit * 2); corPhone.scale.setScalar(3.3); corPhone.userData.setScreen('play', 'mum');
-      shoot(COR.scene, V3(0.46, 1.1, -2.95), V3(0.45, 1.07, -3.12), V3(0.44, 1.05, -3.55), V3(0.44, 1.05, -3.55), k, { ...LOOKS.room, fov: 34, minD: 0.35 }, t);
+      shoot(COR.scene, V3(0.46, 1.1, -2.95), V3(0.45, 1.07, -3.12), V3(0.44, 1.05, -3.55), V3(0.44, 1.05, -3.55), k, { ...LOOKS.room, macro: true, fov: 34, minD: 0.35 }, t);
       blit(); vignette2D(0.26, '0,0,0');
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 3; i++) { const ph = ((t * 1.3 + i * 0.4) % 1); ctx.strokeStyle = `rgba(255,214,120,${(0.35 * (1 - ph)).toFixed(3)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.44, (60 + 280 * ph) * (W / 1080), 0, 7); ctx.stroke(); }
@@ -1290,7 +1314,7 @@ export function buildShots(E) {
   { const st = cut(72), tSig = Wd('NOTES', 72);
     add({ id: 'S53', at: st, note: 'night, close on the brass hatch in the gatehouse wall: the plate under the lamp reads OFFICE BOX · AFTER HOURS and the hatch itself is engraved NOTES FROM HOME; slow push in', draw(lt, d, t, blit) {
       hide(GN_ALL); const k = eo(clamp(lt / d));
-      shoot(GN.sc, V3(2.55, 1.78, 6.2), V3(2.95, 1.62, 5.35), V3(3.28, 1.62, 3.36), V3(3.3, 1.56, 3.36), k, { ...LOOKS.night, fov: 34, minD: 0.8 }, t);
+      shoot(GN.sc, V3(2.55, 1.78, 6.2), V3(2.95, 1.62, 5.35), V3(3.28, 1.62, 3.36), V3(3.3, 1.56, 3.36), k, { ...LOOKS.night, macro: true, fov: 34, minD: 0.8 }, t);
       blit(); vignette2D(0.28, '0,0,8');
       sparkles2D(t, { x: 0.46, y: 0.52, n: 8, spread: 0.1, dy: 0.06, a: 0.45 * clamp((t - tSig + 0.5) / 0.4), seed: 4, col: '255,226,150' });
     } });
@@ -1321,7 +1345,7 @@ export function buildShots(E) {
       const k = eo(clamp(lt / d));
       if (!gnPen) gnPen = makeGnPen(); gnPen.visible = true;
       gnPen.position.set(3.46 - 0.36 * clamp(lt / d), 1.38 + 0.03 * Math.sin(lt * 16), 4.28); gnPen.rotation.set(0.5, 0.2, 0.7);
-      shoot(GN.sc, V3(3.3, 1.52, 7.9), V3(3.3, 1.46, 7.4), V3(3.3, 1.42, 4.35), V3(3.3, 1.42, 4.35), k, { ...LOOKS.night, fov: 32, minD: 0.7, exposure: 1.15 }, t);
+      shoot(GN.sc, V3(3.3, 1.52, 7.9), V3(3.3, 1.46, 7.4), V3(3.3, 1.42, 4.35), V3(3.3, 1.42, 4.35), k, { ...LOOKS.night, macro: true, fov: 32, minD: 0.7, exposure: 1.15 }, t);
       blit(); vignette2D(0.26, '0,0,8');
     } });
     cue(st + 0.05, 'slide', { gain: 0.3 }); cue(Wd('sleep', 75), 'tock', { gain: 0.3 }); }
@@ -1333,7 +1357,7 @@ export function buildShots(E) {
       const k = eo(clamp(lt / d));
       if (!gnPen) gnPen = makeGnPen(); gnPen.visible = true;
       gnPen.position.set(3.56, 1.22 + 0.025 * Math.sin(lt * 18), 4.28); gnPen.rotation.set(0.5, 0.2, 0.7);
-      shoot(GN.sc, V3(3.3, 1.5, 7.9), V3(3.3, 1.44, 7.4), V3(3.3, 1.42, 4.35), V3(3.3, 1.41, 4.35), k, { ...LOOKS.night, fov: 32, minD: 0.7, exposure: 1.15 }, t);
+      shoot(GN.sc, V3(3.3, 1.5, 7.9), V3(3.3, 1.44, 7.4), V3(3.3, 1.42, 4.35), V3(3.3, 1.41, 4.35), k, { ...LOOKS.night, macro: true, fov: 32, minD: 0.7, exposure: 1.15 }, t);
       blit(); vignette2D(0.26, '0,0,8');
       sparkles2D(t, { x: 0.56, y: 0.56, n: 9, spread: 0.08, dy: 0.05, a: clamp((t - tM + 0.15) / 0.25), seed: 6, col: '255,232,160' });
     } });
@@ -1361,9 +1385,11 @@ export function buildShots(E) {
       hide(GN_ALL); gnNote.visible = false;
       const k = eo(clamp(lt / d)), after = t > tPing, cg = after ? 0 : 0.5 + 0.5 * Math.abs(Math.sin(t * 17));
       gnMum.at(3.05, 0, 4.55).turn(-8).set(STAND({ mood: 'worried', armL: [72, -26], armR: [76, 30], look: [0.15, 0.05], blink: bio(t, 0.3), talk: 0, bob: 0.012 }));
-      putHipG(gnWren, gnMum, 3.05, 4.55, -8, 1, 0.46, 0.05, 172);
+      putHipG(gnWren, gnMum, 3.05, 4.55, -8, 1, 0.46, 0.05, 0); // 2026-12-31: wdeg was 172 = back of Wren's head to camera; face her out so the cough/stop acts
       gnWren.set({ legs: 'stand', mood: after ? 'neutral' : 'sad', talk: after ? 0 : 0.55 + 0.45 * Math.abs(Math.sin(t * 18)), armL: [82 + 10 * cg, -18], armR: [82 + 10 * cg, 18], look: after ? [0.1, -0.35] : [0, 0], blink: after ? 0 : 1, head: after ? [0, -12, 0] : [0, 6, 0], bob: 0.035 * cg });
-      shoot(GN.sc, V3(3.4, 1.44, 7.4), V3(3.3, 1.4, 6.95), V3(3.3, 1.28, 4.5), V3(3.32, 1.3, 4.52), k, { ...LOOKS.night, fov: 34, minD: 0.85, exposure: 1.2 }, t);
+      // S58 fix (2026-12-31): camera pulled back and to Wren's right (camera x 4.4), aimed at Wren's FACE on Mum's hip
+      // (y 1.12), wider 39 deg lens, minD 1.1 so Wren is never hidden by Mum's forearm; slow right-to-left push-in.
+      shoot(GN.sc, V3(4.05, 1.4, 7.0), V3(3.85, 1.3, 6.3), V3(3.36, 1.1, 4.6), V3(3.38, 1.12, 4.6), k, { ...LOOKS.night, fov: 38, minD: 1.15, exposure: 1.25 }, t);
       blit(); ping2D(t, tPing, { x: 0.5, y: 0.46, col: '255,226,150', a: 0.95 }); vignette2D(0.26, '0,0,8');
     } });
     cue(tPing, 'ding', { gain: 0.6 }); cue(tPing + 0.05, 'sparkle', { gain: 0.3, dur: 0.9 }); cue(tMid - 0.02, 'pop', { gain: 0.35 }); }
@@ -1373,7 +1399,7 @@ export function buildShots(E) {
     add({ id: 'S59', at: st, note: 'night: Wren lifts her head, looks up at the warm lamp over the hatch, and laughs — one tooth showing — the camera tilts up after her gaze into the light', draw(lt, d, t, blit) {
       hide(GN_ALL); const k = eo(clamp(lt / d)), up = eio(clamp((t - tL + 0.35) / 0.8)), la = clamp((t - tLa + 0.1) / 0.25);
       gnMum.at(3.05, 0, 4.55).turn(-8).set(STAND({ mood: 'neutral', armL: [72, -26], armR: [76, 30], look: [0.1, -0.3 * up], blink: bio(t, 0.3), talk: 0, bob: 0.012 }));
-      putHipG(gnWren, gnMum, 3.05, 4.55, -8, 1, 0.5, 0.05, 172);
+      putHipG(gnWren, gnMum, 3.05, 4.55, -8, 1, 0.5, 0.05, 0); // 2026-12-31: face Wren out so the look-up + laugh (one tooth) is visible
       gnWren.set({ legs: 'stand', mood: la > 0.4 ? 'laugh' : 'happy', talk: 0.5 + 0.4 * la * Math.abs(Math.sin(t * 16)), armL: [104 + 16 * Math.sin(t * 12) * la, -28], armR: [104 - 16 * Math.sin(t * 12) * la, 28], look: [0.08, -0.8], blink: 0, head: [-8, -24, 0], bob: 0.03 * la * Math.abs(Math.sin(t * 12)) });
       const at = mix(V3(3.3, 1.1, 4.6), V3(3.25, 1.95, 4.45), up);
       shoot(GN.sc, V3(3.2, 1.0, 7.4), V3(3.16, 1.08, 6.9), V3(3.3, 1.1, 4.6), at, k * 0.6, { ...LOOKS.night, fov: 36, minD: 0.8, exposure: 1.2 }, t);
@@ -1420,14 +1446,14 @@ export function buildShots(E) {
   { const st = cut(84);
     add({ id: 'S62', at: st, note: 'late-afternoon sun at the school gate: Tess with her bag grinning at the camera, Mum beside her with Wren on her hip; kids spill out of the school behind them; the camera cranes up and pulls back', draw(lt, d, t, blit) {
       hide(SC_ALL); const k = eio(clamp(lt / d));
-      scTess.at(0.78, 0, 2.15).turn(-6).set(STAND({ mood: 'grin', armL: POSE.down, armR: [70, -10], look: [0, 0], blink: bio(t, 0.2), talk: 0, bob: 0.025 }));
-      scMum.at(-0.1, 0, 1.7).turn(6).set(STAND({ mood: 'happy', armL: [72, -26], armR: [76, 30], look: [0.1, 0], blink: bio(t, 0.4), talk: 0, bob: 0.018 }));
-      putHipG(scWren, scMum, -0.1, 1.7, 6, -1, 0.42, 0.05, 170);
+      scTess.at(0.86, 0, 2.15).turn(-6).set(STAND({ mood: 'grin', armL: POSE.down, armR: [70, -10], look: [0, 0], blink: bio(t, 0.2), talk: 0, bob: 0.025 }));
+      scMum.at(-0.08, 0, 1.7).turn(6).set(STAND({ mood: 'happy', armL: [72, -26], armR: [76, 30], look: [0.1, 0], blink: bio(t, 0.4), talk: 0, bob: 0.018 }));
+      putHipG(scWren, scMum, -0.08, 1.7, 6, 1, 0.5, 0.27, 0); // 2026-12-31: Wren on Mum's left (camera side), raised + forward so her face clears Mum's arm, facing out so her laugh is seen in the final family shot
       scWren.set({ legs: 'stand', mood: 'laugh', talk: 0.4, armL: [86, -20], armR: [86, 20], look: [-0.2, 0], blink: 0, bob: 0.022 * Math.abs(Math.sin(t * 7)) });
       scTeacher.at(1.9, 0, 0.4).turn(-14).set(STAND({ mood: 'happy', look: [0, 0], blink: bio(t) }));
       scSam.at(-2.0, 0, 0.6).turn(14).set({ legs: 'walk', phase: t * 5.5, mood: 'happy', look: [0.2, 0] });
       scPriya.at(3.0, 0, 0.2).turn(-16).set({ legs: 'walk', phase: t * 5 + 1, mood: 'grin', look: [-0.2, 0] });
-      shoot(SC.sc, V3(0.35, 1.5, 6.0), V3(0.15, 3.4, 8.6), V3(0.35, 1.22, 2.2), V3(0.3, 1.4, 1.4), k, { ...LOOKS.day, fov: 38 }, t);
+      shoot(SC.sc, V3(0.36, 1.5, 6.7), V3(0.2, 3.4, 8.6), V3(0.36, 1.22, 2.2), V3(0.38, 1.4, 1.4), k, { ...LOOKS.day, fov: 38 }, t);
       blit(); softSun(0.34, 0.8, 0.12); vignette2D(0.1, '40,24,0');
     } });
     cue(st + 0.1, 'whoosh', { gain: 0.35, dur: 1.4 }); cue(st + 0.4, 'birds', { gain: 0.24, dur: 1.8 }); cue(Wd('comes', 84) || st, 'sparkle', { gain: 0.28, dur: 1.2 }); }
