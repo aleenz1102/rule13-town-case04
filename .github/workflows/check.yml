@@ -1,0 +1,31 @@
+name: camera-check
+
+# Runs the full capture check (shot list, captions, console errors + camera kit v2 plan report) on any branch.
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Camera plan check (kit v2 report)
+        env:
+          SOFTWARE_GL: '1'
+          QS: '&res=0.6&aa=0&shadow=1024'
+          FPS: '24'
+        run: |
+          mkdir -p review
+          node tools/capture.mjs check > review/check.log 2>&1 || true
+          tail -40 review/check.log
+          grep -q 'CHECK OK' review/check.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-log
+          path: review/check.log
+          retention-days: 3
