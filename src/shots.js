@@ -548,17 +548,40 @@ export function buildShots(E) {
     eve:   { bloom: 0.14, bloomThreshold: 0.9, exposure: 1.04, aperture: 0.0010, maxblur: 0.008, vignette: 0.3, grain: 0.012 },
     night: { bloom: 0.18, bloomThreshold: 0.88, exposure: 1.05, aperture: 0.0009, maxblur: 0.007, vignette: 0.32, grain: 0.012 },
     paper: { bloom: 0.06, bloomThreshold: 0.95, exposure: 1.03, aperture: 0.0010, maxblur: 0.008, vignette: 0.2, grain: 0.008 },
-    wall:  { bloom: 0.06, bloomThreshold: 0.95, exposure: 1.04, aperture: 0.0010, maxblur: 0.006, vignette: 0.22, grain: 0.009 },
+    wall:  { bloom: 0.06, bloomThreshold: 0.95, exposure: 1.04, aperture: 0.0010, maxblur: 0.006, vignette: 0.22, grain: 0.009, macro: true },
   };
+  // 2026-12-31 camera pass (owner: zoom out, more movement / angles):
+  // - every people shot sits at fov >= 36 and minD >= 1.0 (old 28-34 deg crops widened);
+  // - every people shot travels at least 0.72 m and its authored move is amplified 1.25x, with a small alternating
+  //   lateral arc (left/right) so the camera changes ANGLE during the shot, not only distance;
+  // - macro inserts (wall board, tray, etc.) carry macro: true and keep their tight authored framing.
+  let camSign = 1;
   const shoot = (scene, from, to, at, at2, k, look, t = 0) => {
-    const fov = look.fov || 36;
+    const macro = !!look.macro;
+    const fov = macro ? (look.fov || 36) : Math.max(look.fov || 36, 36);
     if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); }
     const tgt = at2 ? mix(at, at2, k) : at;
-    const pos = mix(from, to, k);
-    const dir = pos.clone().sub(tgt); const dist = dir.length(); const minD = look.minD ?? 0.6;
+    let A = from, B = to;
+    if (!macro) {
+      const dlt = to.clone().sub(from);
+      const aimMid = at2 ? mix(at, at2, 0.5) : at;
+      const inward = aimMid.clone().sub(from); inward.y = 0;
+      if (inward.lengthSq() < 1e-5) inward.set(0, 0, -1);
+      inward.normalize();
+      let mv;
+      if (dlt.length() < 0.45) mv = dlt.clone().multiplyScalar(0.35).addScaledVector(inward, 0.72);
+      else mv = dlt.clone().multiplyScalar(1.25);
+      const side = new THREE.Vector3(-inward.z, 0, inward.x).multiplyScalar(0.20 * camSign);
+      mv.add(side);
+      B = from.clone().add(mv);
+      camSign = -camSign;
+    }
+    const pos = mix(A, B, k);
+    const dir = pos.clone().sub(tgt); const dist = dir.length(); const minD = macro ? (look.minD ?? 0.6) : Math.max(1.0, look.minD ?? 1.0);
     if (dist < minD) pos.copy(tgt).addScaledVector(dir.normalize(), minD);
     cam.position.copy(pos); cam.lookAt(tgt);
-    E.render(scene, cam, { ...look, t, focus: look.focus ?? cam.position.distanceTo(tgt) });
+    const { macro: _macro, ...lookR } = look;
+    E.render(scene, cam, { ...lookR, fov, t, focus: look.focus ?? cam.position.distanceTo(tgt) });
   };
   const say = (i, t) => (t >= L(i) - 0.06 && t <= Le(i) + 0.06 ? talk(t) : 0);
 
@@ -1424,7 +1447,7 @@ export function buildShots(E) {
       eSlideTray.position.set(lerp(0.82, 0.12, ks), 1.115, -6.0);
       pStand(eOkafor, 0.2, -7.1, 4, STAND({ mood: 'neutral', armR: [lerp(58, 82, ks), -8], armL: [lerp(40, 76, ks), 8], head: [0, 6, 0], look: [-0.2, 0.3], blink: bio(t), talk: say(58, t) }));
       pStand(eBea, -0.75, -5.28, 172, STAND({ mood: 'worried', armL: [56, -8], armR: [56, 8], look: [0, 0.5], head: [0, 6, 0], blink: bio(t) }));
-      shoot(CANTE.scene, V3(0.4, 1.4, -4.3), V3(0.15, 1.44, -4.6), V3(0.42, 1.18, -6.05), mix(V3(0.42, 1.18, -6.05), V3(0.12, 1.42, -7.0), kt), k * 0.4 + kt * 0.6, { ...LOOKS.eve, fov: 40 }, t);
+      shoot(CANTE.scene, V3(0.4, 1.4, -4.3), V3(0.15, 1.44, -4.6), V3(0.42, 1.18, -6.05), mix(V3(0.42, 1.18, -6.05), V3(0.12, 1.42, -7.0), kt), k * 0.4 + kt * 0.6, { ...LOOKS.eve, macro: true, fov: 40 }, t);
       blit(); vignette2D(0.24, '8,10,18');
     } });
     cue(st + 0.05, 'slide', { gain: 0.45 }); cue(tbt, 'tock', { gain: 0.3 }); cue(tbt + 0.05, 'pop', { gain: 0.28 }); }
@@ -1451,7 +1474,7 @@ export function buildShots(E) {
       canteReset(); CANTE.clock.userData.set(16, 31); CANTE.wall.group.visible = true; eMush.visible = true;
       const k = eo(clamp(lt / d));
       eMush.rotation.y = 0.02 * Math.sin(t * 5);
-      shoot(CANTE.scene, V3(-1.5, 1.24, -1.85), V3(-1.82, 1.05, -2.42), V3(-2.64, 0.86, -3.48), V3(-2.62, 0.86, -3.46), k, { ...LOOKS.eve, fov: 32 }, t);
+      shoot(CANTE.scene, V3(-1.5, 1.24, -1.85), V3(-1.82, 1.05, -2.42), V3(-2.64, 0.86, -3.48), V3(-2.62, 0.86, -3.46), k, { ...LOOKS.eve, macro: true, fov: 32 }, t);
       blit(); puffs2D(t, { x: 0.46, y: 0.47, n: 6, a: 0.22, spread: 0.08, rise: 0.09, seed: 5, col: '240,234,214' }); vignette2D(0.22, '8,10,18');
       if (t > tm - 0.1) sparkles2D(t, { x: 0.55, y: 0.48, n: 7, spread: 0.06, dy: 0.05, a: 0.5 * clamp((t - tm + 0.1) / 0.2), seed: 3, col: '255,220,110' });
     } });
@@ -1462,7 +1485,7 @@ export function buildShots(E) {
     add({ id: 'S59', at: st, note: 'extreme close-up: a tiny half-eaten sausage on a plate, a thumb propped beside it for scale - the sausage is smaller; slow push', draw(lt, d, t, blit) {
       canteReset(); CANTE.clock.userData.set(16, 32); CANTE.wall.group.visible = true; eSaus.visible = true;
       const k = eo(clamp(lt / d));
-      shoot(CANTE.scene, V3(-1.5, 1.3, -0.7), V3(-1.8, 1.06, -1.35), V3(-2.02, 0.86, -3.44), V3(-2.02, 0.86, -3.44), k, { ...LOOKS.eve, fov: 30 }, t);
+      shoot(CANTE.scene, V3(-1.5, 1.3, -0.7), V3(-1.8, 1.06, -1.35), V3(-2.02, 0.86, -3.44), V3(-2.02, 0.86, -3.44), k, { ...LOOKS.eve, macro: true, fov: 30 }, t);
       blit(); vignette2D(0.22, '8,10,18');
       if (t > tt - 0.15) sparkles2D(t, { x: 0.6, y: 0.5, n: 6, spread: 0.05, dy: 0.04, a: 0.45 * clamp((t - tt + 0.15) / 0.2), seed: 8, col: '255,232,180' });
     } });
@@ -1522,7 +1545,7 @@ export function buildShots(E) {
     add({ id: 'S64', at: st, note: 'close-up on the tray at table 9: full plate of fish pie and peas, untouched, a little OLLIE card beside it; steam rising; slow push-in', draw(lt, d, t, blit) {
       canteReset(); CANTE.clock.userData.set(18, 31); CANTE.wall.group.visible = true; eFull.visible = true; eCard.visible = true;
       const k = eo(clamp(lt / d));
-      shoot(CANTE.scene, V3(1.2, 1.5, -1.0), V3(0.95, 1.3, -1.65), V3(2.45, 0.88, -3.12), V3(2.4, 0.85, -3.05), k, { ...LOOKS.eve, fov: 40 }, t);
+      shoot(CANTE.scene, V3(1.2, 1.5, -1.0), V3(0.95, 1.3, -1.65), V3(2.45, 0.88, -3.12), V3(2.4, 0.85, -3.05), k, { ...LOOKS.eve, macro: true, fov: 40 }, t);
       blit(); puffs2D(t, { x: 0.48, y: 0.5, n: 8, a: 0.32, spread: 0.09, rise: 0.13, seed: 6, col: '238,236,228' }); vignette2D(0.24, '8,10,18');
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.38 }); cue(st + 0.1, 'pop', { gain: 0.22 }); }
@@ -1532,7 +1555,7 @@ export function buildShots(E) {
     add({ id: 'S65', at: st, note: 'extreme close-up, pushing in on the untouched fish pie and bright peas; steam curls across the lens', draw(lt, d, t, blit) {
       canteReset(); CANTE.clock.userData.set(18, 32); CANTE.wall.group.visible = true; eFull.visible = true;
       const k = eo(clamp(lt / d));
-      shoot(CANTE.scene, V3(1.6, 1.25, -1.7), V3(1.3, 1.05, -2.1), V3(2.36, 0.86, -3.2), V3(2.34, 0.85, -3.15), k, { ...LOOKS.eve, fov: 30 }, t);
+      shoot(CANTE.scene, V3(1.6, 1.25, -1.7), V3(1.3, 1.05, -2.1), V3(2.36, 0.86, -3.2), V3(2.34, 0.85, -3.15), k, { ...LOOKS.eve, macro: true, fov: 30 }, t);
       blit(); puffs2D(t, { x: 0.46, y: 0.48, n: 10, a: 0.4, spread: 0.1, rise: 0.16, seed: 9, col: '238,236,228' }); vignette2D(0.24, '8,10,18');
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.34 }); cue(Wd('lot', 67), 'gulp', { gain: 0.4 }); }
