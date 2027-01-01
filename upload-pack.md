@@ -1,7 +1,7 @@
 # Upload pack - The Rule Files — Case 04
 
 **Status:** READY (package valid) - owner go required before publishing  
-**Episode:** `case-04-canteen-tab` · **Generated:** 2026-12-31T03:16:46  
+**Episode:** `case-04-canteen-tab` · **Generated:** 2027-01-01T11:53:58  
 **Cover:** `cover.png` · **Video:** `renders/case-04-canteen-tab.mp4`
 
 ## Title
