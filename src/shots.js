@@ -187,14 +187,13 @@ export function buildShots(E) {
     travel = to.distanceTo(from);
     dir0 = at.clone().sub(from).normalize(); dir1 = at2.clone().sub(to).normalize();
     arc = Math.acos(clamp(dir0.dot(dir1), -1, 1)) / D2R;
-    if (travel < 0.26 && arc < 8.2) {                        // too static: dolly in, or out if already at minD
+    if (travel < 0.26 && arc < 8.2) {                        // too static: dolly in as far as allowed, else dolly out
       const inward = at.clone().sub(from).normalize();
       const cand = to.clone().addScaledVector(inward, 0.42);
+      const d0 = from.distanceTo(at2), outDir = from.clone().sub(at2).normalize();
       if (cand.distanceTo(at2) >= minD + 0.02) to = cand;
-      else {
-        const outDir = from.clone().sub(at2).normalize();
-        to.addScaledVector(outDir, Math.max(0.30, 0.42 - travel));
-      }
+      else if (d0 - (minD + 0.02) >= 0.30) to = at2.clone().addScaledVector(outDir, minD + 0.02);
+      else to = from.clone().addScaledVector(outDir, 0.42);
     }
     _fixDist(to, at2, minD);
     travel = to.distanceTo(from);
@@ -1168,7 +1167,7 @@ export function buildShots(E) {
       hide(COR_ALL); const k = eo(clamp(lt / d)), bz = t > tB - 0.5 ? Math.sin((t - tB + 0.5) * 46) * Math.exp(-Math.max(0, t - tB + 0.5) * 2.2) : 0;
       corTess.at(0.3, 0, -4.2).turn(0).set(STAND({ mood: 'neutral', armL: POSE.down, armR: [92, -6], look: [0.05, 0.3], blink: bio(t, 0.2), talk: 0 }));
       corPhone.visible = true; corPhone.position.set(0.47 + 0.012 * bz, 1.02, -3.6); corPhone.rotation.set(0, -0.08 + 0.05 * bz, 0.04 * bz); corPhone.scale.setScalar(2.3); corPhone.userData.setScreen('lock', 'mum');
-      shoot(COR.scene, V3(0.5, 1.16, -2.35), V3(0.46, 1.08, -2.9), V3(0.47, 1.03, -3.6), V3(0.47, 1.03, -3.6), k, { ...LOOKS.room, fov: 34, minD: 0.4 }, t);
+      shoot(COR.scene, V3(0.5, 1.16, -2.35), V3(0.46, 1.08, -2.9), V3(0.47, 1.03, -3.6), V3(0.47, 1.03, -3.6), k, { ...LOOKS.room, macro: true, fov: 34 }, t);
       blit(); vignette2D(0.24, '0,0,0');
     } });
     cue(tB - 0.42, 'tock', { gain: 0.3 }); cue(tB - 0.38, 'tock', { gain: 0.3 }); cue(tB - 0.05, 'ding', { gain: 0.35 }); }
