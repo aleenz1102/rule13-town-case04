@@ -1,4 +1,4 @@
-// Boot: fonts → script + timing → 3D engine + sets → captions → shots. draw(t) renders film time t (pure function of t):
+﻿// Boot: fonts â†’ script + timing â†’ 3D engine + sets â†’ captions â†’ shots. draw(t) renders film time t (pure function of t):
 // the shot renders its 3D frame into the hidden WebGL canvas, which is copied onto the 2D canvas, then the 2D layer
 // (labels, counters) and the captions go on top. window.OP is the API tools/capture.mjs drives.
 import { W, H, setCtx, ctx, clamp } from './core/lib.js';
@@ -18,7 +18,7 @@ function draw(t) {
   const S = OP._shots; let i = S.length - 1; while (i > 0 && S[i].at > t) i--;
   const sh = S[i], end = i < S.length - 1 ? S[i + 1].at : T.dur, d = end - sh.at, lt = t - sh.at;
   const blit = () => ctx.drawImage(GL, 0, 0, W, H);
-  setIdleClock(t);   // every Blocky gets its natural idle layer (breath, sway, head drift) during this frame
+  setIdleClock(t);   // sets the film clock for natural per-doll blinking only (no idle body motion)
   ctx.save(); sh.draw(lt, d, t, blit); ctx.restore();
   ctx.globalAlpha = 1; ctx.letterSpacing = '0px';
   const fade = clamp((T.dur - t) / 0.4); // Rule 13 Town: no opening fade; frame 0 is visible
