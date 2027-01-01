@@ -598,14 +598,13 @@ export function buildShots(E) {
     travel = to.distanceTo(from);
     dir0 = at.clone().sub(from).normalize(); dir1 = at2.clone().sub(to).normalize();
     arc = Math.acos(clamp(dir0.dot(dir1), -1, 1)) / D2R;
-    if (travel < 0.26 && arc < 8.2) {                        // too static: dolly in, or out if already at minD
+    if (travel < 0.26 && arc < 8.2) {                        // too static: dolly in as far as allowed, else dolly out
       const inward = at.clone().sub(from).normalize();
       const cand = to.clone().addScaledVector(inward, 0.42);
+      const d0 = from.distanceTo(at2), outDir = from.clone().sub(at2).normalize();
       if (cand.distanceTo(at2) >= minD + 0.02) to = cand;
-      else {
-        const outDir = from.clone().sub(at2).normalize();
-        to.addScaledVector(outDir, Math.max(0.30, 0.42 - travel));
-      }
+      else if (d0 - (minD + 0.02) >= 0.30) to = at2.clone().addScaledVector(outDir, minD + 0.02);
+      else to = from.clone().addScaledVector(outDir, 0.42);
     }
     _fixDist(to, at2, minD);
     travel = to.distanceTo(from);
