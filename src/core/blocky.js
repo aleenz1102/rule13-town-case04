@@ -15,15 +15,13 @@ import * as THREE from 'three';
 const D2R = Math.PI / 180;
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-// ---------- natural motion: per-actor blinking + idle life (breath, sway, head drift) ----------
-// Every Blocky gets its own blink cycle (period 2.6-4.6 s, own phase, occasional double-blink) and, when the
-// film clock is set (setIdleClock in main.js draw), a small idle layer added on top of whatever pose the shot
-// set: breathing bob, slow weight sway, head/gaze micro-drift and a tiny arm sway on empty hands. This makes
-// every doll alive even in shots where the shot code only changes the pose once.
-let _idleT = null, _idleEnv = {};
+// ---------- natural blinking only (no idle body motion) ----------
+// Every Blocky gets its own blink cycle (period 2.6-4.6 s, own phase, occasional double-blink) driven by the
+// film clock (setIdleClock in main.js draw). Dolls do NOT sway, breathe, shiver or rock on their own: the pose
+// the shot sets is exactly what is drawn. setIdleEnv is kept as a no-op so existing shot code still loads.
+let _idleT = null;
 export function setIdleClock(t) { _idleT = t; }
-/** scene-level idle context for this frame: { cold: 0..1 } (night/cold scenes -> shiver + slow glancing around) */
-export function setIdleEnv(e) { _idleEnv = e || {}; }
+export function setIdleEnv(e) { /* no-op: location-based idle motion removed */ }
 const frac = (x) => x - Math.floor(x);
 export function naturalBlink(t, seed = 0) {
   const per = 2.6 + 2.0 * frac(seed * 0.619 + 0.23), ph = frac(seed * 0.371 + 0.11) * per;
@@ -264,38 +262,8 @@ export class Blocky {
     this.head.rotation.set(-s.head[1] * D2R, s.head[0] * D2R, s.head[2] * D2R);
     this.body.rotation.x = s.lean * D2R;
     this.body.position.y = bob / this.root.scale.x;
-    // idle layer (only when the film clock is running): breath, weight sway, head micro-drift, free-hand sway
-    if (_idleT != null) {
-      const T0 = _idleT, k = this.seed * 6.283, moving = s.legs === 'walk' || s.legs === 'run' || s.legs === 'jump';
-      const a = moving ? 0.5 : 1;                                   // calmer while walking so it never fights the step cycle
-      const breath = Math.sin(T0 * 1.85 + k), sway = Math.sin(T0 * 0.52 + k * 1.7);
-      this.body.position.y += (0.0065 * breath * a) / this.root.scale.x;
-      this.body.rotation.z += 0.008 * sway * a;
-      this.body.rotation.x += 0.0035 * Math.sin(T0 * 1.85 + k + 0.9) * a;
-      this.head.rotation.y += 0.020 * Math.sin(T0 * 0.77 + k * 2.3) * a;
-      this.head.rotation.x += 0.010 * Math.sin(T0 * 0.61 + k * 0.9 + 0.4) * a;
-      this.head.rotation.z += 0.007 * Math.sin(T0 * 0.44 + k * 1.3) * a;
-      for (let i = 0; i < 2; i++) {
-        if (!this.arms[i].userData.hand.children.length) this.arms[i].rotation.x += 0.008 * Math.sin(T0 * 0.68 + k + i * 1.9) * a;
-      }
-      // location-aware life: cold outdoor scenes -> small shiver + slow glance around; carrying / carried -> gentle rock
-      const mode = this.idleMode || 'warm';
-      const cold = Math.min(1, (_idleEnv.cold || 0) + (mode === 'cold' ? 1 : 0));
-      if (cold > 0) {
-        const sh = (Math.sin(T0 * 41 + k * 5.3) * 0.0028 + Math.sin(T0 * 27 + k * 2.1) * 0.0018) * cold * a;
-        this.body.rotation.z += sh * 2.2;
-        this.arms[0].rotation.x += sh * 1.6; this.arms[1].rotation.x += sh * 1.6;
-        this.head.rotation.y += 0.13 * cold * Math.max(0, Math.sin(T0 * 0.31 + k * 1.1)) * a;
-        this.head.rotation.x -= 0.02 * cold * a;                      // chin tucked a little against the cold
-      }
-      if (mode === 'rock') {
-        const rk = Math.sin(T0 * 5.2 + k);
-        this.body.rotation.z += 0.020 * rk * a;
-        this.head.rotation.z -= 0.012 * rk * a;
-        if (s.legs === 'sit') { this.legs[0].rotation.x += 0.16 * Math.sin(T0 * 2.3 + k); this.legs[1].rotation.x -= 0.16 * Math.sin(T0 * 2.3 + k); }
-      }
-      if (mode === 'sleepy' || s.mood === 'sleepy') this.head.rotation.x += 0.06 * Math.sin(T0 * 0.42 + k);
-    }
+    // No idle body motion: dolls keep the exact pose the shot sets. Only blinking (above) and the shot's own
+    // authored acting (mood, talk, look, head/limb turns) move a doll.
     return this;
   }
 }
