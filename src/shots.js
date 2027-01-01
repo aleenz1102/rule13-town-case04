@@ -1,4 +1,4 @@
-// RULE 13 TOWN — THE RULE FILES — CASE 04 — "In This Town, The Canteen Bills Your House"
+﻿// RULE 13 TOWN â€” THE RULE FILES â€” CASE 04 â€” "In This Town, The Canteen Bills Your House"
 // Original shot list (original story: Bea, 11, Year Seven; Ollie, 7, her little brother; Mum a night nurse;
 // Clara; Marcus Odey; Mrs. Okafor, the dinner lady). A shot: { id, at, note, draw(lt, d, t, blit) }.
 // Every shot moves the camera. Times come from the voice: cut(i) = just before line i, Wd('word', i) = when it is said.
@@ -278,7 +278,7 @@ function mkCanteen(E2, { key = 'cant', mode = 'day' } = {}) {
   // kitchen hatch and menu board on the right of the board
   box(1.1, 1.25, 0.08, '#3A2A1E', 3.18, 1.95, BACK + 0.05, sc, 0.03);
   const kh = P.textPanel(key + 'kitchen', ['KITCHEN'], { w: 1.0, h: 0.9, bg: '#FFD998', fg: '#6A4520', font: '900 92px Inter', emissive: 0.35 }); kh.position.set(3.18, 1.95, BACK + 0.1); sc.add(kh);
-  const menu = P.textPanel(key + 'menu', ['CHIPS · SOUP · PIE', 'JACKETS · PEAS'], { w: 2.0, h: 0.36, bg: '#22315A', fg: '#F2D37A', font: '900 70px Inter' }); menu.position.set(3.05, 2.95, BACK + 0.07); menu.scale.setScalar(0.8); sc.add(menu);
+  const menu = P.textPanel(key + 'menu', ['CHIPS Â· SOUP Â· PIE', 'JACKETS Â· PEAS'], { w: 2.0, h: 0.36, bg: '#22315A', fg: '#F2D37A', font: '900 70px Inter' }); menu.position.set(3.05, 2.95, BACK + 0.07); menu.scale.setScalar(0.8); sc.add(menu);
   // windows on the side walls
   const winSky = P.paperTex(key + 'winSky', { w: 256, h: 128, draw: (g, Wc, Hc) => {
     const gr = g.createLinearGradient(0, 0, 0, Hc); gr.addColorStop(0, day ? '#7FB6E8' : '#243A6A'); gr.addColorStop(1, day ? '#DCEBF4' : '#44608E');
@@ -559,7 +559,7 @@ export function buildShots(E) {
   // - every people shot travels at least 0.72 m and its authored move is amplified 1.25x, with a small alternating
   //   lateral arc (left/right) so the camera changes ANGLE during the shot, not only distance;
   // - macro inserts (wall board, tray, etc.) carry macro: true and keep their tight authored framing.
-  // ── camera kit v2 (2026-12-31): one smooth eased path per shot, no camSign / x1.25 / minD snapping ──────────
+  // â”€â”€ camera kit v2 (2026-12-31): one smooth eased path per shot, no camSign / x1.25 / minD snapping â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // The authored from/to/at/at2 of each shot is kept; people fovs are rebalanced into 34-42 (tight telephoto
   // crops widened and the camera moved closer to hold the same subject size), true prop macros stay tight,
   // and every plan is auto-fitted to the kit contract (speed, arc, minimum travel, camera height, focus distance).
@@ -598,10 +598,14 @@ export function buildShots(E) {
     travel = to.distanceTo(from);
     dir0 = at.clone().sub(from).normalize(); dir1 = at2.clone().sub(to).normalize();
     arc = Math.acos(clamp(dir0.dot(dir1), -1, 1)) / D2R;
-    if (travel < 0.26 && arc < 8.2) {                        // too static: add a small dolly in (or out if close)
+    if (travel < 0.26 && arc < 8.2) {                        // too static: dolly in, or out if already at minD
       const inward = at.clone().sub(from).normalize();
       const cand = to.clone().addScaledVector(inward, 0.42);
-      to = cand.distanceTo(at2) >= minD + 0.02 ? cand : to.clone().addScaledVector(inward, -0.42);
+      if (cand.distanceTo(at2) >= minD + 0.02) to = cand;
+      else {
+        const outDir = from.clone().sub(at2).normalize();
+        to.addScaledVector(outDir, Math.max(0.30, 0.42 - travel));
+      }
     }
     _fixDist(to, at2, minD);
     travel = to.distanceTo(from);
@@ -790,10 +794,10 @@ export function buildShots(E) {
   })();
 
   // ---------------------------------------------------------------------------------------------------------
-  //  OPENING — the rule (lines 0-9)
+  //  OPENING â€” the rule (lines 0-9)
   // ---------------------------------------------------------------------------------------------------------
 
-  // S00 — "In this town, the school canteen doesn't take money."
+  // S00 â€” "In this town, the school canteen doesn't take money."
   { const st = cut(0);
     add({ id: 'S00', at: st, note: 'canteen wide: the counter, the till with its NO MONEY sign, the chalk debt wall behind, Okafor at the till; Bea, Clara and Ollie in the queue', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -810,7 +814,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'whoosh', { gain: 0.3, dur: 0.9 }); cue(st + 0.4, 'chirp', { gain: 0.28, dur: 1.3 }); }
 
-  // S01 — "Whatever you can't pay for, it takes off your house."
+  // S01 â€” "Whatever you can't pay for, it takes off your house."
   { const st = cut(1);
     add({ id: 'S01', at: st, note: 'close on the till: the NO MONEY sign, then tilt up to the chalk debt wall behind the counter', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -822,7 +826,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'tock', { gain: 0.35 }); cue(Wd('takes', 1), 'pop', { gain: 0.35 }); }
 
-  // S02 — "You find out at home time."
+  // S02 â€” "You find out at home time."
   { const st = cut(2);
     add({ id: 'S02', at: st, note: 'school gate at home time: the bell has gone, children spill through the open gate toward camera; Bea and Ollie come through together', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -835,7 +839,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'ding', { gain: 0.35 }); cue(st + 0.25, 'steps', { gain: 0.3, dur: 1.0 }); cue(st + 0.4, 'chirp', { gain: 0.25, dur: 1.0 }); }
 
-  // S03 — "The dinner lady writes every debt on the wall behind her."
+  // S03 â€” "The dinner lady writes every debt on the wall behind her."
   { const st = cut(3);
     add({ id: 'S03', at: st, note: 'Okafor behind the counter, back half-turned, chalking a new row on the wall; slow push past the till toward the board', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -848,7 +852,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'tock', { gain: 0.3 }); cue(Wd('writes', 3), 'slide', { gain: 0.3 }); cue(Wd('wall', 3), 'tock', { gain: 0.25 }); }
 
-  // S04 — "When you pay, she rubs it off. All that's left is a white square."
+  // S04 â€” "When you pay, she rubs it off. All that's left is a white square."
   { const st = cut(4), trub = Wd('pay', 4) + 0.25, tws = Wd('white', 5);
     add({ id: 'S04', at: st, note: 'wall close-up: DANNY P. / 2 PUDDINGS is wiped away as the line says "rubs it off", leaving a clean white square; push in on the square', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -864,7 +868,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'slide', { gain: 0.3 }); cue(trub, 'pop', { gain: 0.4 }); cue(tws, 'ding', { gain: 0.25 }); }
 
-  // S05 — "One white square on that wall is older than the school. Someone's pencilled Rule 13 in the corner."
+  // S05 â€” "One white square on that wall is older than the school. Someone's pencilled Rule 13 in the corner."
   { const st = cut(6), tpen = L(7) - 0.06;
     add({ id: 'S05', at: st, note: 'wall close-up drifting down to the old yellowed white square in the lower corner; push in as the pencilled Rule 13 comes up, camera creeping to its corner', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -876,7 +880,7 @@ export function buildShots(E) {
     } });
     cue(L(6), 'tock', { gain: 0.3 }); cue(tpen, 'slide', { gain: 0.25 }); }
 
-  // S06 — "Nobody rubs that one off."
+  // S06 â€” "Nobody rubs that one off."
   { const st = cut(8);
     add({ id: 'S06', at: st, note: 'the old Rule 13 square: a wiping cloth drifts in from the right, hovers at the corner, then withdraws without touching it', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -889,7 +893,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'whoosh', { gain: 0.2, dur: 0.5 }); }
 
-  // S07 — "That's the rule."
+  // S07 â€” "That's the rule."
   { const st = cut(9);
     add({ id: 'S07', at: st, note: 'the wall in one slow pull-back: the old square with Rule 13 in the corner, OLLIE\'s five chalk rows above it, the whole board of debts', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -901,10 +905,10 @@ export function buildShots(E) {
     cue(st + 0.05, 'tock', { gain: 0.4 }); }
 
   // ---------------------------------------------------------------------------------------------------------
-  //  EXAMPLES — Clara, Marcus (lines 10-17)
+  //  EXAMPLES â€” Clara, Marcus (lines 10-17)
   // ---------------------------------------------------------------------------------------------------------
 
-  // S08 — "Clara in my class never has money for chips."
+  // S08 â€” "Clara in my class never has money for chips."
   { const st = cut(10);
     add({ id: 'S08', at: st, note: 'table 1: Clara sits with an empty plate and turns out her pockets, worried; Bea beside her; two kids eating behind them', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -920,7 +924,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'chirp', { gain: 0.25, dur: 1.0 }); cue(Wd('never', 10), 'pop', { gain: 0.25 }); }
 
-  // S09 — "Last Monday she got four chips and paid for none."
+  // S09 â€” "Last Monday she got four chips and paid for none."
   { const st = cut(11), tf = Wd('four', 11), tn = Wd('none', 11);
     add({ id: 'S09', at: st, note: 'close-up: Clara\'s tray with exactly four chips in front of her; as "paid for none" lands, tilt up to her worried face', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -934,7 +938,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'slide', { gain: 0.25 }); cue(tf, 'pop', { gain: 0.35 }); cue(Wd('none', 11), 'tock', { gain: 0.3 }); }
 
-  // S10 — "She got home and there were four tiles missing from her roof."
+  // S10 â€” "She got home and there were four tiles missing from her roof."
   { const st = cut(12), tm = Wd('missing', 12);
     add({ id: 'S10', at: st, note: 'Clara\'s roof against the sky: four tiles are gone, dark holes in the tiles; light rain starts; slow push in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
@@ -945,7 +949,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'whoosh', { gain: 0.25, dur: 0.6 }); cue(tm, 'rain', { gain: 0.4, dur: 1.6 }); }
 
-  // S11 — "Her dad couldn't work out where the rain was getting in."
+  // S11 â€” "Her dad couldn't work out where the rain was getting in."
   { const st = cut(13);
     add({ id: 'S11', at: st, note: 'Clara\'s hallway: rain drips through the ceiling into a bucket; her dad scratches his head staring up at the ceiling, Clara holding the bucket, baffled', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -961,7 +965,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'rain', { gain: 0.45, dur: 1.9 }); cue(Wd('rain', 13), 'plop', { gain: 0.45 }); }
 
-  // S12 — "Marcus Odey owed the canteen for a whole month."
+  // S12 â€” "Marcus Odey owed the canteen for a whole month."
   { const st = cut(14);
     add({ id: 'S12', at: st, note: 'wall close-up: MARCUS ODEY / 30 DAYS on the top row of the chalk debt wall; slow push in on the row', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -972,7 +976,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'tock', { gain: 0.3 }); cue(Wd('whole', 14), 'tock', { gain: 0.35 }); }
 
-  // S13 — "His house shrank to one room."
+  // S13 â€” "His house shrank to one room."
   { const st = cut(15), tsh = Wd('shrank', 15);
     add({ id: 'S13', at: st, note: 'a little house on its lawn squeezes inward with a wobble and a puff of dust until it is one tiny room', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -984,7 +988,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'rumble', { gain: 0.42, dur: 1.3 }); cue(tsh + 0.5, 'thud', { gain: 0.4 }); }
 
-  // S14 — "His family share one chair."
+  // S14 â€” "His family share one chair."
   { const st = cut(16);
     add({ id: 'S14', at: st, note: 'Marcus\'s one room: the whole family of five crowded around a single wooden chair; his little sister sits in it, the rest stand', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -999,7 +1003,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.25, 'tock', { gain: 0.3 }); cue(Wd('one', 16), 'pop', { gain: 0.35 }); }
 
-  // S15 — "His little sister carries her toothbrush in her coat."
+  // S15 â€” "His little sister carries her toothbrush in her coat."
   { const st = cut(17), tt = Wd('toothbrush', 17);
     add({ id: 'S15', at: st, note: 'close on Marcus\'s little sister in the chair: she pulls a blue toothbrush out of her coat pocket and holds it up with a proud grin', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1016,10 +1020,10 @@ export function buildShots(E) {
     cue(st + 0.05, 'slide', { gain: 0.25 }); cue(tt, 'pop', { gain: 0.4 }); cue(tt + 0.1, 'ding', { gain: 0.2 }); }
 
   // ---------------------------------------------------------------------------------------------------------
-  //  THE TURN — Bea, Ollie, Mum (lines 18-23)
+  //  THE TURN â€” Bea, Ollie, Mum (lines 18-23)
   // ---------------------------------------------------------------------------------------------------------
 
-  // S16 — "But me?"
+  // S16 â€” "But me?"
   { const st = cut(18), tm = Wd('me', 18);
     add({ id: 'S16', at: st, note: 'the school gate: Bea stops, turns square to camera with one eyebrow up, half a smile - "But me?"; snap push-in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1030,7 +1034,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'whoosh', { gain: 0.3, dur: 0.5 }); cue(tm, 'heartbeat', { gain: 0.5 }); }
 
-  // S17 — "I'm Bea. I'm eleven. Year Seven."
+  // S17 â€” "I'm Bea. I'm eleven. Year Seven."
   { const st = cut(19);
     add({ id: 'S17', at: st, note: 'Bea front and centre at the gate: she waves hello, then hooks her thumbs into her backpack straps; TOWN SCHOOL behind her', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1042,7 +1046,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'pop', { gain: 0.3 }); cue(st + 0.25, 'chirp', { gain: 0.25, dur: 1.0 }); cue(Wd('eleven', 19), 'tock', { gain: 0.25 }); }
 
-  // S18 — "I've got a little brother. Ollie. He's seven."
+  // S18 â€” "I've got a little brother. Ollie. He's seven."
   { const st = cut(20), to = Wd('Ollie', 20);
     add({ id: 'S18', at: st, note: 'two-shot at the gate: Bea points a thumb at Ollie, who waves shyly with his too-long sleeve; the school behind them', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1055,7 +1059,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.03, 'chirp', { gain: 0.22, dur: 0.9 }); cue(to, 'pop', { gain: 0.35 }); }
 
-  // S19 — "Mum works nights at the hospital."
+  // S19 â€” "Mum works nights at the hospital."
   { const st = cut(21);
     add({ id: 'S19', at: st, note: 'night: TOWN HOSPITAL with its lit windows and 7:00 on the clock; Mum in her dark coat walks out of the glowing doors, tired', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
@@ -1066,7 +1070,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.03, 'whoosh', { gain: 0.28, dur: 0.8 }); cue(st + 0.3, 'steps', { gain: 0.24, dur: 1.0 }); }
 
-  // S20 — "She leaves before we wake up."
+  // S20 â€” "She leaves before we wake up."
   { const st = cut(22), tl = Wd('leaves', 22);
     add({ id: 'S20', at: st, note: 'pre-dawn kitchen: two bowls set out on the table; the camera pans left to Mum at the side door in her coat, looking back over her shoulder before she goes', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.35 });
@@ -1078,7 +1082,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'slide', { gain: 0.22 }); cue(tl, 'tock', { gain: 0.3 }); cue(tl + 0.1, 'heartbeat', { gain: 0.25 }); }
 
-  // S21 — "So I get Ollie to school. And I get him fed."
+  // S21 â€” "So I get Ollie to school. And I get him fed."
   { const st = cut(23);
     add({ id: 'S21', at: st, note: 'morning at the school gate: Bea walks Ollie in with their hands linked and backpacks on, both leaning into the walk', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.2 });
@@ -1091,7 +1095,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.03, 'steps', { gain: 0.3, dur: 1.2 }); cue(st + 0.3, 'birds', { gain: 0.22, dur: 1.4 }); }
 
-  // S22 — "Since half term, Ollie cries at lunchtime."
+  // S22 â€” "Since half term, Ollie cries at lunchtime."
   { const st = cut(24);
     add({ id: 'S22', at: st, note: 'table 1 at lunchtime: Ollie sits in front of a full tray of fish pie and peas, crying; Bea pats his back; two kids eat noisily at the next table', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1107,7 +1111,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.03, 'chirp', { gain: 0.32, dur: 1.4 }); cue(st + 0.2, 'heartbeat', { gain: 0.28 }); }
 
-  // S23 — "Every lunchtime. Every single day."
+  // S23 â€” "Every lunchtime. Every single day."
   { const st = cut(25);
     add({ id: 'S23', at: st, note: 'same table: Ollie still crying, Bea pulls him close with an arm round his shoulders; a MON-FRI strip spins through the week at the top of frame', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1123,7 +1127,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'tock', { gain: 0.3 }); cue(st + 0.35, 'chirp', { gain: 0.25, dur: 1.0 }); }
 
-  // S24 — "He doesn't like the noise. Or the fish pie."
+  // S24 â€” "He doesn't like the noise. Or the fish pie."
   { const st = cut(26), tf = Wd('fish', 26);
     add({ id: 'S24', at: st, note: 'close on Ollie\'s tray: grey fish pie and bright peas, steam curling up; as "Or the fish pie" lands the camera tilts up to his crying face', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1136,7 +1140,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.03, 'chirp', { gain: 0.28, dur: 1.2 }); cue(tf, 'pop', { gain: 0.32 }); }
 
-  // S25 — "He leaves his whole tray. Fish pie. Peas. The lot."
+  // S25 â€” "He leaves his whole tray. Fish pie. Peas. The lot."
   { const st = cut(27);
     add({ id: 'S25', at: st, note: 'Ollie slides off his chair and walks out of frame left, leaving his whole tray untouched on table 1; Bea watches him go', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1153,7 +1157,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.35, 'steps', { gain: 0.28, dur: 1.1 }); cue(Wd('leaves', 27), 'slide', { gain: 0.22 }); cue(Wd('lot', 27), 'pop', { gain: 0.25 }); }
 
-  // S26 — "It goes in the bin."
+  // S26 â€” "It goes in the bin."
   { const st = cut(28), tb = Wd('bin', 28);
     add({ id: 'S26', at: st, note: 'a full tray tips over the rim of the grey bin and the whole lunch slides in with a clang', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1169,10 +1173,10 @@ export function buildShots(E) {
     cue(st + 0.05, 'slide', { gain: 0.25 }); cue(tb - 0.05, 'slam', { gain: 0.42 }); cue(tb + 0.1, 'thud', { gain: 0.3 }); }
 
   // ---------------------------------------------------------------------------------------------------------
-  //  FRIDAY — called to the till (lines 29-35)
+  //  FRIDAY â€” called to the till (lines 29-35)
   // ---------------------------------------------------------------------------------------------------------
 
-  // S27 — "Friday, the dinner lady calls me to the till."
+  // S27 â€” "Friday, the dinner lady calls me to the till."
   { const st = cut(29), tc = Wd('calls', 29);
     add({ id: 'S27', at: st, note: 'the canteen after lunch: Okafor at the till waves Bea over with two fingers; Bea walks up the aisle toward the counter, back to camera', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1185,7 +1189,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'tock', { gain: 0.3 }); cue(st + 0.2, 'steps', { gain: 0.26, dur: 1.3 }); cue(tc, 'pop', { gain: 0.32 }); }
 
-  // S28 — "She's got a stub of chalk in her hand. She points it at the wall."
+  // S28 â€” "She's got a stub of chalk in her hand. She points it at the wall."
   { const st = cut(30), tch = Wd('chalk', 30), tp = Wd('points', 30);
     add({ id: 'S28', at: st, note: 'Okafor behind the till lifts a stub of chalk, then points it up at the debt wall; the camera follows her chalk to the board', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1198,7 +1202,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.03, 'slide', { gain: 0.25 }); cue(tch, 'pop', { gain: 0.35 }); cue(tp, 'whoosh', { gain: 0.25, dur: 0.5 }); }
 
-  // S29 — "Five rows. All under one name. OLLIE."
+  // S29 â€” "Five rows. All under one name. OLLIE."
   { const st = cut(31), tf = Wd('Five', 31), to = Wd('OLLIE', 31);
     add({ id: 'S29', at: st, note: 'wall close-up: the name OLLIE over five chalk rows - MON TUE WED THU FRI, one lunch each - each row flashing as she counts them, then push on the name', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1210,7 +1214,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'tock', { gain: 0.32 }); cue(to, 'pop', { gain: 0.4 }); }
 
-  // S30 — "That's a week of lunches, love," she says.
+  // S30 â€” "That's a week of lunches, love," she says.
   { const st = cut(32);
     add({ id: 'S30', at: st, note: 'close-up on Okafor behind the counter: chalk in hand at her side, head tilted toward Bea, kind but firm; slow push-in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1222,7 +1226,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('week', 32), 'tock', { gain: 0.25 }); }
 
-  // S31 — "I haven't got any money," I say.
+  // S31 â€” "I haven't got any money," I say.
   { const st = cut(33);
     add({ id: 'S31', at: st, note: 'reverse close-up on Bea in front of the counter, hands tight on her backpack straps, eyes wide and worried', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1233,7 +1237,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('money', 33), 'heartbeat', { gain: 0.3 }); }
 
-  // S32 — "I know," she says. "The canteen doesn't take money."
+  // S32 â€” "I know," she says. "The canteen doesn't take money."
   { const st = cut(34);
     add({ id: 'S32', at: st, note: 'close-up on Okafor leaning over the counter toward Bea, chalk raised, tapping the words "doesn\'t take money" softly', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1246,7 +1250,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('money', 34), 'tock', { gain: 0.32 }); }
 
-  // S33 — "I didn't understand. Not then."
+  // S33 â€” "I didn't understand. Not then."
   { const st = cut(35);
     add({ id: 'S33', at: st, note: 'Bea looks to Okafor, then up at the wall behind her, then straight to camera, baffled; slow push-in on her face', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1259,10 +1263,10 @@ export function buildShots(E) {
     cue(st + 0.02, 'heartbeat', { gain: 0.38 }); cue(st + 0.9, 'tock', { gain: 0.22 }); }
 
   // ---------------------------------------------------------------------------------------------------------
-  //  HOME TIME — the door is gone (lines 36-47)
+  //  HOME TIME â€” the door is gone (lines 36-47)
   // ---------------------------------------------------------------------------------------------------------
 
-  // S34 — "I walked Ollie home at quarter past three."
+  // S34 â€” "I walked Ollie home at quarter past three."
   { const st = cut(36);
     add({ id: 'S34', at: st, note: 'the sunny street at home time: Bea and Ollie walk toward camera along the pavement, backpacks on, Bea keeping him close', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1274,7 +1278,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.03, 'steps', { gain: 0.28, dur: 1.2 }); cue(st + 0.3, 'birds', { gain: 0.22, dur: 1.4 }); }
 
-  // S35 — "I knew before I reached our gate."
+  // S35 â€” "I knew before I reached our gate."
   { const st = cut(37), tk = Wd('knew', 37);
     add({ id: 'S35', at: st, note: 'at the gate: Bea slows, stops, and looks up at the house; her face drops; Ollie stops beside her, unsure', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.3 });
@@ -1286,7 +1290,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'steps', { gain: 0.22, dur: 0.8 }); cue(tk, 'heartbeat', { gain: 0.42 }); }
 
-  // S36 — "Our front door was gone."
+  // S36 â€” "Our front door was gone."
   { const st = cut(38);
     add({ id: 'S36', at: st, note: 'wide of the house from the road: the front door has vanished - a bare, open doorway with the warm hall inside; Bea and Ollie stand tiny at the gate, backs to us', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.3 });
@@ -1296,7 +1300,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(Wd('gone', 38), 'heartbeat', { gain: 0.48 }); }
 
-  // S37 — "Just a doorway. Open."
+  // S37 â€” "Just a doorway. Open."
   { const st = cut(39);
     add({ id: 'S37', at: st, note: 'closer on the empty doorway: no door, no frame - just an open rectangle of warm hallway in the brick; slow push', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.25 });
@@ -1306,7 +1310,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.4 }); cue(st + 0.45, 'tock', { gain: 0.25 }); }
 
-  // S38 — "You could see our hall. Our stairs. Our kitchen."
+  // S38 â€” "You could see our hall. Our stairs. Our kitchen."
   { const st = cut(40);
     add({ id: 'S38', at: st, note: 'the camera walks up to and into the open doorway: the hall floor, the stairs climbing at the back, the fridge and the warm kitchen glow are all on show to the street', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1316,7 +1320,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'whoosh', { gain: 0.24, dur: 0.9 }); cue(st + 0.2, 'heartbeat', { gain: 0.32 }); cue(Wd('stairs', 40), 'tock', { gain: 0.25 }); }
 
-  // S39 — "Anyone on the road could see right in."
+  // S39 â€” "Anyone on the road could see right in."
   { const st = cut(41);
     add({ id: 'S39', at: st, note: 'from inside the dark hall looking out through the open doorway: a neighbour walks past on the road, slows, turns and stares straight in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.3 });
@@ -1328,7 +1332,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'steps', { gain: 0.28, dur: 0.9 }); cue(Wd('road', 41), 'heartbeat', { gain: 0.4 }); }
 
-  // S40 — Ollie said, "Is it broken?"
+  // S40 â€” Ollie said, "Is it broken?"
   { const st = cut(42), tq = Wd('broken', 42);
     add({ id: 'S40', at: st, note: 'close on Ollie at the gate: he tilts his head at the doorway and tugs Bea\'s sleeve, worried - "Is it broken?"; Bea\'s shoulder in the left foreground', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.3 });
@@ -1340,7 +1344,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.32 }); cue(tq, 'pop', { gain: 0.36 }); }
 
-  // S41 — "Then the kitchen window went. One brick. Then another."
+  // S41 â€” "Then the kitchen window went. One brick. Then another."
   { const st = cut(43), t1 = Wd('One', 43), t2 = Wd('another', 43) - 0.14, t3 = Wd('another', 43);
     add({ id: 'S41', at: st, note: 'the kitchen window: three loose bricks burst out of the wall one after another, tumbling toward camera, and the glass is gone - a jagged hole behind them', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.2 });
@@ -1356,7 +1360,7 @@ export function buildShots(E) {
     } });
     cue(t1, 'pop', { gain: 0.4 }); cue(t2, 'pop', { gain: 0.4 }); cue(t3, 'thud', { gain: 0.4 }); cue(st + 0.02, 'whoosh', { gain: 0.25, dur: 0.5 }); }
 
-  // S42 — "Mum finishes at seven."
+  // S42 â€” "Mum finishes at seven."
   { const st = cut(44), t7 = Wd('seven', 44);
     add({ id: 'S42', at: st, note: 'the hospital doors slide open at seven; Mum steps out into the cold night, one hand holding her collar closed, worn out', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
@@ -1367,7 +1371,7 @@ export function buildShots(E) {
     } });
     cue(t7, 'ding', { gain: 0.35 }); cue(st + 0.1, 'steps', { gain: 0.24, dur: 0.9 }); cue(st + 0.04, 'whoosh', { gain: 0.25, dur: 0.7 }); }
 
-  // S43 — "She'd come home to a house with no door."
+  // S43 â€” "She'd come home to a house with no door."
   { const st = cut(45);
     add({ id: 'S43', at: st, note: 'dusk: Mum walks up the path from the gate toward the house - and the doorway ahead of her is dark and empty; slow push after her', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.6 });
@@ -1378,7 +1382,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'steps', { gain: 0.28, dur: 1.2 }); cue(st + 0.05, 'whoosh', { gain: 0.22, dur: 1.0 }); }
 
-  // S44 — "She'd think someone had broken in."
+  // S44 â€” "She'd think someone had broken in."
   { const st = cut(46);
     add({ id: 'S44', at: st, note: 'Mum frozen on the step facing the doorway, one hand flying to her mouth, eyes wide in shock; the empty doorway frames her like a wound in the house', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.5 });
@@ -1389,7 +1393,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.55 }); cue(st + 0.04, 'whoosh', { gain: 0.25, dur: 0.5 }); }
 
-  // S45 — "She'd think it was her fault for working."
+  // S45 â€” "She'd think it was her fault for working."
   { const st = cut(47);
     add({ id: 'S45', at: st, note: 'close-up on Bea at the gate: eyes brimming, tears sliding, jaw set - she is thinking about what Mum will think; slow push-in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.4 });
@@ -1401,10 +1405,10 @@ export function buildShots(E) {
     cue(st + 0.02, 'heartbeat', { gain: 0.46 }); cue(st + 0.5, 'tock', { gain: 0.2 }); }
 
   // ---------------------------------------------------------------------------------------------------------
-  //  BACK TO SCHOOL — the plan (lines 48-58)
+  //  BACK TO SCHOOL â€” the plan (lines 48-58)
   // ---------------------------------------------------------------------------------------------------------
 
-  // S46 — "I told Ollie to wait by the gate. I ran back to school."
+  // S46 â€” "I told Ollie to wait by the gate. I ran back to school."
   { const st = cut(48), tr = Wd('ran', 48);
     add({ id: 'S46', at: st, note: 'wide: Ollie waits by the gate, back to us, staring at the broken house; Bea sprints past him down the path and out toward the road, running for school', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.35 });
@@ -1416,7 +1420,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'steps', { gain: 0.34, dur: 1.4 }); cue(tr, 'whoosh', { gain: 0.32, dur: 0.9 }); cue(st + 0.02, 'heartbeat', { gain: 0.36 }); }
 
-  // S47 — "The canteen was empty. The dinner lady was wiping down the tables."
+  // S47 â€” "The canteen was empty. The dinner lady was wiping down the tables."
   { const st = cut(49);
     add({ id: 'S47', at: st, note: 'evening canteen: chairs down, lights low, tables empty; Okafor wipes table 1 in slow circles with a cloth; Bea comes in from the right, breathless, and stops', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1429,7 +1433,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'whoosh', { gain: 0.3, dur: 0.9 }); cue(st + 0.25, 'slide', { gain: 0.22 }); cue(st + 0.5, 'slide', { gain: 0.18 }); }
 
-  // S48 — "Please," I said. "How do I pay for Ollie's lunches?"
+  // S48 â€” "Please," I said. "How do I pay for Ollie's lunches?"
   { const st = cut(50);
     add({ id: 'S48', at: st, note: 'close on Bea at the counter: hands clasped tight, leaning in, pleading with Okafor off-screen; evening light', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1440,7 +1444,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('Please', 50), 'heartbeat', { gain: 0.4 }); }
 
-  // S49 — She said, "What's left on his plates?"
+  // S49 â€” She said, "What's left on his plates?"
   { const st = cut(51);
     add({ id: 'S49', at: st, note: 'close on Okafor behind the counter, cloth in hand, head tilted, asking quietly; deep evening canteen behind her', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1452,7 +1456,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('plates', 51), 'tock', { gain: 0.25 }); }
 
-  // S50 — I said, "Everything. He doesn't eat any of it."
+  // S50 â€” I said, "Everything. He doesn't eat any of it."
   { const st = cut(52);
     add({ id: 'S50', at: st, note: 'close on Bea, hands opening out, blurting it: everything; her eyes shine', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1464,7 +1468,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('Everything', 52), 'pop', { gain: 0.3 }); }
 
-  // S51 — "Then it's all still owing," she said.
+  // S51 â€” "Then it's all still owing," she said.
   { const st = cut(53), to = Wd('owing', 53);
     add({ id: 'S51', at: st, note: 'Okafor turns and lifts her chalk toward the debt wall behind her; the camera follows the chalk up to OLLIE\'s rows; evening canteen', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1477,7 +1481,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'pop', { gain: 0.25 }); cue(to, 'tock', { gain: 0.34 }); cue(st + 0.3, 'whoosh', { gain: 0.22, dur: 0.5 }); }
 
-  // S52 — "The canteen only charges for what's left."
+  // S52 â€” "The canteen only charges for what's left."
   { const st = cut(54);
     add({ id: 'S52', at: st, note: 'Okafor leans her forearms on the counter, chalk held up between two fingers like a teacher; slow push-in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1490,7 +1494,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'pop', { gain: 0.25 }); cue(Wd('left', 54), 'tock', { gain: 0.3 }); }
 
-  // S53 — "Not what's gone. What's left."
+  // S53 â€” "Not what's gone. What's left."
   { const st = cut(55), tl = Wd('left', 55);
     add({ id: 'S53', at: st, note: 'close on Bea as the words land: her eyes flick aside, then back; her jaw sets - she has understood', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1502,7 +1506,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.36 }); cue(tl, 'tock', { gain: 0.36 }); }
 
-  // S54 — "I looked at the dinner hall. Four hundred kids eat in there."
+  // S54 â€” "I looked at the dinner hall. Four hundred kids eat in there."
   { const st = cut(56);
     add({ id: 'S54', at: st, note: 'Bea walks out from the counter into the empty hall and stops, looking across the rows of tables; the camera rises behind her', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1514,7 +1518,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'whoosh', { gain: 0.3, dur: 0.9 }); cue(Wd('hundred', 56), 'tock', { gain: 0.3 }); }
 
-  // S55 — "Four hundred plates."
+  // S55 â€” "Four hundred plates."
   { const st = cut(57);
     add({ id: 'S55', at: st, note: 'high overhead of the hall: every table is covered with trays and plates, rows of them waiting; slow drift forward', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1525,7 +1529,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'pop', { gain: 0.45 }); cue(st + 0.05, 'whoosh', { gain: 0.25, dur: 0.5 }); }
 
-  // S56 — She slid a tray along the counter. "Better get clearing," she said.
+  // S56 â€” She slid a tray along the counter. "Better get clearing," she said.
   { const st = cut(58), tbt = Wd('Better', 58);
     add({ id: 'S56', at: st, note: 'a grey tray slides along the steel counter from Okafor\'s hand toward Bea; the camera tilts up from the tray to Okafor as she nods at it - "Better get clearing"', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1540,10 +1544,10 @@ export function buildShots(E) {
     cue(st + 0.05, 'slide', { gain: 0.45 }); cue(tbt, 'tock', { gain: 0.3 }); cue(tbt + 0.05, 'pop', { gain: 0.28 }); }
 
   // ---------------------------------------------------------------------------------------------------------
-  //  CLEARING — tables 1 to 9 (lines 59-72)
+  //  CLEARING â€” tables 1 to 9 (lines 59-72)
   // ---------------------------------------------------------------------------------------------------------
 
-  // S57 — "I started at table one."
+  // S57 â€” "I started at table one."
   { const st = cut(59);
     add({ id: 'S57', at: st, note: 'evening hall: Bea stands at table 1 with a tray in her hands, four dirty trays waiting in front of her; she squares up to it', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1556,7 +1560,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.03, 'steps', { gain: 0.28, dur: 0.8 }); cue(Wd('one', 59), 'pop', { gain: 0.32 }); }
 
-  // S58 — "Cold peas. Pizza crusts. A mountain of sweetcorn."
+  // S58 â€” "Cold peas. Pizza crusts. A mountain of sweetcorn."
   { const st = cut(60), tpe = Wd('peas', 60), tpy = Wd('Pizza', 60), tm = Wd('mountain', 60);
     add({ id: 'S58', at: st, note: 'close-up on a plate scraped onto a tray: cold peas, a pizza crust, and a wobbling mountain of sweetcorn; the camera pushes in on the corn', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1569,7 +1573,7 @@ export function buildShots(E) {
     } });
     cue(tpe, 'plop', { gain: 0.35 }); cue(tpy, 'pop', { gain: 0.3 }); cue(tm, 'ding', { gain: 0.25 }); cue(st + 0.02, 'slide', { gain: 0.22 }); }
 
-  // S59 — "A half-eaten sausage the size of my thumb."
+  // S59 â€” "A half-eaten sausage the size of my thumb."
   { const st = cut(61), tt = Wd('thumb', 61);
     add({ id: 'S59', at: st, note: 'extreme close-up: a tiny half-eaten sausage on a plate, a thumb propped beside it for scale - the sausage is smaller; slow push', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1581,7 +1585,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'slide', { gain: 0.2 }); cue(tt, 'pop', { gain: 0.36 }); cue(st + 0.4, 'tock', { gain: 0.25 }); }
 
-  // S60 — "I cleared every plate in that hall."
+  // S60 â€” "I cleared every plate in that hall."
   { const st = cut(62);
     add({ id: 'S60', at: st, note: 'tracking shot: Bea moves down the aisle between the tables scraping plates into a tray, the dirty tables stretching ahead of her', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1595,7 +1599,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'steps', { gain: 0.34, dur: 1.2 }); cue(st + 0.25, 'slide', { gain: 0.24 }); }
 
-  // S61 — "It took from four o'clock until dark."
+  // S61 â€” "It took from four o'clock until dark."
   { const st = cut(63);
     add({ id: 'S61', at: st, note: 'the canteen wall clock: hands spin from four o\'clock to seven as the room dims around it and stars come up over the windows', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1608,7 +1612,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'tock', { gain: 0.35 }); cue(st + 0.3, 'whoosh', { gain: 0.25, dur: 1.1 }); }
 
-  // S62 — "My stomach hurt. My hands went sticky."
+  // S62 â€” "My stomach hurt. My hands went sticky."
   { const st = cut(64), tst = Wd('sticky', 64);
     add({ id: 'S62', at: st, note: 'close on Bea standing by the tables: one hand pressed to her stomach, the other held up, fingers sticking together; tired and queasy', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1621,7 +1625,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.45 }); cue(tst, 'gulp', { gain: 0.32 }); }
 
-  // S63 — "Then I got to table nine."
+  // S63 â€” "Then I got to table nine."
   { const st = cut(65), tn = Wd('nine', 65);
     add({ id: 'S63', at: st, note: 'wide: Bea, tray in hand, walks across to table 9 by the wall; one full tray sits alone on it; she slows as she sees whose it is', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1634,7 +1638,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.03, 'steps', { gain: 0.3, dur: 0.9 }); cue(tn, 'heartbeat', { gain: 0.42 }); }
 
-  // S64 — "Ollie's tray. Still whole."
+  // S64 â€” "Ollie's tray. Still whole."
   { const st = cut(66);
     add({ id: 'S64', at: st, note: 'close-up on the tray at table 9: full plate of fish pie and peas, untouched, a little OLLIE card beside it; steam rising; slow push-in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1645,7 +1649,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.38 }); cue(st + 0.1, 'pop', { gain: 0.22 }); }
 
-  // S65 — "Fish pie. Peas. The lot."
+  // S65 â€” "Fish pie. Peas. The lot."
   { const st = cut(67);
     add({ id: 'S65', at: st, note: 'extreme close-up, pushing in on the untouched fish pie and bright peas; steam curls across the lens', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1656,7 +1660,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.34 }); cue(Wd('lot', 67), 'gulp', { gain: 0.4 }); }
 
-  // S66 — "I put my hand over it."
+  // S66 â€” "I put my hand over it."
   { const st = cut(68), th = Wd('hand', 68);
     add({ id: 'S66', at: st, note: 'Bea sits down at table 9; as the line lands, her right arm comes up and her head bows over the tray, hiding it from view - her hand over it', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1668,7 +1672,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'whoosh', { gain: 0.2, dur: 0.5 }); cue(th, 'heartbeat', { gain: 0.4 }); }
 
-  // S67 — "I didn't want to. I did it anyway. Every bite."
+  // S67 â€” "I didn't want to. I did it anyway. Every bite."
   { const st = cut(69), ta = Wd('anyway', 69), te = Wd('Every', 69);
     add({ id: 'S67', at: st, note: 'close on Bea at table 9 eating the fish pie from the tray by her elbow: three slow forkfuls, face crumpling, jaw set, tears starting', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1683,7 +1687,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.3 }); cue(ta, 'pop', { gain: 0.28 }); cue(te + 0.2, 'gulp', { gain: 0.42 }); }
 
-  // S68 — "The dinner lady watched me."
+  // S68 â€” "The dinner lady watched me."
   { const st = cut(70), tw = Wd('watched', 70);
     add({ id: 'S68', at: st, note: 'the camera drifts from Bea eating at table 9 across the dark hall to Okafor, standing by the counter with her arms folded, watching her', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1697,7 +1701,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.36 }); cue(tw, 'tock', { gain: 0.32 }); }
 
-  // S69 — "Then she took out her chalk."
+  // S69 â€” "Then she took out her chalk."
   { const st = cut(71), tc = Wd('chalk', 71);
     add({ id: 'S69', at: st, note: 'close on Okafor: her hand goes to her apron pocket, comes out with the stub of chalk and lifts it; her eyes stay on Bea; slow push-in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1710,7 +1714,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.3 }); cue(tc, 'pop', { gain: 0.4 }); }
 
-  // S70 — "One by one, the rows under OLLIE went white."
+  // S70 â€” "One by one, the rows under OLLIE went white."
   { const st = cut(72), t0 = L(72) + 0.12;
     add({ id: 'S70', at: st, note: 'wall close-up: under the name OLLIE, the five chalk rows (MON to FRI) flip to clean white squares one after another with little chalk puffs; slow push-in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1727,10 +1731,10 @@ export function buildShots(E) {
     cue(t0 + 4 * 0.25 + 0.05, 'ding', { gain: 0.3 }); }
 
   // ---------------------------------------------------------------------------------------------------------
-  //  HOME — the door comes back (lines 73-77)
+  //  HOME â€” the door comes back (lines 73-77)
   // ---------------------------------------------------------------------------------------------------------
 
-  // S71 — "I ran home."
+  // S71 â€” "I ran home."
   { const st = cut(73);
     add({ id: 'S71', at: st, note: 'night street under the lamps: Bea runs toward camera along the pavement, arms pumping, backpack bouncing; tracking with her', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
@@ -1741,7 +1745,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'steps', { gain: 0.34, dur: 0.9 }); cue(st + 0.04, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(st + 0.02, 'heartbeat', { gain: 0.45 }); }
 
-  // S72 — "Our front door was back."
+  // S72 â€” "Our front door was back."
   { const st = cut(74), tb = Wd('back', 74);
     add({ id: 'S72', at: st, note: 'dusk, from the road: the whole front door is there again, green and shut, warm lamp glow on the step; slow push in on the door', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.3 });
@@ -1751,7 +1755,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'heartbeat', { gain: 0.35 }); cue(tb, 'ding', { gain: 0.32 }); cue(st + 0.04, 'whoosh', { gain: 0.24, dur: 0.7 }); }
 
-  // S73 — "The kitchen window. Back. Every curtain. Every brick."
+  // S73 â€” "The kitchen window. Back. Every curtain. Every brick."
   { const st = cut(75);
     add({ id: 'S73', at: st, note: 'dusk, closer: the kitchen window is whole again, curtains behind the glass, every brick back in the wall; the camera tilts up the wall and sparkles catch the glass', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.2 });
@@ -1761,7 +1765,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'sparkle', { gain: 0.38 }); cue(st + 0.04, 'whoosh', { gain: 0.22, dur: 0.7 }); }
 
-  // S74 — "Ollie was sitting on the step."
+  // S74 â€” "Ollie was sitting on the step."
   { const st = cut(76);
     add({ id: 'S74', at: st, note: 'dusk: Ollie sits on the front step with his backpack beside him, looking up the path; Bea walks in from the right and stops in front of him', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.25 });
@@ -1772,7 +1776,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.15, 'pop', { gain: 0.25 }); cue(st + 0.02, 'heartbeat', { gain: 0.3 }); }
 
-  // S75 — He said, "I saw it come back."
+  // S75 â€” He said, "I saw it come back."
   { const st = cut(77), ts = Wd('saw', 77);
     add({ id: 'S75', at: st, note: 'close two-shot on the step: Ollie looks up, smiles and points at the house - "I saw it come back"; Bea leans down toward him, hand on his shoulder, half laughing, half crying', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0.2 });
@@ -1785,10 +1789,10 @@ export function buildShots(E) {
     cue(st + 0.02, 'heartbeat', { gain: 0.3 }); cue(ts, 'pop', { gain: 0.36 }); cue(ts + 0.15, 'sparkle', { gain: 0.25 }); }
 
   // ---------------------------------------------------------------------------------------------------------
-  //  NEXT MORNING — the ending (lines 78-84)
+  //  NEXT MORNING â€” the ending (lines 78-84)
   // ---------------------------------------------------------------------------------------------------------
 
-  // S76 — "Next morning, the five squares were white."
+  // S76 â€” "Next morning, the five squares were white."
   { const st = cut(78);
     add({ id: 'S76', at: st, note: 'the wall in morning light: under OLLIE, all five rows are clean white squares now; slow push-in on the name and the five squares', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1799,7 +1803,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'sparkle', { gain: 0.38 }); cue(st + 0.2, 'ding', { gain: 0.3 }); }
 
-  // S77 — "Ollie ate his lunch today."
+  // S77 â€” "Ollie ate his lunch today."
   { const st = cut(79);
     add({ id: 'S77', at: st, note: 'the canteen at lunch: Ollie sits at table 1 with a full tray of fish pie and peas and tucks in happily with a fork; Bea beside him, smiling; kids eating behind', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1815,7 +1819,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'pop', { gain: 0.3 }); cue(st + 0.25, 'chirp', { gain: 0.25, dur: 1.1 }); }
 
-  // S78 — "All of it. Then he asked for seconds."
+  // S78 â€” "All of it. Then he asked for seconds."
   { const st = cut(80), ts = Wd('seconds', 80);
     add({ id: 'S78', at: st, note: 'Ollie grins and hoists his empty plate high above his head toward the counter - seconds!; Bea tips her head back laughing beside him; kids and trays behind', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1832,7 +1836,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'pop', { gain: 0.22 }); cue(ts, 'pop', { gain: 0.42 }); cue(ts + 0.12, 'ding', { gain: 0.25 }); }
 
-  // S79 — "I still clear my plate. Every day."
+  // S79 â€” "I still clear my plate. Every day."
   { const st = cut(81), te = Wd('Every', 81);
     add({ id: 'S79', at: st, note: 'close on Bea at the table with her own clean plate and fork; she finishes the last bite, looks up at camera and gives a small, sure smile; Ollie beside her, content', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1846,7 +1850,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'pop', { gain: 0.24 }); cue(te, 'ding', { gain: 0.25 }); }
 
-  // S80 — "In this town, the canteen doesn't take money."
+  // S80 â€” "In this town, the canteen doesn't take money."
   { const st = cut(82);
     add({ id: 'S80', at: st, note: 'canteen wide, busier now: kids at every table with trays, Ollie and Bea eating at table 1, Okafor behind the till, the debt wall with OLLIE\'s five white squares behind her; the camera cranes up and back', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1864,7 +1868,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.02, 'chirp', { gain: 0.32, dur: 1.5 }); cue(st + 0.1, 'whoosh', { gain: 0.3, dur: 1.0 }); }
 
-  // S81 — "It takes what you leave."
+  // S81 â€” "It takes what you leave."
   { const st = cut(83), tt = Wd('takes', 83);
     add({ id: 'S81', at: st, note: 'wall close-up: drift from the left-hand white squares across to the old yellowed square with Rule 13 pencilled in its corner; push in on the corner', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1875,7 +1879,7 @@ export function buildShots(E) {
     } });
     cue(tt, 'tock', { gain: 0.32 }); cue(st + 0.02, 'heartbeat', { gain: 0.24 }); }
 
-  // S82 — "So nobody leaves anything anymore."
+  // S82 â€” "So nobody leaves anything anymore."
   { const st = cut(84);
     add({ id: 'S82', at: st, note: 'final crane shot: the whole canteen full of kids with clean trays, Ollie holding up his empty plate at table 1, Bea beside him, Okafor at the till; the debt wall with five white squares; pull up and back to end', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
