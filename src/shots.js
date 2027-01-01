@@ -1,4 +1,4 @@
-// RULE 13 TOWN · THE RULE FILES · CASE 03 — "In This Town, Every Note From Home Comes True"
+﻿// RULE 13 TOWN Â· THE RULE FILES Â· CASE 03 â€” "In This Town, Every Note From Home Comes True"
 // Original shot list (original story: Tess, 12, Year Seven; Mum a night nurse; Wren, 10 months; a pre-signed blank, a maths test, a note cough).
 // A shot: { id, at, note, draw(lt, d, t, blit) }. Every shot moves the camera. Times come from the voice:
 // cut(i) = just before line i, Wd('word', i) = when it is said. Palette: school-day cream + ink navy + signature red.
@@ -24,7 +24,7 @@ const p01 = (t, at, d) => clamp((t - at) / d);
 const mix2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
 const ease = (t, a, b) => eio(clamp(seg(t, a, b)));
 
-// ── the cast (one look each; Tess / Mum / Wren carried from Case 02) ─────────────────────────────
+// â”€â”€ the cast (one look each; Tess / Mum / Wren carried from Case 02) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const LOOK = {
   tess: { kid: true, skin: SKIN.fair, hair: 'ponytail', hairCol: '#2B1B12', top: 'jacket', shirt: '#E0A62A', shirt2: '#F3EAD8', sleeves: 'long', pants: '#2B3550', shoes: '#C8302E', extra: ['freckles'] },
   mum: { skin: SKIN.tan, hair: 'bun', hairCol: '#1B1410', top: 'jacket', shirt: '#2F6B4F', shirt2: '#E9DFC8', sleeves: 'long', pants: '#3A3F4A', shoes: '#E8E2D4', extra: ['blush'] },
@@ -46,7 +46,7 @@ const LOOK = {
   granny: { skin: SKIN.fair, hair: 'bun', hairCol: '#C9C4BC', top: 'sweater', shirt: '#8A6AA8', shirt2: '#F3EAD8', sleeves: 'long', pants: '#3A3F4A', shoes: '#2A1D16', extra: ['glasses'] },
 };
 
-// ── 2D helpers (drawn on the 2D canvas after blit, under the captions) ─────────────────────────────
+// â”€â”€ 2D helpers (drawn on the 2D canvas after blit, under the captions) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function puffs2D(t, { x = 0.5, y = 0.45, n = 10, a = 1, spread = 0.1, rise = 0.22, col = '240,244,250', seed = 1, seedB = 0 } = {}) {
   if (a <= 0.01) return;
   ctx.save();
@@ -144,11 +144,11 @@ export function buildShots(E) {
     paper: { bloom: 0.06, bloomThreshold: 0.95, exposure: 1.03, aperture: 0.0010, maxblur: 0.008, vignette: 0.2, grain: 0.008, macro: true },
   };
   // 2026-12-31 camera pass (owner: zoom out, more movement / angles; S58 fix):
-  // - every people shot sits at fov >= 36 and minD >= 1.0 (the old tight 30-34° framing was a telephoto crop);
+  // - every people shot sits at fov >= 36 and minD >= 1.0 (the old tight 30-34Â° framing was a telephoto crop);
   // - every people shot travels at least 0.70 m and its authored move is amplified 1.25x, with a small alternating
   //   lateral arc (left/right) so the camera changes ANGLE during the shot, not only distance;
   // - macro inserts (notes / wall / phone screen / tray) carry macro: true and keep their tight authored framing.
-  // ── camera kit v2 (2026-12-31): one smooth eased path per shot, no camSign / x1.25 / minD snapping ──────────
+  // â”€â”€ camera kit v2 (2026-12-31): one smooth eased path per shot, no camSign / x1.25 / minD snapping â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // The authored from/to/at/at2 of each shot is kept; people fovs are rebalanced into 34-42 (tight telephoto
   // crops widened and the camera moved closer to hold the same subject size), true prop macros stay tight,
   // and every plan is auto-fitted to the kit contract (speed, arc, minimum travel, camera height, focus distance).
@@ -187,10 +187,14 @@ export function buildShots(E) {
     travel = to.distanceTo(from);
     dir0 = at.clone().sub(from).normalize(); dir1 = at2.clone().sub(to).normalize();
     arc = Math.acos(clamp(dir0.dot(dir1), -1, 1)) / D2R;
-    if (travel < 0.26 && arc < 8.2) {                        // too static: add a small dolly in (or out if close)
+    if (travel < 0.26 && arc < 8.2) {                        // too static: dolly in, or out if already at minD
       const inward = at.clone().sub(from).normalize();
       const cand = to.clone().addScaledVector(inward, 0.42);
-      to = cand.distanceTo(at2) >= minD + 0.02 ? cand : to.clone().addScaledVector(inward, -0.42);
+      if (cand.distanceTo(at2) >= minD + 0.02) to = cand;
+      else {
+        const outDir = from.clone().sub(at2).normalize();
+        to.addScaledVector(outDir, Math.max(0.30, 0.42 - travel));
+      }
     }
     _fixDist(to, at2, minD);
     travel = to.distanceTo(from);
@@ -213,11 +217,11 @@ export function buildShots(E) {
     w.at(x + rx * side * 0.34 + fx * fwd, y, z + rz * side * 0.34 + fz * fwd).turn(deg + wdeg);
   };
 
-  // ══════════════════════════════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   //  SETS
-  // ══════════════════════════════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
-  // ── school front: day / snow / night (the night one carries the brass hatch) ──
+  // â”€â”€ school front: day / snow / night (the night one carries the brass hatch) â”€â”€
   function mkSchool(E2, { key, mode = 'day' }) {
     const day = mode === 'day', snow = mode === 'snow', night = mode === 'night';
     const sc = new THREE.Scene();
@@ -290,7 +294,7 @@ export function buildShots(E) {
       // brass hatch on the gatehouse wall
       hatch = P.makeHatch(); hatch.position.set(3.3, 1.42, 3.36); sc.add(hatch);
       box(1.5, 0.24, 0.12, '#22315A', 3.3, 2.34, 3.33, sc, 0.03);
-      const nb = panel(key + 'notice', ['OFFICE BOX · AFTER HOURS'], { w: 1.42, h: 0.18, bg: '#22315A', fg: '#F2D37A', font: '800 70px Inter' }); nb.position.set(3.3, 2.34, 3.4); sc.add(nb);
+      const nb = panel(key + 'notice', ['OFFICE BOX Â· AFTER HOURS'], { w: 1.42, h: 0.18, bg: '#22315A', fg: '#F2D37A', font: '800 70px Inter' }); nb.position.set(3.3, 2.34, 3.4); sc.add(nb);
       hoodL = new THREE.PointLight('#FFD9A0', 9, 6, 2); hoodL.position.set(3.3, 2.15, 4.1); sc.add(hoodL);
       const gl = new THREE.PointLight('#FFD9A0', 26, 16, 1.8); gl.position.set(0.4, 3.2, 4.4); sc.add(gl);
     } else {
@@ -305,7 +309,7 @@ export function buildShots(E) {
   const SN = mkSchool(E, { key: 'sn', mode: 'snow' });
   const GN = mkSchool(E, { key: 'gn', mode: 'night' });
 
-  // ── COR: the school corridor (lockers left, head teacher's door + 1987 note back-left, noticeboard right) ──
+  // â”€â”€ COR: the school corridor (lockers left, head teacher's door + 1987 note back-left, noticeboard right) â”€â”€
   const COR = P.makeHall(E, { wall: '#E4D2A2', key: 'cor', wallKind: 'paper', floor: '#6A5238', ceil: '#EDE6D6', trim: '#3E5C8C', w: 8.6, depth: 10, h: 3.25, holes: [], lampCol: '#FFF1DC', lampI: 16, hemiSky: '#D6E4F4', hemiGround: '#6A6050', hemiI: 0.95, dirCol: '#FFF6E8', dirI: 1.35, dirPos: [2.4, 4.2, 2.6], dirTgt: [0, 1.0, -4], runner: '#2E4E8A', shadowBox: 7, amb: 0.26, bg: '#DCE6F0', lampX: 0, lampZ: -4.4 });
   { const sc = COR.scene, B = COR.BACK;
     // ceiling strip lights
@@ -327,7 +331,7 @@ export function buildShots(E) {
     // noticeboard on the right
     box(1.9, 1.25, 0.08, '#8A5A3A', 2.1, 1.75, B + 0.06, sc, 0.03); box(1.7, 1.05, 0.04, '#C79A62', 2.1, 1.75, B + 0.1, sc, 0.02);
     const p1 = P.makePoster('corP1', 'NOTICES', ['SCHOOL OFFICE', 'ALL NOTES', 'STAMPED HERE'], { w: 0.62, h: 0.8, bg: '#F6EEDB', fg: '#2A2A33', accent: '#B22A20' }); p1.position.set(1.75, 1.78, B + 0.14); sc.add(p1);
-    const p2 = P.makePoster('corP2', 'CROSS-COUNTRY', ['FRIDAY · 11:00', 'ALL YEARS', 'RUN IN THE RAIN'], { w: 0.62, h: 0.8, bg: '#EAF2F8', fg: '#22315A', accent: '#2E6FB0' }); p2.position.set(2.48, 1.72, B + 0.14); p2.rotation.z = 0.04; sc.add(p2);
+    const p2 = P.makePoster('corP2', 'CROSS-COUNTRY', ['FRIDAY Â· 11:00', 'ALL YEARS', 'RUN IN THE RAIN'], { w: 0.62, h: 0.8, bg: '#EAF2F8', fg: '#22315A', accent: '#2E6FB0' }); p2.position.set(2.48, 1.72, B + 0.14); p2.rotation.z = 0.04; sc.add(p2);
     // small table with trophy + register
     const rt = P.makeTable({ w: 1.1, d: 0.5, h: 0.78, col: '#B5703F' }); rt.position.set(0.4, 0, B + 0.7); sc.add(rt);
   }
@@ -342,18 +346,18 @@ export function buildShots(E) {
   const BAG_COL = '#C0483A';
   const corBag = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.36, 0.16), mat({ color: BAG_COL, roughness: 0.8 })); corBag.position.set(0.62, 0.86, -3.95); corBag.visible = false; COR.scene.add(corBag);
 
-  // ── CLS: the maths classroom (chalkboard + clock back, six desks, teacher's desk left) ──
+  // â”€â”€ CLS: the maths classroom (chalkboard + clock back, six desks, teacher's desk left) â”€â”€
   const CLS = P.makeHall(E, { wall: '#F0E2BE', key: 'cls', wallKind: 'plain', floor: '#8A6A46', ceil: '#F0EAD8', trim: '#3E5C8C', w: 9.2, depth: 8.6, h: 3.3, holes: [], lampCol: '#FFF2DE', lampI: 18, hemiSky: '#DCE8F6', hemiGround: '#7A6A52', hemiI: 0.95, dirCol: '#FFF4E0', dirI: 1.35, dirPos: [-2.6, 4.4, 3.2], dirTgt: [0.4, 1.0, -4], runner: null, shadowBox: 7, amb: 0.26, bg: '#E4ECF4', lampX: 0, lampZ: -3.6 });
-  const clsBoard = P.makeBoardMesh('clsBoard', ['MATHS TEST', 'FRIDAY · 10:30'], { w: 4.3, h: 1.45 }); clsBoard.position.set(0.3, 2.2, -8.48); CLS.scene.add(clsBoard);
-  const clsBoard2 = P.makeBoardMesh('clsBoard2', ['REVISE!', 'p. 42 – 57'], { w: 4.3, h: 1.45 }); clsBoard2.position.set(0.3, 2.2, -8.47); clsBoard2.visible = false; CLS.scene.add(clsBoard2);
+  const clsBoard = P.makeBoardMesh('clsBoard', ['MATHS TEST', 'FRIDAY Â· 10:30'], { w: 4.3, h: 1.45 }); clsBoard.position.set(0.3, 2.2, -8.48); CLS.scene.add(clsBoard);
+  const clsBoard2 = P.makeBoardMesh('clsBoard2', ['REVISE!', 'p. 42 â€“ 57'], { w: 4.3, h: 1.45 }); clsBoard2.position.set(0.3, 2.2, -8.47); clsBoard2.visible = false; CLS.scene.add(clsBoard2);
   const clsClock = P.makeWallClock(); clsClock.position.set(3.55, 2.62, -8.5); clsClock.scale.setScalar(0.82); CLS.scene.add(clsClock);
   { const sc = CLS.scene, B = CLS.BACK;
     [-2.4, -5.2].forEach((z) => box(0.24, 0.05, 1.4, P.glow('#FFF8EA', 1.0), 0, CLS.h - 0.06, z, sc, 0.03));
     // teacher's desk left
     box(1.6, 0.08, 0.8, '#C8925A', -3.2, 0.82, -6.4, sc, 0.04); box(0.08, 0.8, 0.08, '#8A5A3A', -3.9, 0.4, -6.6, sc, 0.02); box(0.08, 0.8, 0.08, '#8A5A3A', -2.5, 0.4, -6.6, sc, 0.02); box(0.08, 0.8, 0.08, '#8A5A3A', -3.9, 0.4, -6.2, sc, 0.02); box(0.08, 0.8, 0.08, '#8A5A3A', -2.5, 0.4, -6.2, sc, 0.02); box(1.5, 0.5, 0.06, '#B5703F', -3.2, 0.55, -6.05, sc, 0.03);
     // posters
-    const pp = P.makePoster('clsP', 'MATHS', ['TEST · FRIDAY', '10:30', 'NO NOTES'], { w: 0.85, h: 1.1, bg: '#F6EEDB', fg: '#2A2A33', accent: '#22315A' }); pp.position.set(-3.6, 2.1, B + 0.06); sc.add(pp);
-    const pp2 = P.makePoster('clsP2', 'TIMES TABLES', ['7 × 8 = 56', '9 × 6 = 54', '12 × 12 = 144'], { w: 0.85, h: 1.1, bg: '#EAF2F8', fg: '#22315A', accent: '#2E6FB0' }); pp2.position.set(3.75, 2.0, B + 0.06); pp2.rotation.z = -0.03; sc.add(pp2);
+    const pp = P.makePoster('clsP', 'MATHS', ['TEST Â· FRIDAY', '10:30', 'NO NOTES'], { w: 0.85, h: 1.1, bg: '#F6EEDB', fg: '#2A2A33', accent: '#22315A' }); pp.position.set(-3.6, 2.1, B + 0.06); sc.add(pp);
+    const pp2 = P.makePoster('clsP2', 'TIMES TABLES', ['7 Ã— 8 = 56', '9 Ã— 6 = 54', '12 Ã— 12 = 144'], { w: 0.85, h: 1.1, bg: '#EAF2F8', fg: '#22315A', accent: '#2E6FB0' }); pp2.position.set(3.75, 2.0, B + 0.06); pp2.rotation.z = -0.03; sc.add(pp2);
     // clock face on the back wall right
   }
   const clsDesks = [[-0.35, -2.65], [1.35, -2.95], [-1.95, -3.15], [-0.35, -4.25], [1.35, -4.55], [-1.95, -4.75]];
@@ -367,12 +371,12 @@ export function buildShots(E) {
   const clsTeacher = pg(CLS.scene, 'teacher', -3.1, -7.6, 6);
   const clsCallum = pg(CLS.scene, 'callum', 1.4, -2.95, 0); clsCallum.group.visible = false;
   // desk-test sheet + C-grade sheet on Tess's desk
-  const clsSheet = P.makeSheet('clsTest', { header: 'MATHS TEST', sub: 'Name: Tess', lines: ['1.  47 + 68 =', '2.  9 × 7 =', '3.  144 ÷ 12 =', '4.  ⅜ of 64 ='] }, { w: 0.42, h: 0.3 }); clsSheet.rotation.x = -Math.PI / 2; clsSheet.position.set(-0.35, 0.635, -2.5); CLS.scene.add(clsSheet);
-  const clsSheetC = P.makeSheet('clsTestC', { header: 'MATHS TEST', sub: 'Name: Tess', lines: ['1.  47 + 68 = 115  ✓', '2.  9 × 7 = 63  ✓', '3.  144 ÷ 12 = 12  ✓', '4.  ⅜ of 64 = 24  '], grade: 'C' }, { w: 0.42, h: 0.3 }); clsSheetC.rotation.x = -Math.PI / 2; clsSheetC.position.set(-0.35, 0.637, -2.5); clsSheetC.visible = false; CLS.scene.add(clsSheetC);
+  const clsSheet = P.makeSheet('clsTest', { header: 'MATHS TEST', sub: 'Name: Tess', lines: ['1.  47 + 68 =', '2.  9 Ã— 7 =', '3.  144 Ã· 12 =', '4.  â…œ of 64 ='] }, { w: 0.42, h: 0.3 }); clsSheet.rotation.x = -Math.PI / 2; clsSheet.position.set(-0.35, 0.635, -2.5); CLS.scene.add(clsSheet);
+  const clsSheetC = P.makeSheet('clsTestC', { header: 'MATHS TEST', sub: 'Name: Tess', lines: ['1.  47 + 68 = 115  âœ“', '2.  9 Ã— 7 = 63  âœ“', '3.  144 Ã· 12 = 12  âœ“', '4.  â…œ of 64 = 24  '], grade: 'C' }, { w: 0.42, h: 0.3 }); clsSheetC.rotation.x = -Math.PI / 2; clsSheetC.position.set(-0.35, 0.637, -2.5); clsSheetC.visible = false; CLS.scene.add(clsSheetC);
   // register on the teacher's desk
   const clsReg = P.makeRegister(); clsReg.position.set(-3.2, 0.86, -6.35); clsReg.rotation.y = 0.2; CLS.scene.add(clsReg);
 
-  // ── OFF: the school office (counter, pigeonholes, secretary, stamp) ──
+  // â”€â”€ OFF: the school office (counter, pigeonholes, secretary, stamp) â”€â”€
   const OFF = P.makeHall(E, { wall: '#DDE6E2', key: 'off', wallKind: 'plain', floor: '#8A7A66', ceil: '#F2F0EA', trim: '#3E5C8C', w: 8.4, depth: 6.8, h: 3.05, holes: [], lampCol: '#FFF2DE', lampI: 18, hemiSky: '#DCE8F6', hemiGround: '#7A6A56', hemiI: 0.95, dirCol: '#FFF4E0', dirI: 1.3, dirPos: [-2.2, 4.0, 2.4], dirTgt: [0.2, 1.1, -3.4], runner: null, shadowBox: 6, amb: 0.26, bg: '#E4ECF4', lampX: 0.2, lampZ: -3.2 });
   { const sc = OFF.scene, B = OFF.BACK;
     [-1.8, -4.6].forEach((z) => box(0.24, 0.05, 1.3, P.glow('#FFF8EA', 1.0), 0.2, OFF.h - 0.06, z, sc, 0.03));
@@ -404,10 +408,10 @@ export function buildShots(E) {
   const offTess = pg(OFF.scene, 'tess', 0.35, -2.75, 172);
   const offMum = pg(OFF.scene, 'mum', -1.35, -1.9, 24); offMum.group.visible = false;
   // the note Tess hands in (counter)
-  const offNote = P.makeNote('offNote', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Please excuse Tess from the', size: 40 }, { t: 'maths test at ten thirty.', size: 40 }, { t: 'Wren has a bad cough…', size: 40 }], sign: 'mum' }, { w: 0.36, h: 0.255 });
+  const offNote = P.makeNote('offNote', { header: 'NOTE FROM HOME', date: 'Friday 12', lines: [{ t: 'Please excuse Tess from the', size: 40 }, { t: 'maths test at ten thirty.', size: 40 }, { t: 'Wren has a bad coughâ€¦', size: 40 }], sign: 'mum' }, { w: 0.36, h: 0.255 });
   offNote.position.set(0.42, 1.16, -4.28); offNote.rotation.x = -Math.PI / 2; offNote.rotation.z = 0.08; OFF.scene.add(offNote); offNote.visible = false;
 
-  // ── KIT: Tess's kitchen (fridge back-right, table left, high chair, door on the left wall, window + clock back) ──
+  // â”€â”€ KIT: Tess's kitchen (fridge back-right, table left, high chair, door on the left wall, window + clock back) â”€â”€
   const KIT = P.makeHall(E, { wall: '#E8D8A8', key: 'kit', wallKind: 'paper', floor: '#8A5A36', ceil: '#F2EBDC', trim: '#F3EAD8', w: 8.4, depth: 6.8, h: 2.95, holes: [], lampCol: '#FFF2DC', lampI: 18, hemiSky: '#E6EEF8', hemiGround: '#8A7A62', hemiI: 0.95, dirCol: '#FFF6E4', dirI: 1.45, dirPos: [-2.6, 4.2, 3.4], dirTgt: [0.2, 1.0, -4], runner: null, shadowBox: 6.5, amb: 0.28, bg: '#F0EEE6', lampX: 0, lampZ: -3.4 });
   const KITB = KIT.BACK;
   const kitFridge = P.makeFridge(); kitFridge.position.set(1.75, 0, -5.86); KIT.scene.add(kitFridge);
@@ -465,7 +469,7 @@ export function buildShots(E) {
   const kitPhone = P.makePhone('lock', 'mum'); kitPhone.visible = false; KIT.scene.add(kitPhone);
   KIT.steth = kitSteth; KIT.phone = kitPhone;
 
-  // ── FR: the fridge door, flat and BIG, for close-ups of the notes ──
+  // â”€â”€ FR: the fridge door, flat and BIG, for close-ups of the notes â”€â”€
   const FR = new THREE.Scene(); FR.background = new THREE.Color('#E9DDB8'); FR.environment = E.envMap; FR.environmentIntensity = 0.3;
   { const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), mat({ map: P.wallpaperTex('#E6D6A6', 'frw', [3, 2]), roughness: 0.85 })); wall.position.set(0, 1.8, -0.12); FR.add(wall);
     const door = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.3), mat({ color: '#F1F3EE', roughness: 0.42 })); door.position.set(0, 1.62, 0); FR.add(door);
@@ -517,7 +521,7 @@ export function buildShots(E) {
   const frKnee = P.makeNote('frKnee', { header: 'NOTE FROM HOME', date: 'Friday', lines: [{ t: 'Please excuse Tess from', size: 46 }, { t: 'cross-country.', size: 46 }, { t: 'Tess has a bad knee.', size: 52, col: '#5A1A14' }], sign: 'mum', top: 0.3 }, { w: 0.88, h: 0.62 }); frKnee.position.set(0, 1.9, 0.04); frKnee.visible = false; FR.add(frKnee);
   const frThroat = P.makeNote('frThroat', { header: 'NOTE FROM HOME', date: 'November', lines: [{ t: 'Please excuse Tess from', size: 46 }, { t: 'school.', size: 46 }, { t: 'Tess has a sore throat.', size: 52, col: '#5A1A14' }], sign: 'mum', top: 0.3 }, { w: 0.88, h: 0.62 }); frThroat.position.set(0, 1.9, 0.04); frThroat.visible = false; FR.add(frThroat);
 
-  // ── WAIT: the dentist waiting room (mint walls, row of chairs, tooth poster, TUESDAY calendar, fish tank, clock) ──
+  // â”€â”€ WAIT: the dentist waiting room (mint walls, row of chairs, tooth poster, TUESDAY calendar, fish tank, clock) â”€â”€
   const WAIT = P.makeHall(E, { wall: '#BFD8D2', key: 'wait', wallKind: 'plain', floor: '#B9BEC4', ceil: '#EEF4F2', trim: '#F3EAD8', w: 7.6, depth: 5.4, h: 2.85, holes: [], lampCol: '#F0FAFF', lampI: 18, hemiSky: '#D8ECF0', hemiGround: '#6A6A60', hemiI: 1.0, dirCol: '#FFF8F0', dirI: 1.3, dirPos: [-2.4, 3.8, 2.6], dirTgt: [0, 1.0, -3], runner: null, shadowBox: 5.5, amb: 0.3, bg: '#E4EEF0', lampX: 0, lampZ: -2.6 });
   { const sc = WAIT.scene, B = WAIT.BACK;
     for (let i = 0; i < 6; i++) {
@@ -543,7 +547,7 @@ export function buildShots(E) {
   const waitGranny = pg(WAIT.scene, 'granny', 0.33, -4.73, 0);
   const waitKidC = pg(WAIT.scene, 'kidC', 1.45, -4.74, 0);
 
-  // ── HALL: the school hall on a rainy cross-country afternoon (big window back, chairs) ──
+  // â”€â”€ HALL: the school hall on a rainy cross-country afternoon (big window back, chairs) â”€â”€
   const HALL = P.makeHall(E, { wall: '#D9C7A4', key: 'hall', wallKind: 'plain', floor: '#A9793F', ceil: '#EFE7D6', trim: '#3E5C8C', w: 8.4, depth: 8.0, h: 3.75, holes: [], lampCol: '#FFF2DE', lampI: 12, hemiSky: '#C6D6E8', hemiGround: '#5E5A50', hemiI: 0.8, dirCol: '#DCE8F8', dirI: 0.85, dirPos: [1.5, 4.2, 2.5], dirTgt: [0.5, 1.4, -4], runner: null, shadowBox: 7, amb: 0.22, bg: '#C8D4E0', lampX: 0, lampZ: -4.0 });
   { const sc = HALL.scene, B = HALL.BACK;
     // big window
@@ -562,13 +566,13 @@ export function buildShots(E) {
     // benches / chairs along the left
     [[-1.55, -3.35], [-1.0, -3.4], [-2.1, -3.3]].forEach(([x, z]) => { const ch = P.makeHallChair('#3C7BD8'); ch.position.set(x, 0, z); sc.add(ch); });
     // wall bars + notice on right
-    const pn = P.makePoster('hallP', 'SPORTS DAY', ['CROSS-COUNTRY', 'FRIDAY · RAIN OR SHINE'], { w: 0.95, h: 1.2, bg: '#EAF2F8', fg: '#22315A', accent: '#2E6FB0' }); pn.position.set(3.1, 1.9, B + 0.06); sc.add(pn);
+    const pn = P.makePoster('hallP', 'SPORTS DAY', ['CROSS-COUNTRY', 'FRIDAY Â· RAIN OR SHINE'], { w: 0.95, h: 1.2, bg: '#EAF2F8', fg: '#22315A', accent: '#2E6FB0' }); pn.position.set(3.1, 1.9, B + 0.06); sc.add(pn);
     // ceiling lights
     box(0.26, 0.05, 1.5, P.glow('#FFF8EA', 1.0), 0, 3.69, -3.0, sc, 0.03);
   }
   const hallTess = pg(HALL.scene, 'tess', -1.28, -3.56, 14);
 
-  // ── CANT: the school canteen from the yard (serving hatch with Callum's mum, clock 10:10, ambulance pulls up) ──
+  // â”€â”€ CANT: the school canteen from the yard (serving hatch with Callum's mum, clock 10:10, ambulance pulls up) â”€â”€
   const CANT = new THREE.Scene(); CANT.background = new THREE.Color('#9FBAD6'); CANT.environment = E.envMap; CANT.environmentIntensity = 0.3;
   { const gr = new THREE.Mesh(new THREE.PlaneGeometry(90, 60), mat({ color: '#7E8790', roughness: 0.95 })); gr.rotation.x = -Math.PI / 2; gr.position.set(0, 0, 6); gr.receiveShadow = true; CANT.add(gr);
     box(26, 0.14, 9, '#B9BEC6', 0, 0.07, -2.4, CANT, 0.03);
@@ -578,7 +582,7 @@ export function buildShots(E) {
     box(3.0, 1.5, 0.12, '#2A2A33', 0, 1.72, -6.56, CANT, 0.05);
     box(3.2, 0.1, 0.6, '#E3D2B4', 0, 1.02, -6.36, CANT, 0.04);
     box(0.5, 0.42, 0.4, '#C6D0D8', -1.05, 1.28, -6.2, CANT, 0.08); box(0.44, 0.4, 0.36, '#C6D0D8', 0.95, 1.27, -6.2, CANT, 0.08);
-    const mn = panel('cantMenu', ['CHIPS · SOUP · JACKETS'], { w: 2.7, h: 0.2, bg: '#22315A', fg: '#F2D37A', font: '800 64px Inter' }); mn.position.set(0, 2.62, -6.52); CANT.add(mn);
+    const mn = panel('cantMenu', ['CHIPS Â· SOUP Â· JACKETS'], { w: 2.7, h: 0.2, bg: '#22315A', fg: '#F2D37A', font: '800 64px Inter' }); mn.position.set(0, 2.62, -6.52); CANT.add(mn);
     box(4.6, 0.55, 0.16, '#22315A', 0, 3.22, -6.56, CANT, 0.05);
     const sg = panel('cantSign', ['SCHOOL CANTEEN'], { w: 4.3, h: 0.44, bg: '#22315A', fg: '#F2D37A', font: '900 130px Inter' }); sg.position.set(0, 3.22, -6.46); CANT.add(sg);
     const cc = P.makeWallClock(); cc.position.set(-3.9, 2.7, -6.56); cc.scale.setScalar(0.9); CANT.add(cc); cc.userData.set(10, 10);
@@ -596,14 +600,14 @@ export function buildShots(E) {
     const cc = P.makeChair('#B5703F'); cc.position.set(4.35, 0, -4.62); CANT.add(cc);
     const cs = P.makeSheet('cantTest', { header: 'MATHS TEST', sub: 'Name: Callum', lines: ['1.  12 ? 8 =', '2.  144 ? 12 =', '3.  ? of 48 ='] }, { w: 0.4, h: 0.28 }); cs.rotation.x = -Math.PI / 2; cs.rotation.z = 0.12; cs.position.set(4.35, 0.748, -4.0); cs.visible = false; CANT.add(cs); CANT.testSheet = cs; }
 
-  // ── SNOW: school front snowed under (SN = same builder, snow mode) ──
+  // â”€â”€ SNOW: school front snowed under (SN = same builder, snow mode) â”€â”€
   const snHead = pg(SN.sc, 'head', -1.1, 1.6, 14);
   const snCaretaker = pg(SN.sc, 'caretaker', 0.55, 2.4, -18);
   const snShovel = P.makeShovel(); snShovel.position.set(1.06, 0, 2.3); snShovel.rotation.set(0.2, 0.1, -0.55); snShovel.visible = false; SN.sc.add(snShovel);
   const snKids = [pg(SN.sc, 'kidA', -2.2, 0.6, 20), pg(SN.sc, 'kidC', -1.5, 0.1, 8), pg(SN.sc, 'kidD', -0.3, -0.4, -6), pg(SN.sc, 'kidB', 0.9, -0.9, -10), pg(SN.sc, 'priya', 2.0, 0.3, -16)];
   const snTess = pg(SN.sc, 'tess', -0.7, 1.9, 12);
 
-  // ── SC cast (day school front) ──
+  // â”€â”€ SC cast (day school front) â”€â”€
   const scTess = pg(SC.sc, 'tess', 1.05, 2.2, -12);
   const scTeacher = pg(SC.sc, 'teacher', -1.5, 1.5, 20);
   const scSam = pg(SC.sc, 'sam', -3.0, 1.2, 8);
@@ -615,7 +619,7 @@ export function buildShots(E) {
   // cross-country start bib for scTess (a little paper number on the jacket)
   const scBib = panel('scBib', ['27'], { w: 0.26, h: 0.2, bg: '#F3EAD8', fg: '#22315A', font: '900 130px Inter', border: '#22315A' }); scBib.position.set(1.05, 1.0, 2.34); scBib.visible = false; SC.sc.add(scBib);
 
-  // ── GN cast (night at the gate) ──
+  // â”€â”€ GN cast (night at the gate) â”€â”€
   const gnMum = pg(GN.sc, 'mum', 1.35, 4.75, 12);
   const gnTess = pg(GN.sc, 'tess', 2.3, 4.95, -4);
   const gnWren = pg(GN.sc, 'wren', 1.7, 4.8, 12);
@@ -631,9 +635,9 @@ export function buildShots(E) {
   // ==== SHOTS ====
 
 
-  // ══════════════════════════════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   //  SHOTS
-  // ══════════════════════════════════════════════════════════════════════
+  // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
   const STAND = (o = {}) => ({ legs: 'stand', mood: 'neutral', armL: POSE.down, armR: POSE.down, talk: 0, blink: 0, look: [0, 0], bob: 0.02, ...o });
   const SIT = (o = {}) => ({ legs: 'sit', mood: 'neutral', armL: [52, -8], armR: [52, 8], talk: 0, blink: 0, look: [0, 0], ...o });
   const SC_ALL = [scTess, scTeacher, scSam, scPriya, scMum, scWren, scCallum, scTess2, scBib];
@@ -663,7 +667,7 @@ export function buildShots(E) {
   };
   const clsReset = () => { clsBoard.visible = true; clsBoard2.visible = false; clsSheet.visible = true; clsSheetC.visible = false; clsCallum.group.visible = false; clsTess.group.visible = true; };
 
-  // ── S00 · "In this town, whatever reason you write on a note from home comes true." ──
+  // â”€â”€ S00 Â· "In this town, whatever reason you write on a note from home comes true." â”€â”€
   { const st = cut(0);
     add({ id: 'S00', at: st, note: 'crane-down over the school gates on a bright day: Tess walks in, the TOWN SCHOOL sign behind her', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -678,7 +682,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.12, 'whoosh', { gain: 0.35, dur: 1.4 }); cue(st + 0.5, 'birds', { gain: 0.28, dur: 1.8 }); }
 
-  // ── S01 · "The school believes it. So does your body." ──
+  // â”€â”€ S01 Â· "The school believes it. So does your body." â”€â”€
   { const st = cut(1);
     add({ id: 'S01', at: st, note: 'fridge close-up: a signed NOTE FROM HOME, the blank reason waiting; push in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -689,7 +693,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'slide', { gain: 0.3 }); cue(Wd('body', 1), 'thud', { gain: 0.35 }); }
 
-  // ── S02 · "Write 'bad cold', and you get the cold before the register." ──
+  // â”€â”€ S02 Â· "Write 'bad cold', and you get the cold before the register." â”€â”€
   { const st = cut(2), tr = Wd('register', 2);
     add({ id: 'S02', at: st, note: 'the Year Seven maths room: Tess at her desk mid-sneeze, the register on the teacher desk, the class looking round', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -706,7 +710,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.25, 'inhale', { gain: 0.45, dur: 0.5 }); cue(tr - 0.2, 'pop', { gain: 0.45 }); }
 
-  // ── S03 · "Write 'dodgy knee', and you get the limp before the bell." ──
+  // â”€â”€ S03 Â· "Write 'dodgy knee', and you get the limp before the bell." â”€â”€
   { const st = cut(3);
     add({ id: 'S03', at: st, note: 'corridor: Tess limps toward camera holding her right knee, other kids streaming past the lockers', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -721,7 +725,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.15, 'steps', { gain: 0.3, dur: 1.2 }); cue(Wd('bell', 3), 'ding', { gain: 0.25 }); }
 
-  // ── S04 · "But a note only works with a parent's signature. Sign it, and any reason becomes a note from home." ──
+  // â”€â”€ S04 Â· "But a note only works with a parent's signature. Sign it, and any reason becomes a note from home." â”€â”€
   { const st = cut(4), tSign = Wd('Sign', 5);
     add({ id: 'S04', at: st, note: 'fridge close-up: the blank note with no signature; as the line says "sign it", the red signature and the SIGNED stamp land; camera pushes in on the signature', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -734,7 +738,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'slide', { gain: 0.3 }); cue(tSign, 'stamp', { gain: 0.7 }); cue(tSign + 0.12, 'ding', { gain: 0.3 }); }
 
-  // ── S05 · "It stays true until the hand that signed it writes another one. That's the rule." ──
+  // â”€â”€ S05 Â· "It stays true until the hand that signed it writes another one. That's the rule." â”€â”€
   { const st = cut(6), tr = Wd('rule', 7);
     add({ id: 'S05', at: st, note: 'the kitchen: Mum beside the fridge, hand on the magnet, Tess under her arm; the signed notes stay put; push in as the rule lands', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -748,7 +752,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(tr - 0.05, 'tock', { gain: 0.6 }); }
 
-  // ── S06 · "Danny in my maths class wrote 'dentist appointment' in October." ──
+  // â”€â”€ S06 Â· "Danny in my maths class wrote 'dentist appointment' in October." â”€â”€
   { const st = cut(8);
     add({ id: 'S06', at: st, note: 'the maths room: Danny two desks back has his hand up, very pleased with himself; Tess turns in her seat', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -763,7 +767,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'whoosh', { gain: 0.25, dur: 0.6 }); cue(st + 0.4, 'tock', { gain: 0.25 }); }
 
-  // ── S07 · "His jaw locked open at the first bell." ──
+  // â”€â”€ S07 Â· "His jaw locked open at the first bell." â”€â”€
   { const st = cut(9), tb = Wd('bell', 9);
     add({ id: 'S07', at: st, note: 'snap close-up on Danny: jaw wide open, hands flying to his face, eyes round; the class turns as one', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -777,7 +781,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'inhale', { gain: 0.4, dur: 0.35 }); cue(tb - 0.25, 'zip', { gain: 0.35, dur: 0.3 }); cue(tb, 'thud', { gain: 0.55 }); }
 
-  // ── S08 · "He's been in that waiting room every Tuesday since. His teeth are perfect. He still has to go." ──
+  // â”€â”€ S08 Â· "He's been in that waiting room every Tuesday since. His teeth are perfect. He still has to go." â”€â”€
   { const st = cut(10), tp = Wd('perfect', 11);
     add({ id: 'S08', at: st, note: 'dentist waiting room: Danny sits between a granny and a small kid under the TUESDAY calendar; push in on his perfect teeth as they sparkle', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -791,7 +795,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(st + 0.35, 'tock', { gain: 0.45 }); cue(tp, 'ding', { gain: 0.45 }); cue(tp + 0.1, 'sparkle', { gain: 0.3, dur: 0.9 }); }
 
-  // ── S09 · "The head teacher keeps a 1987 note pinned to her door." ──
+  // â”€â”€ S09 Â· "The head teacher keeps a 1987 note pinned to her door." â”€â”€
   { const st = cut(12);
     add({ id: 'S09', at: st, note: 'corridor: the head teacher stands beside her door, pointing up at the yellowed 1987 note pinned there; slow push toward the door', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -802,7 +806,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'whoosh', { gain: 0.32, dur: 0.8 }); }
 
-  // ── S10 · "Please excuse the whole school. Snow day." ──
+  // â”€â”€ S10 Â· "Please excuse the whole school. Snow day." â”€â”€
   { const st = cut(13);
     add({ id: 'S10', at: st, note: 'close on the 1987 note: yellowed paper, red pin, "Please excuse the whole school. Snow day."; slow push in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -812,7 +816,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'slide', { gain: 0.3 }); cue(Wd('snow', 13), 'ding', { gain: 0.25 }); }
 
-  // ── S11 · "It still works. In June, every kid in town got a snow day." ──
+  // â”€â”€ S11 Â· "It still works. In June, every kid in town got a snow day." â”€â”€
   { const st = cut(14), tSnow = Wd('snow', 14);
     add({ id: 'S11', at: st, note: 'the same school gates in June, buried in snow: five kids jump and run in the drifts, snow falling hard', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
@@ -824,7 +828,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'whoosh', { gain: 0.35, dur: 0.8 }); cue(st + 0.3, 'cheer', { gain: 0.28, dur: 1.3 }); cue(tSnow, 'sparkle', { gain: 0.25, dur: 1.0 }); }
 
-  // ── S12 · "The caretaker shovelled it in his shorts." ──
+  // â”€â”€ S12 Â· "The caretaker shovelled it in his shorts." â”€â”€
   { const st = cut(15);
     add({ id: 'S12', at: st, note: 'the caretaker in shorts and a cap digs a path out of the snow, shovel swinging, breath steaming; kids play behind him', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
@@ -839,7 +843,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'whoosh', { gain: 0.35, dur: 0.6 }); cue(st + 0.55, 'whoosh', { gain: 0.35, dur: 0.6 }); cue(st + 0.5, 'chirp', { gain: 0.2 }); }
 
-  // ── S13 · "Then there was Callum's note. Year Ten." ──
+  // â”€â”€ S13 Â· "Then there was Callum's note. Year Ten." â”€â”€
   { const st = cut(16);
     add({ id: 'S13', at: st, note: 'the canteen hatch: Callum, Year Ten, tall in his hoodie, walks up holding a note out in front of him; his mum behind the hatch', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -853,7 +857,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'steps', { gain: 0.28, dur: 1.0 }); cue(st + 0.4, 'whoosh', { gain: 0.25, dur: 0.5 }); }
 
-  // ── S14 · "Please excuse Callum, his mum's in hospital." ──
+  // â”€â”€ S14 Â· "Please excuse Callum, his mum's in hospital." â”€â”€
   { const st = cut(17);
     add({ id: 'S14', at: st, note: 'close-up on Callum note held up to camera: NOTE FROM HOME, "Please excuse Callum, his mum is in hospital." signed; slow push', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -866,7 +870,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'slide', { gain: 0.3 }); cue(Wd('hospital', 17), 'thud', { gain: 0.3 }); }
 
-  // ── S15 · "He only wanted to miss a maths test." ──
+  // â”€â”€ S15 Â· "He only wanted to miss a maths test." â”€â”€
   { const st = cut(18);
     add({ id: 'S15', at: st, note: 'the maths room: Callum (too tall for the desk) slumped over the test paper, chin on hand, bored out of his skull', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -880,7 +884,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.12, 'tock', { gain: 0.3 }); cue(st + 0.5, 'whoosh', { gain: 0.22, dur: 0.5 }); }
 
-  // ── S16 · "At ten past ten, an ambulance pulled up at the canteen." ──
+  // â”€â”€ S16 Â· "At ten past ten, an ambulance pulled up at the canteen." â”€â”€
   { const st = cut(19), tt = Wd('ten', 19);
     add({ id: 'S16', at: st, note: 'outside the canteen: an ambulance swings in past the serving hatch and stops, beacons up; the wall clock reads 10:10; Callum stands frozen with his note', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -894,7 +898,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.12, 'alarm', { gain: 0.42, dur: 1.5 }); cue(tt - 0.05, 'whoosh', { gain: 0.4, dur: 0.5 }); cue(tt + 0.15, 'thud', { gain: 0.45 }); }
 
-  // ── S17 · "Callum's mum runs the canteen." ──
+  // â”€â”€ S17 Â· "Callum's mum runs the canteen." â”€â”€
   { const st = cut(20);
     add({ id: 'S17', at: st, note: 'the canteen hatch: Callum mum leans out of the serving hatch and waves, cheerful, apron on, ambulance parked to the side', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -907,7 +911,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'ding', { gain: 0.3 }); }
 
-  // ── S18 · "She's fine. Callum still had to sit the test." ──
+  // â”€â”€ S18 Â· "She's fine. Callum still had to sit the test." â”€â”€
   { const st = cut(21);
     add({ id: 'S18', at: st, note: 'canteen: Mum is fine and smiling at the hatch on the left; on the right Callum sits at a canteen table over a maths test paper, head on hand', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -921,7 +925,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'tock', { gain: 0.35 }); cue(Wd('test', 21), 'pop', { gain: 0.3 }); }
 
-  // ── S19 · "But me?" ──
+  // â”€â”€ S19 Â· "But me?" â”€â”€
   { const st = cut(22);
     add({ id: 'S19', at: st, note: 'school gate, day: Tess stops on the path and turns to the camera, one eyebrow up', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -932,7 +936,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.04, 'whoosh', { gain: 0.25, dur: 0.45 }); }
 
-  // ── S20 · "I'm Tess. I'm twelve. Year Seven." ──
+  // â”€â”€ S20 Â· "I'm Tess. I'm twelve. Year Seven." â”€â”€
   { const st = cut(23), ty = Wd('Year', 23);
     add({ id: 'S20', at: st, note: 'Tess, front and centre at the gate: she waves hello, then hooks her thumbs in her bag straps; school behind her, kids drifting in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -946,7 +950,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.06, 'chirp', { gain: 0.28 }); cue(st + 0.2, 'birds', { gain: 0.2, dur: 1.4 }); }
 
-  // ── S21 · "Mum's a nurse. She works nights. She's never here when I leave." ──
+  // â”€â”€ S21 Â· "Mum's a nurse. She works nights. She's never here when I leave." â”€â”€
   { const st = cut(24), tN = Wd('nights', 24), tL = Wd('leave', 25);
     add({ id: 'S21', at: st, note: 'kitchen, early morning: Mum in her nurse coat slips out of the side door with her bag (clock 6:40), Tess sits alone at the table with her cereal', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -961,7 +965,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(st + 0.35, 'tock', { gain: 0.3 }); cue(tL - 0.05, 'tock', { gain: 0.35 }); }
 
-  // ── S22 · "So on Sundays she signs ten blank notes. She leaves them on the fridge under the magnet." ──
+  // â”€â”€ S22 Â· "So on Sundays she signs ten blank notes. She leaves them on the fridge under the magnet." â”€â”€
   { const st = cut(26), tm = Wd('magnet', 27);
     add({ id: 'S22', at: st, note: 'the fridge door fills the frame: ten blank signed notes in two columns under one red magnet; slow push toward the magnet', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -973,7 +977,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'slide', { gain: 0.35 }); cue(tm, 'ding', { gain: 0.35 }); cue(tm + 0.08, 'sparkle', { gain: 0.25, dur: 0.8 }); }
 
-  // ── S23 · "Just fill in the reason, love." ──
+  // â”€â”€ S23 Â· "Just fill in the reason, love." â”€â”€
   { const st = cut(28);
     add({ id: 'S23', at: st, note: 'kitchen: Mum pats the stack of notes on the fridge and smiles down at Tess, who has her school bag on; the clock says Sunday morning', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -986,7 +990,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.06, 'pop', { gain: 0.3 }); cue(st + 0.3, 'tock', { gain: 0.3 }); }
 
-  // ── S24 · "An old yellowed note sits at the bottom. It says: 'Please excuse ______ for Rule 13.' The name is scribbled out." ──
+  // â”€â”€ S24 Â· "An old yellowed note sits at the bottom. It says: 'Please excuse ______ for Rule 13.' The name is scribbled out." â”€â”€
   { const st = cut(29), tR = Wd('Rule', 30);
     add({ id: 'S24', at: st, note: 'the fridge door, low: the old yellowed note, the blank before "for Rule 13." scribbled out in black ink; slow push in on the scribble', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -998,7 +1002,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.06, 'slide', { gain: 0.3 }); cue(tR - 0.1, 'thud', { gain: 0.4 }); }
 
-  // ── S25 · "I've never asked. And Wren? Wren is my sister." ──
+  // â”€â”€ S25 Â· "I've never asked. And Wren? Wren is my sister." â”€â”€
   { const st = cut(31), tS = Wd('sister', 32);
     add({ id: 'S25', at: st, note: 'kitchen: Wren sits in her high chair; Tess leans in and tickles her, grinning; the fridge behind them', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1011,7 +1015,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'chirp', { gain: 0.28 }); cue(tS + 0.05, 'boing', { gain: 0.22 }); }
 
-  // ── S26 · "Ten months old. One tooth. She laughs at the ceiling light." ──
+  // â”€â”€ S26 Â· "Ten months old. One tooth. She laughs at the ceiling light." â”€â”€
   { const st = cut(33), tT = Wd('tooth', 33);
     add({ id: 'S26', at: st, note: 'low close-up on Wren in the high chair, laughing up at the ceiling light, one tooth showing; camera tilts up toward the light', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1028,7 +1032,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'boing', { gain: 0.28 }); cue(tT, 'sparkle', { gain: 0.35, dur: 1.0 }); }
 
-  // ── S27 · "I'm not a bad kid. I'm just a kid who doesn't revise." ──
+  // â”€â”€ S27 Â· "I'm not a bad kid. I'm just a kid who doesn't revise." â”€â”€
   { const st = cut(34), tJ = Wd('just', 35);
     add({ id: 'S27', at: st, note: 'Tess at the gate, day: she shrugs with both palms up, a little sheepish, then drops her hands and looks straight at camera', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1041,9 +1045,9 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'pop', { gain: 0.25 }); cue(tJ, 'whoosh', { gain: 0.22, dur: 0.4 }); }
 
-  // ── S28 · "My first note was for cross-country. 'Tess has a bad knee.'" ──
+  // â”€â”€ S28 Â· "My first note was for cross-country. 'Tess has a bad knee.'" â”€â”€
   { const st = cut(36), tk = Wd('knee', 36);
-    add({ id: 'S28', at: st, note: 'fridge close-up: NOTE FROM HOME — "Please excuse Tess from cross-country. Tess has a bad knee."; push in on the last line', draw(lt, d, t, blit) {
+    add({ id: 'S28', at: st, note: 'fridge close-up: NOTE FROM HOME â€” "Please excuse Tess from cross-country. Tess has a bad knee."; push in on the last line', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
       hide(FR_ALL); frKnee.visible = true;
       const k = eo(clamp(lt / d));
@@ -1052,7 +1056,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.06, 'slide', { gain: 0.3 }); cue(tk, 'thud', { gain: 0.35 }); }
 
-  // ── S29 · "I sat in the hall while my class ran in the rain. My knee ached all day." ──
+  // â”€â”€ S29 Â· "I sat in the hall while my class ran in the rain. My knee ached all day." â”€â”€
   { const st = cut(37), ta = Wd('ached', 38);
     add({ id: 'S29', at: st, note: 'the school hall: Tess sits on a blue plastic chair hugging her knee, rain streaking the big window behind her; slow push in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1064,9 +1068,9 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'rain', { gain: 0.4, dur: 2.2 }); cue(st + 0.3, 'tock', { gain: 0.3 }); cue(ta - 0.05, 'heartbeat', { gain: 0.3, dur: 0.9 }); }
 
-  // ── S30 · "In November I wrote 'Tess has a sore throat'." ──
+  // â”€â”€ S30 Â· "In November I wrote 'Tess has a sore throat'." â”€â”€
   { const st = cut(39), tt = Wd('throat', 39);
-    add({ id: 'S30', at: st, note: 'fridge close-up: NOTE FROM HOME — "Please excuse Tess from school. Tess has a sore throat."; push in on the last line', draw(lt, d, t, blit) {
+    add({ id: 'S30', at: st, note: 'fridge close-up: NOTE FROM HOME â€” "Please excuse Tess from school. Tess has a sore throat."; push in on the last line', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
       hide(FR_ALL); frThroat.visible = true;
       const k = eo(clamp(lt / d));
@@ -1075,7 +1079,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.06, 'slide', { gain: 0.3 }); cue(tt, 'gulp', { gain: 0.4 }); }
 
-  // ── S31 · "The school believed it. So did my throat. I croaked for a week. 'You've gone quiet,' said Mum. 'Just a sore throat,' I said. She didn't ask." ──
+  // â”€â”€ S31 Â· "The school believed it. So did my throat. I croaked for a week. 'You've gone quiet,' said Mum. 'Just a sore throat,' I said. She didn't ask." â”€â”€
   { const st = cut(40), tQ = Wd('quiet', 41), tJ = Wd('Just', 42), tA = Wd('ask', 42);
     add({ id: 'S31', at: st, note: 'kitchen: Tess stands by the counter croaking, hand at her throat; Mum beside her, tired from nights, looks at her then away; slow push', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1089,7 +1093,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'gulp', { gain: 0.35 }); cue(Wd('throat', 40) + 0.1, 'chirp', { gain: 0.18 }); cue(tQ - 0.05, 'tock', { gain: 0.3 }); cue(tA - 0.05, 'whoosh', { gain: 0.2, dur: 0.4 }); }
 
-  // ── S32 · "On Friday, we had a maths test. I had not revised. Not one line." ──
+  // â”€â”€ S32 Â· "On Friday, we had a maths test. I had not revised. Not one line." â”€â”€
   { const st = cut(43), tr = Wd('revised', 44);
     add({ id: 'S32', at: st, note: 'the maths room, Friday: MATHS TEST FRIDAY 10:30 on the board; Tess at her desk staring at the blank test paper, everyone else writing', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1103,7 +1107,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'tock', { gain: 0.45 }); cue(st + 0.4, 'tock', { gain: 0.35 }); cue(tr, 'heartbeat', { gain: 0.4, dur: 1.3 }); }
 
-  // ── S33 · "I stood at the fridge with a pen." ──
+  // â”€â”€ S33 Â· "I stood at the fridge with a pen." â”€â”€
   { const st = cut(45);
     add({ id: 'S33', at: st, note: 'kitchen: Tess at the fridge door, pen in hand, the blank note under the magnet; side-on shot from the kitchen', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1118,7 +1122,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'slide', { gain: 0.35 }); cue(st + 0.3, 'tock', { gain: 0.25 }); }
 
-  // ── S34 · I wrote: "Please excuse Tess from the maths test at ten thirty." ──
+  // â”€â”€ S34 Â· I wrote: "Please excuse Tess from the maths test at ten thirty." â”€â”€
   { const st = cut(46), tt = Wd('thirty', 46);
     add({ id: 'S34', at: st, note: 'fridge close-up: the note reading "Please excuse Tess from the maths test at ten thirty."; the red pen moves across it as the line is spoken', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1130,9 +1134,9 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'slide', { gain: 0.35 }); cue(st + 0.25, 'tock', { gain: 0.22 }); cue(Wd('ten', 46), 'tock', { gain: 0.22 }); }
 
-  // ── S35 · Then: "Wren has a bad cough and kept Tess awake all night." ──
+  // â”€â”€ S35 Â· Then: "Wren has a bad cough and kept Tess awake all night." â”€â”€
   { const st = cut(47), tW = Wd('Wren', 47);
-    add({ id: 'S35', at: st, note: 'fridge close-up: the same note now carries a second paragraph — "Wren has a bad cough and kept Tess awake all night."; camera drifts down to the new words', draw(lt, d, t, blit) {
+    add({ id: 'S35', at: st, note: 'fridge close-up: the same note now carries a second paragraph â€” "Wren has a bad cough and kept Tess awake all night."; camera drifts down to the new words', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
       hide(FR_ALL); frMineB.visible = true; frPen.visible = true;
       const k = eo(clamp(lt / d)), kk = clamp((t - tW) / (Le(47) - tW));
@@ -1142,9 +1146,9 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'slide', { gain: 0.35 }); cue(tW, 'tock', { gain: 0.25 }); cue(Wd('cough', 47) || st, 'gulp', { gain: 0.25 }); }
 
-  // ── S36 · "I handed it in. The secretary stamped it and smiled. 'Off you go, Tess. Look after that little sister.'" ──
+  // â”€â”€ S36 Â· "I handed it in. The secretary stamped it and smiled. 'Off you go, Tess. Look after that little sister.'" â”€â”€
   { const st = cut(48), tStamp = Wd('stamped', 48), tGo = Wd('Off', 49);
-    add({ id: 'S36', at: st, note: 'school office: Tess at the counter with her back to us, the secretary behind the glass lifts the rubber stamp and brings it down — STAMP — then beams at Tess', draw(lt, d, t, blit) {
+    add({ id: 'S36', at: st, note: 'school office: Tess at the counter with her back to us, the secretary behind the glass lifts the rubber stamp and brings it down â€” STAMP â€” then beams at Tess', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
       hide(OFF_ALL); offNote.visible = true; OFF.stamp.visible = true;
       const k = eo(clamp(lt / d));
@@ -1157,9 +1161,9 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'whoosh', { gain: 0.3, dur: 0.5 }); cue(tStamp - 0.06, 'stamp', { gain: 0.78 }); cue(tGo - 0.05, 'chirp', { gain: 0.2 }); }
 
-  // ── S37 · "At ten thirty-two, my phone buzzed." ──
+  // â”€â”€ S37 Â· "At ten thirty-two, my phone buzzed." â”€â”€
   { const st = cut(50), tB = Wd('buzzed', 50);
-    add({ id: 'S37', at: st, note: 'corridor close-up: Tess pulls her phone out of her blazer; the lock screen lights up — FRIDAY 12, 10:32, MUM, Voice note, with the red mic dot; the phone buzzes in her hand', draw(lt, d, t, blit) {
+    add({ id: 'S37', at: st, note: 'corridor close-up: Tess pulls her phone out of her blazer; the lock screen lights up â€” FRIDAY 12, 10:32, MUM, Voice note, with the red mic dot; the phone buzzes in her hand', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
       hide(COR_ALL); const k = eo(clamp(lt / d)), bz = t > tB - 0.5 ? Math.sin((t - tB + 0.5) * 46) * Math.exp(-Math.max(0, t - tB + 0.5) * 2.2) : 0;
       corTess.at(0.3, 0, -4.2).turn(0).set(STAND({ mood: 'neutral', armL: POSE.down, armR: [92, -6], look: [0.05, 0.3], blink: bio(t, 0.2), talk: 0 }));
@@ -1169,7 +1173,7 @@ export function buildShots(E) {
     } });
     cue(tB - 0.42, 'tock', { gain: 0.3 }); cue(tB - 0.38, 'tock', { gain: 0.3 }); cue(tB - 0.05, 'ding', { gain: 0.35 }); }
 
-  // ── S38 · "A voice note from Mum. Behind her voice, a cough. Small and rough. Going on, and on." ──
+  // â”€â”€ S38 Â· "A voice note from Mum. Behind her voice, a cough. Small and rough. Going on, and on." â”€â”€
   { const st = cut(51), tC = Wd('cough', 51), tOn = Wd('on', 52);
     add({ id: 'S38', at: st, note: 'extreme close-up on the phone: the voice note playing, waveform bars jumping, 0:07 / 0:14; the phone shakes a little at each cough behind Mum voice', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1185,7 +1189,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'pop', { gain: 0.3 }); cue(tC, 'gulp', { gain: 0.35 }); cue(tOn, 'gulp', { gain: 0.3 }); cue(tOn + 0.45, 'gulp', { gain: 0.25 }); }
 
-  // ── S39 · "Tess." Mum sounded frightened. "Wren hasn't stopped since ten." "It sounds like it's coming from the bottom of a note." ──
+  // â”€â”€ S39 Â· "Tess." Mum sounded frightened. "Wren hasn't stopped since ten." "It sounds like it's coming from the bottom of a note." â”€â”€
   { const st = cut(53), tH = Wd('hasn', 53), tB = Wd('bottom', 54);
     add({ id: 'S39', at: st, note: 'corridor: Tess has the phone pressed to her ear, frozen; kids blur past behind her; the colour drains from the frame as Mum says it sounds like it is coming from the bottom of a note', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1199,7 +1203,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'whoosh', { gain: 0.3, dur: 0.4 }); cue(tB - 0.05, 'heartbeat', { gain: 0.45, dur: 1.3 }); cue(tH, 'tock', { gain: 0.25 }); }
 
-  // ── S40 · "I went cold. The school believed the note. So did Wren's body." ──
+  // â”€â”€ S40 Â· "I went cold. The school believed the note. So did Wren's body." â”€â”€
   { const st = cut(55), tW = Wd('Wren', 57);
     add({ id: 'S40', at: st, note: 'kitchen: Tess stands rigid with her arms hugged round herself, cold blue; behind her Wren in the high chair coughs and shakes', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1212,7 +1216,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.06, 'heartbeat', { gain: 0.5, dur: 1.6 }); cue(tW - 0.05, 'gulp', { gain: 0.4 }); cue(tW + 0.35, 'gulp', { gain: 0.35 }); }
 
-  // ── S41 · "I got home by ten past twelve." ──
+  // â”€â”€ S41 Â· "I got home by ten past twelve." â”€â”€
   { const st = cut(58);
     add({ id: 'S41', at: st, note: 'kitchen, lunchtime: the side door swings open and Tess bursts in, bag still on; across the room Mum stands facing her with Wren on her hip; the wall clock reads 12:10', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1228,7 +1232,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.06, 'whoosh', { gain: 0.38, dur: 0.6 }); cue(st + 0.12, 'tock', { gain: 0.4 }); cue(st + 0.2, 'gulp', { gain: 0.3 }); }
 
-  // ── S42 · "Wren was coughing into Mum's shoulder." ──
+  // â”€â”€ S42 Â· "Wren was coughing into Mum's shoulder." â”€â”€
   { const st = cut(59);
     add({ id: 'S42', at: st, note: 'close two-shot: Wren held at Mum hip, face buried in her shoulder, coughing in little jerks; Mum pats her back, eyes on Tess off-screen', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1242,7 +1246,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.06, 'gulp', { gain: 0.42 }); cue(st + 0.42, 'gulp', { gain: 0.4 }); cue(Wd('shoulder', 59), 'gulp', { gain: 0.35 }); }
 
-  // ── S43 · "Mum listened to her chest with her stethoscope." ──
+  // â”€â”€ S43 Â· "Mum listened to her chest with her stethoscope." â”€â”€
   { const st = cut(60);
     add({ id: 'S43', at: st, note: 'kitchen: Mum holds the stethoscope bell to Wren chest while Wren sits on her hip; Tess hovers at the left, hands clasped, watching', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1258,9 +1262,9 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'inhale', { gain: 0.3, dur: 0.4 }); cue(st + 0.4, 'heartbeat', { gain: 0.32, dur: 1.2 }); }
 
-  // ── S44 · "Nothing in her chest," she said. "It's a note cough." ──
+  // â”€â”€ S44 Â· "Nothing in her chest," she said. "It's a note cough." â”€â”€
   { const st = cut(61);
-    add({ id: 'S44', at: st, note: 'close on Mum and Wren: Mum straightens up from listening, stethoscope in hand, and says it quietly — nothing in her chest, it is a note cough', draw(lt, d, t, blit) {
+    add({ id: 'S44', at: st, note: 'close on Mum and Wren: Mum straightens up from listening, stethoscope in hand, and says it quietly â€” nothing in her chest, it is a note cough', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
       hide(KIT_ALL); KIT.stack.visible = true; KIT.oldNote.visible = true; KIT.mineNote.visible = true; kitClock.userData.set(12, 12); KIT.highChair.visible = false;
       const k = eo(clamp(lt / d));
@@ -1279,7 +1283,7 @@ export function buildShots(E) {
   const makeGnPen = () => { const p = P.makePen('#B22A20'); p.visible = false; GN.sc.add(p); return p; };
   const gnPhone = P.makePhone('lock', 'mum'); gnPhone.visible = false; GN.sc.add(gnPhone);
 
-  // ── S45 · "Then she looked at me. 'What did you write?'" ──
+  // â”€â”€ S45 Â· "Then she looked at me. 'What did you write?'" â”€â”€
   { const st = cut(62), tW = Wd('What', 62);
     add({ id: 'S45', at: st, note: 'kitchen, close on Mum: Wren on her hip, Mum lifts her head and looks straight across at Tess, stethoscope still in her hand; camera pushes in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1294,7 +1298,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.06, 'whoosh', { gain: 0.25, dur: 0.5 }); cue(tW, 'tock', { gain: 0.35 }); }
 
-  // ── S46 · "I told her. Every word." ──
+  // â”€â”€ S46 Â· "I told her. Every word." â”€â”€
   { const st = cut(63), tE = Wd('Every', 63);
     add({ id: 'S46', at: st, note: 'kitchen, close on Tess: she looks down at her socks, then up at Mum, and says it all in a rush, hands twisting together', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1306,7 +1310,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'heartbeat', { gain: 0.3, dur: 1.0 }); }
 
-  // ── S47 · "Mum shut her eyes. 'I signed it. You wrote the reason.'" ──
+  // â”€â”€ S47 Â· "Mum shut her eyes. 'I signed it. You wrote the reason.'" â”€â”€
   { const st = cut(64), tSig = Wd('signed', 64);
     add({ id: 'S47', at: st, note: 'kitchen, close on Mum: she shuts her eyes and holds Wren a little tighter; Wren rests her head on her shoulder; camera steady push', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1321,7 +1325,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'whoosh', { gain: 0.22, dur: 0.5 }); cue(tSig - 0.05, 'tock', { gain: 0.35 }); }
 
-  // ── S48 · "'Can I write that she's better?'" ──
+  // â”€â”€ S48 Â· "'Can I write that she's better?'" â”€â”€
   { const st = cut(65), tC = Wd('Can', 65);
     add({ id: 'S48', at: st, note: 'kitchen, close on Tess: she leans forward, hands open and hopeful, eyes wide', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1333,7 +1337,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.04, 'whoosh', { gain: 0.22, dur: 0.4 }); }
 
-  // ── S49 · "'No.' Mum shook her head. 'It has to be the hand that signed it.'" ──
+  // â”€â”€ S49 Â· "'No.' Mum shook her head. 'It has to be the hand that signed it.'" â”€â”€
   { const st = cut(66), tNo = Wd('No', 66), tHand = Wd('hand', 66);
     add({ id: 'S49', at: st, note: 'kitchen, two-shot: Mum shakes her head, Wren on her hip; Tess at the left, arms dropping; the fridge with the signed note behind them', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1348,7 +1352,7 @@ export function buildShots(E) {
     } });
     cue(tNo, 'tock', { gain: 0.45 }); cue(tNo + 0.25, 'tock', { gain: 0.3 }); cue(tHand - 0.1, 'thud', { gain: 0.3 }); }
 
-  // ── S50 · "'Then write it!'" ──
+  // â”€â”€ S50 Â· "'Then write it!'" â”€â”€
   { const st = cut(67), tTh = Wd('Then', 67);
     add({ id: 'S50', at: st, note: 'kitchen, close on Tess: she throws her hands out, determined, almost shouting; snap push on the word', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1360,7 +1364,7 @@ export function buildShots(E) {
     } });
     cue(tTh - 0.05, 'pop', { gain: 0.45 }); cue(tTh + 0.05, 'whoosh', { gain: 0.3, dur: 0.4 }); }
 
-  // ── S51 · "Mum looked at the clock. Then at Wren. 'The office box. Before the caretaker locks the gate.'" ──
+  // â”€â”€ S51 Â· "Mum looked at the clock. Then at Wren. 'The office box. Before the caretaker locks the gate.'" â”€â”€
   { const st = cut(68), tCl = Wd('clock', 68), tWr = Wd('Wren', 68), tBox = Wd('office', 69), tLock = Wd('locks', 69);
     add({ id: 'S51', at: st, note: 'kitchen: Mum glances up at the wall clock (12:14), then down at Wren on her hip, then at Tess; the camera tilts up to include the clock, then settles back on the three of them', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1378,7 +1382,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'tock', { gain: 0.4 }); cue(tCl - 0.1, 'whoosh', { gain: 0.25, dur: 0.4 }); cue(tBox - 0.05, 'tock', { gain: 0.45 }); cue(tLock, 'ding', { gain: 0.3 }); }
 
-  // ── S52 · "At eight that night, we stood at the school gate. The office light was still on." ──
+  // â”€â”€ S52 Â· "At eight that night, we stood at the school gate. The office light was still on." â”€â”€
   { const st = cut(70), tL = Wd('light', 71);
     add({ id: 'S52', at: st, note: 'night: the school gate under the lamp, the tall brick gatehouse on the right; one office window still glows warm; Mum, Tess and Wren stand small at the gate looking at it; slow crane push in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
@@ -1392,9 +1396,9 @@ export function buildShots(E) {
     } });
     cue(st + 0.12, 'whoosh', { gain: 0.35, dur: 1.4 }); cue(st + 0.5, 'tock', { gain: 0.3 }); cue(tL - 0.1, 'ding', { gain: 0.28 }); }
 
-  // ── S53 · "Under the brass hatch, the sign read NOTES FROM HOME." ──
+  // â”€â”€ S53 Â· "Under the brass hatch, the sign read NOTES FROM HOME." â”€â”€
   { const st = cut(72), tSig = Wd('NOTES', 72);
-    add({ id: 'S53', at: st, note: 'night, close on the brass hatch in the gatehouse wall: the plate under the lamp reads OFFICE BOX · AFTER HOURS and the hatch itself is engraved NOTES FROM HOME; slow push in', draw(lt, d, t, blit) {
+    add({ id: 'S53', at: st, note: 'night, close on the brass hatch in the gatehouse wall: the plate under the lamp reads OFFICE BOX Â· AFTER HOURS and the hatch itself is engraved NOTES FROM HOME; slow push in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
       hide(GN_ALL); const k = eo(clamp(lt / d));
       shoot(GN.sc, V3(2.55, 1.78, 6.2), V3(2.95, 1.62, 5.35), V3(3.28, 1.62, 3.36), V3(3.3, 1.56, 3.36), k, { ...LOOKS.night, macro: true, fov: 34, minD: 0.8 }, t);
@@ -1403,7 +1407,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.06, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(tSig - 0.1, 'ding', { gain: 0.35 }); }
 
-  // ── S54 · "Mum wrote on her knee, Wren on her hip. Wren coughed at every line. I read it upside down." ──
+  // â”€â”€ S54 Â· "Mum wrote on her knee, Wren on her hip. Wren coughed at every line. I read it upside down." â”€â”€
   { const st = cut(73), tW1 = Wd('Wren', 74), tC = Wd('coughed', 74);
     add({ id: 'S54', at: st, note: 'night at the hatch: Mum holds the note flat on her raised knee and writes with a pen, Wren on her hip; the paper is tilted toward us; every few words Wren coughs and the page jumps', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
@@ -1422,9 +1426,9 @@ export function buildShots(E) {
     } });
     cue(st + 0.06, 'tock', { gain: 0.25 }); cue(tC - 0.08, 'gulp', { gain: 0.4 }); cue(L(74) + 0.08, 'gulp', { gain: 0.35 }); }
 
-  // ── S55 · "'Wren has finished coughing. She will sleep tonight.'" ──
+  // â”€â”€ S55 Â· "'Wren has finished coughing. She will sleep tonight.'" â”€â”€
   { const st = cut(75);
-    add({ id: 'S55', at: st, note: 'close on the note in Mum hand, lit by the lamp: NOTE FROM HOME, Friday 12 — "Wren has finished coughing. She will sleep tonight."; the pen touches the page; slow push', draw(lt, d, t, blit) {
+    add({ id: 'S55', at: st, note: 'close on the note in Mum hand, lit by the lamp: NOTE FROM HOME, Friday 12 â€” "Wren has finished coughing. She will sleep tonight."; the pen touches the page; slow push', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
       hide(GN_ALL); gnBigA.visible = true; gnBigA.position.set(3.3, 1.42, 4.35); gnBigA.rotation.set(-0.1, 0.03, -0.02);
       const k = eo(clamp(lt / d));
@@ -1435,9 +1439,9 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'slide', { gain: 0.3 }); cue(Wd('sleep', 75), 'tock', { gain: 0.3 }); }
 
-  // ── S56 · "'And Tess will sit her maths test on Monday.'" ──
+  // â”€â”€ S56 Â· "'And Tess will sit her maths test on Monday.'" â”€â”€
   { const st = cut(76), tM = Wd('Monday', 76);
-    add({ id: 'S56', at: st, note: 'close on the note: a third and fourth line appear — "And Tess will sit her maths test on Monday." The pen rests on Monday; a tiny sparkle as it lands', draw(lt, d, t, blit) {
+    add({ id: 'S56', at: st, note: 'close on the note: a third and fourth line appear â€” "And Tess will sit her maths test on Monday." The pen rests on Monday; a tiny sparkle as it lands', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
       hide(GN_ALL); gnBigB.visible = true; gnBigB.position.set(3.3, 1.42, 4.35); gnBigB.rotation.set(-0.1, 0.03, -0.02);
       const k = eo(clamp(lt / d));
@@ -1449,7 +1453,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'slide', { gain: 0.3 }); cue(tM, 'ding', { gain: 0.4 }); cue(tM + 0.08, 'sparkle', { gain: 0.25, dur: 0.8 }); }
 
-  // ── S57 · "Mum posted it through the brass slot." ──
+  // â”€â”€ S57 Â· "Mum posted it through the brass slot." â”€â”€
   { const st = cut(77), tPo = Wd('posted', 77);
     add({ id: 'S57', at: st, note: 'night at the gatehouse wall: Mum steps to the hatch and slides the folded note into the brass slot; Wren on her hip, Tess watching from the side; slow push toward the slot as the note goes in', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
@@ -1466,9 +1470,9 @@ export function buildShots(E) {
     } });
     cue(st + 0.06, 'slide', { gain: 0.35 }); cue(tPo - 0.05, 'tock', { gain: 0.45 }); cue(tPo + 0.18, 'zip', { gain: 0.3, dur: 0.3 }); }
 
-  // ── S58 · "Ping. Wren stopped. Mid-cough. Just stopped." ──
+  // â”€â”€ S58 Â· "Ping. Wren stopped. Mid-cough. Just stopped." â”€â”€
   { const st = cut(78), tPing = Wd('Ping', 78), tMid = Wd('Mid', 79);
-    add({ id: 'S58', at: st, note: 'night: Wren on Mum hip, mid-cough, mouth open, eyes squeezed — PING rings out from the brass hatch behind her — and she freezes: mouth shuts, eyes snap open, body still', draw(lt, d, t, blit) {
+    add({ id: 'S58', at: st, note: 'night: Wren on Mum hip, mid-cough, mouth open, eyes squeezed â€” PING rings out from the brass hatch behind her â€” and she freezes: mouth shuts, eyes snap open, body still', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
       hide(GN_ALL); gnNote.visible = false;
       const k = eo(clamp(lt / d)), after = t > tPing, cg = after ? 0 : 0.5 + 0.5 * Math.abs(Math.sin(t * 17));
@@ -1482,9 +1486,9 @@ export function buildShots(E) {
     } });
     cue(tPing, 'ding', { gain: 0.6 }); cue(tPing + 0.05, 'sparkle', { gain: 0.3, dur: 0.9 }); cue(tMid - 0.02, 'pop', { gain: 0.35 }); }
 
-  // ── S59 · "She looked at the ceiling light. And laughed." ──
+  // â”€â”€ S59 Â· "She looked at the ceiling light. And laughed." â”€â”€
   { const st = cut(80), tL = Wd('light', 80), tLa = Wd('laughed', 80);
-    add({ id: 'S59', at: st, note: 'night: Wren lifts her head, looks up at the warm lamp over the hatch, and laughs — one tooth showing — the camera tilts up after her gaze into the light', draw(lt, d, t, blit) {
+    add({ id: 'S59', at: st, note: 'night: Wren lifts her head, looks up at the warm lamp over the hatch, and laughs â€” one tooth showing â€” the camera tilts up after her gaze into the light', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
       hide(GN_ALL); const k = eo(clamp(lt / d)), up = eio(clamp((t - tL + 0.35) / 0.8)), la = clamp((t - tLa + 0.1) / 0.25);
       gnMum.at(3.05, 0, 4.55).turn(-8).set(STAND({ mood: 'neutral', armL: [72, -26], armR: [76, 30], look: [0.1, -0.3 * up], blink: bio(t, 0.3), talk: 0, bob: 0.012 }));
@@ -1502,7 +1506,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'boing', { gain: 0.25 }); cue(tL, 'whoosh', { gain: 0.25, dur: 0.5 }); cue(tLa, 'chirp', { gain: 0.3 }); cue(tLa + 0.08, 'sparkle', { gain: 0.28, dur: 1.0 }); }
 
-  // ── S60 · "'Monday?' I said. 'The test was Friday.' 'Then you'd better revise,' said Mum." ──
+  // â”€â”€ S60 Â· "'Monday?' I said. 'The test was Friday.' 'Then you'd better revise,' said Mum." â”€â”€
   { const st = cut(81), tTh = Wd('Then', 82), tRev = Wd('revise', 82);
     add({ id: 'S60', at: st, note: 'night at the gate: two-shot of Tess on the left (phone still in hand, indignant) and Mum on the right with Wren on her hip (calm, one eyebrow up); the lit hatch glows behind them', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 1 });
@@ -1518,9 +1522,9 @@ export function buildShots(E) {
     } });
     cue(st + 0.05, 'pop', { gain: 0.35 }); cue(tTh, 'tock', { gain: 0.4 }); cue(tRev, 'ding', { gain: 0.25 }); }
 
-  // ── S61 · "I did. I got a C. Wren hasn't coughed since." ──
+  // â”€â”€ S61 Â· "I did. I got a C. Wren hasn't coughed since." â”€â”€
   { const st = cut(83), tC = Wd('C', 83), tW = Wd('Wren', 83);
-    add({ id: 'S61', at: st, note: 'the maths room, Monday: Tess at her desk holds up her test paper — a big red C — grinning; the rest of the class writing; push in on the C', draw(lt, d, t, blit) {
+    add({ id: 'S61', at: st, note: 'the maths room, Monday: Tess at her desk holds up her test paper â€” a big red C â€” grinning; the rest of the class writing; push in on the C', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
       hide(CLS_ALL); clsReset(); clsBoard.visible = false; clsBoard2.visible = true; clsSheet.visible = false; clsSheetC.visible = true;
       const k = eo(clamp(lt / d)), k2 = eio(clamp((t - tC + 0.35) / 0.9));
@@ -1533,7 +1537,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.08, 'whoosh', { gain: 0.3, dur: 0.7 }); cue(tC, 'ding', { gain: 0.45 }); cue(tC + 0.08, 'sparkle', { gain: 0.25, dur: 0.9 }); }
 
-  // ── S62 · "In this town, whatever reason you write on a note from home comes true." ──
+  // â”€â”€ S62 Â· "In this town, whatever reason you write on a note from home comes true." â”€â”€
   { const st = cut(84);
     add({ id: 'S62', at: st, note: 'late-afternoon sun at the school gate: Tess with her bag grinning at the camera, Mum beside her with Wren on her hip; kids spill out of the school behind them; the camera cranes up and pulls back', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
@@ -1550,7 +1554,7 @@ export function buildShots(E) {
     } });
     cue(st + 0.1, 'whoosh', { gain: 0.35, dur: 1.4 }); cue(st + 0.4, 'birds', { gain: 0.24, dur: 1.8 }); cue(Wd('comes', 84) || st, 'sparkle', { gain: 0.28, dur: 1.2 }); }
 
-  // ── S63 · "So Mum writes the reasons now. I'm only allowed to write the date." ──
+  // â”€â”€ S63 Â· "So Mum writes the reasons now. I'm only allowed to write the date." â”€â”€
   { const st = cut(85), tD = Wd('date', 86);
     add({ id: 'S63', at: st, note: 'kitchen, Sunday morning: Mum stands at the fridge writing a fresh note with the red pen, a little stack of blank signed notes under the magnet; Tess stands beside her holding the pen, sheepish, and taps the date at the top of the note; warm morning light', draw(lt, d, t, blit) {
       setIdleEnv({ cold: 0 });
