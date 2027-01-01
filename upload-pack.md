@@ -1,7 +1,7 @@
 # Upload pack - The Rule Files — Case 03
 
 **Status:** READY (package valid) - owner go required before publishing  
-**Episode:** `case-03-home-note-true` · **Generated:** 2026-12-29T23:55:58  
+**Episode:** `case-03-home-note-true` · **Generated:** 2027-01-01T11:53:53  
 **Cover:** `cover.png` · **Video:** `renders/case-03-home-note-true.mp4`
 
 ## Title
